@@ -51,8 +51,10 @@ and guide pages. The rest of it stands. When this record is accepted, note the a
 ### Negative
 - ADR-0004 warns that script on a reference page does not come off again. The expiry date and the list are
   there to make that harder to happen by accident
-- A reader who never comes back still downloads 186 KB in the background. That grows with the search
-  index, and needs a limit before the corpus reaches a few thousand pages
+- A reader who never comes back still downloads 186 KB in the background. The search index adds about 4 KB
+  to that with every page, which would be 8 MB at the 2,000 pages of Phase 1. `wefik budget` therefore stops
+  the build at 500 KB, near 90 pages. [RFC-0003](../rfcs/0003-corrections-from-phase-0.md), item 21, proposes
+  what to do by then
 - Single-key shortcuts on every page need a way to turn them off (WCAG 2.1.4). The accessibility page
   has one
 
@@ -74,4 +76,4 @@ Cheap. Revert the commit that adds this record.
 
 ## Trigger for revisiting
 
-The expiry date, a third job for the script, or an offline copy above 500 KB.
+The expiry date, a third job for the script, or an offline copy that reaches 500 KB.

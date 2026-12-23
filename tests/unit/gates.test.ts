@@ -4,7 +4,7 @@ import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
-import { checkBudget, countFiles } from '../../tooling/src/budget.ts';
+import { checkBudget, countFiles, weighOffline } from '../../tooling/src/budget.ts';
 import { parseBody } from '../../tooling/src/lib/body.ts';
 import { loadCorpus, parsePage } from '../../tooling/src/lib/corpus.ts';
 import type { Source } from '../../tooling/src/lib/vocab.ts';
@@ -111,6 +111,17 @@ test('too many files for one Cloudflare project is a budget breach', (t) => {
   }
   assert.deepEqual(countFiles(dist, ['cs'], 4), { total: 4, parts: [['site', 2], ['cs', 2]], found: [] });
   assert.deepEqual(countFiles(dist, ['cs'], 3).found.map((finding) => finding.code), ['PB002']);
+});
+
+test('an offline copy that has grown too large is a budget breach', (t) => {
+  const dist = mkdtempSync(join(tmpdir(), 'wefik-offline-'));
+  t.after(() => rmSync(dist, { recursive: true }));
+  writeFileSync(join(dist, 'sw.js'), 'const PRECACHE = ["/","/a.pf_index"];');
+  writeFileSync(join(dist, 'index.html'), 'a'.repeat(5000));
+  writeFileSync(join(dist, 'a.pf_index'), 'b'.repeat(3000));
+  const { size } = weighOffline(dist);
+  assert.ok(size > 3000 && size < 3100, 'text is counted compressed, index files as they are');
+  assert.deepEqual(weighOffline(dist, 3000).found.map((finding) => finding.code), ['PB004']);
 });
 
 test('a content page may run the script ADR-0012 allows, and no other', (t) => {

@@ -65,7 +65,7 @@ Summary of the parts agents get wrong most often:
 | `pnpm verify:examples` | Execute every runnable code sample |
 | `pnpm typecheck` · `pnpm lint` | Types · ESLint and Stylelint |
 | `pnpm generate` | Regenerate types after changing `schemas/page.schema.json` |
-| `pnpm wefik <command>` | Everything else: `grade --explain`, `new`, `links`, `budget`, `serve` |
+| `pnpm wefik <command>` | Everything else: `grade --explain`, `new`, `links`, `budget`, `assemble`, `serve` |
 
 Keep this table accurate. A stale command table wastes every future session's first ten minutes.
 

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { joinParts } from './assemble.ts';
-import { checkBudget, countFiles, FILES_PER_PROJECT } from './budget.ts';
+import { checkBudget, countFiles, FILES_PER_PROJECT, OFFLINE_LIMIT, weighOffline } from './budget.ts';
 import { verifyExamples } from './examples.ts';
 import { gradePage } from './grade/grade.ts';
 import { loadCorpus } from './lib/corpus.ts';
@@ -148,7 +148,9 @@ async function main(): Promise<number> {
       }
       const files = countFiles(dist, [...loadCorpus(root).vocab.domains.keys()]);
       console.log(`\n${files.total} files, of the ${FILES_PER_PROJECT} one Cloudflare project can hold: ${files.parts.map(([part, n]) => `${part} ${n}`).join(', ')}`);
-      return report([...found, ...files.found], `${weights.length} pages within budget`);
+      const offline = weighOffline(dist);
+      console.log(`${kb(offline.size).trim()} KB saved for offline use on a first visit, of ${OFFLINE_LIMIT / 1024}`);
+      return report([...found, ...files.found, ...offline.found], `${weights.length} pages within budget`);
     }
     case 'assemble': {
       if (!rest.length) throw new ConfigError('Usage: wefik assemble <directory>...');

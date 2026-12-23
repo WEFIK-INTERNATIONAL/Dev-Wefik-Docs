@@ -24,6 +24,9 @@ const INLINE_SCRIPTS = 1;
 const TUTORIAL_INLINE_SCRIPTS = 2;
 const ON_REQUEST = /^_astro\/StartSearch\.astro_[^/]+\.js$/;
 
+/** What the service worker may download on a first visit, in the background. ADR-0012 */
+export const OFFLINE_LIMIT = 500 * KB;
+
 /** Cloudflare's limit on the Free plan. Paid plans hold 100,000. docs/01-architecture/06-infrastructure.md */
 export const FILES_PER_PROJECT = 20_000;
 
@@ -140,6 +143,20 @@ export function checkBudget(dist: string): { weights: PageWeight[]; found: Findi
     if (extra.length) found.push({ code: 'PB003', level: 'error', file: `dist/${weight.page}`, message: `ADR-0012 does not allow a ${weight.type} page to run ${extra.join(', ')}` });
   }
   return { weights, found };
+}
+
+/** The size of the copy the service worker saves, as sent: these file types are compressed already, or not at all. */
+export function weighOffline(dist: string, limit = OFFLINE_LIMIT): { size: number; found: Finding[] } {
+  const worker = readFileSync(join(dist, 'sw.js'), 'utf8');
+  const urls: string[] = JSON.parse(/const PRECACHE = (\[[\s\S]*?\]);/.exec(worker)![1]!);
+  const size = urls
+    .map((url) => `${url.slice(1)}${url.endsWith('/') ? 'index.html' : ''}`)
+    .reduce((sum, file) => {
+      const content = readFileSync(join(dist, file));
+      return sum + (/\.(woff2|png|pagefind|pf_\w+)$/.test(file) ? content.length : gzip(content));
+    }, 0);
+  const message = `the offline copy is ${Math.round(size / KB)} KB, and a first visit may download ${Math.round(limit / KB)} KB. Save search index files as they are used, not all at once`;
+  return { size, found: size > limit ? [{ code: 'PB004', level: 'error', file: 'dist/sw.js', message }] : [] };
 }
 
 /**

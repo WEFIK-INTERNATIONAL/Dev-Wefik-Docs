@@ -58,7 +58,7 @@ status.
 | `ST002` | A warning for the style guide's other words, which can have an honest technical use |
 | `T0`–`T6` | Taxonomy rules, as numbered in [taxonomy](../docs/02-content/01-taxonomy.md#design-rules). `T0`: the domains match the schema |
 | `UN001`, `RD001`, `UR001` | Universe sizes add up. Redirects lead to pages. No two pages share a URL |
-| `PB001`–`PB003` | Payload budgets. The number of files one Cloudflare project can hold. The scripts [ADR-0012](../adr/0012-content-page-script.md) lets a content page run (`budget`) |
+| `PB001`–`PB004` | Payload budgets. The number of files one Cloudflare project can hold. The scripts [ADR-0012](../adr/0012-content-page-script.md) lets a content page run. The size of the offline copy (`budget`) |
 | `SM001` | A live deployment answers as it should (`smoke`) |
 
 To keep a banned word that is right where it stands, say so on the same line. It covers that word on that

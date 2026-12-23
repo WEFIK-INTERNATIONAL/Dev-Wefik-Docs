@@ -89,7 +89,7 @@ It is written for you and it tells you what to do, in what order, and what not t
 | **Content pages published** | **0.** Six seed fixtures exist, all `status: draft`, all `confidence: unverified` |
 | **Sources licence-verified** | **0 of 14** — the registry is a seed template; citation is blocked until a human reviews it |
 | **Site** | Builds and runs locally. Not deployed |
-| **Open decisions** | [RFC-0003](rfcs/0003-corrections-from-phase-0.md), 17 corrections to the plan |
+| **Open decisions** | [RFC-0001](rfcs/0001-stable-identifiers.md) and [RFC-0002](rfcs/0002-block-level-schema.md) come before any content tooling. [RFC-0003](rfcs/0003-corrections-from-phase-0.md) has 21 corrections to the plan. ADR-0009 to ADR-0012 are [proposed](adr/README.md) |
 | **Licence (code)** | Apache-2.0 — see [`LICENSE`](LICENSE) |
 | **Licence (content)** | CC BY-SA 4.0; code samples CC0 — see [`LICENSE-CONTENT`](LICENSE-CONTENT) |
 

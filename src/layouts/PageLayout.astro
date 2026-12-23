@@ -34,7 +34,7 @@ const names = (ids: string[] = []) => ids.map((id) => splitEntity(id).name).join
 const jsonLd = {
   '@type': 'TechArticle',
   headline: data.title,
-  description: data.summary,
+  description: data.summary.trim(),
   url: `${SITE}${url}`,
   inLanguage: data.locale ?? 'en',
   author: { '@type': 'Organization', name: t.siteName },
