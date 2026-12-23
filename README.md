@@ -129,3 +129,4 @@ Code and tooling: **Apache-2.0**. Prose, examples and data: **CC BY-SA 4.0**.
 Third-party material retains its own licence and is tracked in
 [`sources/registry.yaml`](sources/registry.yaml) with its attribution obligations.
 See [`docs/03-ingestion/01-license-compliance.md`](docs/03-ingestion/01-license-compliance.md).
+
