@@ -8,9 +8,9 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, globSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { join } from 'node:path';
 import type { Code } from './lib/body.ts';
-import type { Corpus, Page } from './lib/corpus.ts';
+import { fileBeside, type Corpus, type Page } from './lib/corpus.ts';
 import type { Finding } from './validate/rules.ts';
 
 interface Language {
@@ -127,7 +127,11 @@ function verifyOne(corpus: Corpus, page: Page, code: Code, summary: ExampleSumma
   try {
     const file = code.title && /^[\w-]+\.\w+$/.test(code.title) ? code.title : `sample.${language.extension}`;
     writeFileSync(join(dir, file), code.value);
-    for (const name of code.requires) copyFileSync(join(corpus.root, dirname(page.file), name), join(dir, basename(name)));
+    for (const name of code.requires) {
+      const path = fileBeside(corpus.root, page.file, name);
+      if (!path) return fail(`requires "${name}", which is not a file next to the page`);
+      copyFileSync(path, join(dir, name));
+    }
     const { command, args } = runner(dir, mode === 'parse' ? [...PARSE[language.runtime]!, file] : [file]);
     // Samples get no environment beyond PATH, so CI secrets never reach them.
     const result = spawnSync(command, args, { cwd: dir, encoding: 'utf8', timeout: TIMEOUT, env: { PATH: process.env.PATH } });

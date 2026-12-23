@@ -15,6 +15,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
   }
 }
 
+test('a diagram is one image, and every stop has a name', async ({ page }) => {
+  const exposed = async (path: string) => {
+    await page.goto(path);
+    const { nodes } = await (await page.context().newCDPSession(page)).send('Accessibility.getFullAXTree');
+    return nodes.filter((node) => !node.ignored);
+  };
+  const images = (await exposed(CONTENT.concept)).filter((node) => node.role?.value === 'image');
+  expect(images.map((node) => node.name?.value)).toEqual([expect.stringMatching(/^A decision in three stages/)]);
+  await exposed(CONTENT.reference);
+  const unnamed = await page.locator('pre[tabindex]:not([aria-label])').count();
+  expect(unnamed).toBe(0);
+});
+
 test('axe finds nothing with the search dialog open on a page', async ({ page }) => {
   await page.goto(CONTENT.reference);
   await page.keyboard.press('/');

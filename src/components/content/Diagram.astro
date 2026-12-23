@@ -11,6 +11,7 @@ if (!svg) throw new Error(`Diagram file content/${src} does not exist`);
 ---
 
 <figure class="diagram">
-  <div role="img" aria-label={alt}><Fragment set:html={svg} /></div>
+  {/* The file may name itself, for use on its own. Here `alt` names it, and one image must not be read out as two. */}
+  <div role="img" aria-label={alt}><Fragment set:html={svg.replace('<svg', '<svg aria-hidden="true"')} /></div>
   <figcaption><slot /></figcaption>
 </figure>

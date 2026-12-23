@@ -161,6 +161,7 @@ export const t = {
     tryDomains: 'Browse a domain instead:',
     request: 'Request this page',
     failed: 'Search could not load. Browse by domain from the home page.',
+    alsoCalled: 'also called',
     keys: '↑ ↓ to move, Enter to open',
   },
   searchNoScript: 'Search needs JavaScript. You can browse every page from the topic lists instead.',

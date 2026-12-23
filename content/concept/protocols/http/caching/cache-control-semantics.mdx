@@ -74,7 +74,7 @@ and most confusion about HTTP caching comes from treating them as one.
 
 ## The three questions
 
-<Diagram src="./cache-decision.svg" alt="A three-stage decision: may it be stored, is it fresh, may a stale copy be served.">
+<Diagram src="./cache-decision.svg" alt="A decision in three stages: may the response be stored, may the copy be reused without asking, may a stale copy be served meanwhile.">
 A cache makes three decisions in sequence. First, may this response be stored — `no-store` forbids
 it in every cache, and `private` forbids it in shared caches. Second, may the stored copy be reused
 without asking the origin — `no-cache` says never, and otherwise it may be while it is fresh, for as

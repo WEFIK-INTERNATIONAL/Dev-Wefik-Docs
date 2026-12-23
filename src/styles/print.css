@@ -31,6 +31,13 @@
     display: none;
   }
 
+  /* Printers leave out backgrounds, and white text on white paper says nothing. */
+  .timeline > [data-on] {
+    border: var(--border-width) solid currentcolor;
+    background: none;
+    color: var(--color-text);
+  }
+
   pre {
     white-space: pre-wrap;
   }

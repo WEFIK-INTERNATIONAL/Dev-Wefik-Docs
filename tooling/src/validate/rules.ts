@@ -5,10 +5,10 @@
  * the docs state without giving them a code; tooling/README.md lists them.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, join } from 'node:path';
 import { compareVersions, isValidVersion, LISTED_SCHEMES, SCHEMES } from '../compat/versions.ts';
 import { VERIFY_MODES } from '../lib/body.ts';
-import { isPublic, type Corpus, type Page } from '../lib/corpus.ts';
+import { fileBeside, isPublic, type Corpus, type Page } from '../lib/corpus.ts';
 import { splitEntity } from '../lib/vocab.ts';
 import { checkRegistry } from './registry.ts';
 import { checkSchema } from './schema.ts';
@@ -71,9 +71,12 @@ export function checkPage(corpus: Corpus, page: Page, now = today()): Finding[] 
   for (const issue of checkSchema(corpus.root, data)) error(issue.code, issue.message);
 
   // ── Identity ────────────────────────────────────────────────────────
-  const expectedId = `${data.type}/${data.domain}/${data.topic}/${data.slug}`;
-  if (data.id !== expectedId) error('FM010', `id must be "${expectedId}"`);
-  if (file !== `content/${expectedId}.mdx`) error('FM010', `file must be content/${expectedId}.mdx`);
+  // Without one of these there is no id to compare with, and the schema has already said which is missing.
+  if (data.type && data.domain && data.topic && data.slug) {
+    const expectedId = `${data.type}/${data.domain}/${data.topic}/${data.slug}`;
+    if (data.id !== expectedId) error('FM010', `id must be "${expectedId}"`);
+    if (file !== `content/${expectedId}.mdx`) error('FM010', `file must be content/${expectedId}.mdx`);
+  }
   const twin = corpus.pages.find((other) => other !== page && other.url === page.url);
   if (twin) {
     error('UR001', `${page.url} is also the URL of ${twin.file}. Page type is not part of a URL, so one of them needs another slug`);
@@ -81,7 +84,7 @@ export function checkPage(corpus: Corpus, page: Page, now = today()): Finding[] 
 
   // ── Taxonomy ────────────────────────────────────────────────────────
   const topic = vocab.topics.get(`${data.domain}/${data.topic}`);
-  if (data.topic && !topic) {
+  if (data.topic && data.domain && !topic) {
     error('FM006', `topic "${data.topic}" is not in taxonomy/topics.yaml under "${data.domain}"`);
   }
   for (const tag of data.tags ?? []) {
@@ -254,7 +257,7 @@ export function checkPage(corpus: Corpus, page: Page, now = today()): Finding[] 
       }
     }
     for (const name of code.requires) {
-      if (!existsSync(join(corpus.root, dirname(file), name))) error('EX003', `requires "${name}", which is not next to the page`, at);
+      if (!fileBeside(corpus.root, file, name)) error('EX003', `requires "${name}", which is not a file next to the page`, at);
     }
   }
   for (const use of body.components) {

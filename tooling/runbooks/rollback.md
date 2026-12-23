@@ -19,8 +19,8 @@ deployment usually contains the same page.
 4. Stop the broken version from going out again: revert its commit on `main`. Until that is merged,
    do not approve a production deployment.
 
-Readers with saved pages need nothing. `sw.js` is never cached, so their browser picks up the
-restored version on the next visit.
+Readers with saved pages need nothing. `sw.js` is sent with `Cache-Control: no-cache`, so their browser
+checks for the restored version on the next visit before it uses the saved one.
 
 ## Rehearsals
 

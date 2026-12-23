@@ -100,6 +100,8 @@ function readProps(node: Node): Record<string, unknown> {
   return props;
 }
 
+const names = (list = '') => list.split(/\s+/).filter(Boolean);
+
 /** `verify=run target=node@22 requires="a.txt"` from a fence's info string. */
 function readMeta(meta: string): Record<string, string> {
   return Object.fromEntries(
@@ -155,7 +157,7 @@ export function parseBody(source: string, dir = ''): Body {
             value: '',
             line,
             example: true,
-            requires: text('requires')?.split(/\s+/).filter(Boolean) ?? [],
+            requires: names(text('requires')),
             title: text('title'),
             verify: text('verify'),
             target: text('target'),
@@ -176,7 +178,7 @@ export function parseBody(source: string, dir = ''): Body {
           value: node.value ?? '',
           line,
           example: false,
-          requires: tags.requires?.split(/\s+/) ?? [],
+          requires: names(tags.requires),
           verify: tags.verify,
           target: tags.target,
           reason: tags.reason ?? /reason:\s*(.+)/.exec(node.value ?? '')?.[1],

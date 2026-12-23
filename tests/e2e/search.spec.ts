@@ -44,7 +44,7 @@ test('an operator with no entity still says what it is and where it is used', as
   await page.goto(`/search/?q=${encodeURIComponent('::')}`);
   const entry = page.locator('.results li').first();
   await expect(entry).toContainText(':: scope resolution');
-  await expect(entry).toContainText('C++, Rust, PHP, Java');
+  await expect(entry).toContainText('C++, Rust, PHP, Java · also called path separator');
 });
 
 test('a search with no result offers ways on', async ({ page }) => {

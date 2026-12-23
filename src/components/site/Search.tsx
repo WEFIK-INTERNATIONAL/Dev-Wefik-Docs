@@ -14,6 +14,7 @@ export interface SearchLabels {
   request: string;
   failed: string;
   notDocumented: string;
+  alsoCalled: string;
   unverified: string;
   keys: string;
 }
@@ -115,6 +116,12 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
 
   /** Arrow keys walk from the box through the results and back. Enter follows the focused link. */
   const onKeyDown = (event: KeyboardEvent) => {
+    const dialog = root.current!.closest('dialog');
+    if (event.key === 'Escape' && dialog) {
+      // Left alone, a browser clears the box first and closes the dialog on the second press.
+      event.preventDefault();
+      dialog.close();
+    }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     if ((event.target as Element).tagName === 'SELECT') return;
     const stops = [input.current!, ...root.current!.querySelectorAll<HTMLElement>('a[data-result]')];
@@ -159,7 +166,7 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
           <li key={entry.symbol}>
             {entry.entity ? <a href={entry.entity.url} data-result><code>{entry.symbol}</code> {entry.names[0]}</a> : <strong><code>{entry.symbol}</code> {entry.names[0]}</strong>}
             <span class="meta">
-              {entry.scope.join(', ')}. {entry.names.length > 1 && entry.names.slice(1).join(', ')}
+              {entry.scope.join(', ')}{entry.names.length > 1 && ` · ${labels.alsoCalled} ${entry.names.slice(1).join(', ')}`}
               {!entry.entity?.documented && <> <span class="badge">{labels.notDocumented}</span></>}
             </span>
           </li>

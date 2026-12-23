@@ -62,6 +62,15 @@ test('the search dialog works from the keyboard alone', async ({ page }) => {
   await expect(dialog).toBeHidden();
 });
 
+test('Escape closes the search dialog at once, with a query in the box', async ({ page }) => {
+  await page.goto(CONTENT.reference);
+  await page.keyboard.press('/');
+  await page.keyboard.type('reduce');
+  await expect(page.locator('#search-dialog a[data-result]').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#search-dialog')).toBeHidden();
+});
+
 test('closing the dialog returns the focus to what opened it', async ({ page }) => {
   await page.goto('/');
   const button = page.locator('.site-search button');

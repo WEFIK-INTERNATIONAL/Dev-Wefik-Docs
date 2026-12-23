@@ -1,6 +1,6 @@
 /** Loads every page and vocabulary into memory, parsed but not yet judged. */
-import { globSync, readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { globSync, lstatSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
 import type { PageFrontmatter } from '../generated/page.ts';
 import { parseBody, type Body } from './body.ts';
 import { findRoot } from './root.ts';
@@ -51,6 +51,12 @@ export function parsePage(file: string, text: string): Page {
   }
   const body = parseBody(source, relative('content', dirname(file)));
   return { file, source, data, frontmatterError, body, url: pageUrl(data) };
+}
+
+/** Where a file that an example `requires` is. Only a plain file in the page's own folder counts: no path, no link. */
+export function fileBeside(root: string, page: string, name: string): string | undefined {
+  const path = join(root, dirname(page), name);
+  return name === basename(name) && lstatSync(path, { throwIfNoEntry: false })?.isFile() ? path : undefined;
 }
 
 // ponytail: reads the whole corpus for one-file checks, because related[] needs it. Fine to a few

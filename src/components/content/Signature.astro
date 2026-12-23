@@ -11,14 +11,21 @@ interface Props {
 }
 const { lang, code, confidence } = Astro.props;
 type CodeProps = ComponentProps<typeof Code>;
+type Transformers = NonNullable<CodeProps['transformers']>;
+/** The <pre> is what takes the focus, so it is what needs the name. */
+const named: Transformers[number] = {
+  pre(node) {
+    Object.assign(node.properties, { role: 'region', 'aria-label': t.signature });
+  },
+};
 ---
 
-<div class="signature" role="region" aria-label={t.signature}>
+<div class="signature">
   <Code
     code={code}
     lang={lang as NonNullable<CodeProps['lang']>}
     theme={shiki.theme as NonNullable<CodeProps['theme']>}
-    transformers={shiki.transformers ?? []}
+    transformers={[...((shiki.transformers ?? []) as Transformers), named]}
   />
   <ConfidenceBadge level={confidence} />
 </div>

@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { parseBody } from '../../tooling/src/lib/body.ts';
 import { loadCorpus, parsePage, type Corpus } from '../../tooling/src/lib/corpus.ts';
 import { checkCorpus, checkPage, checkTaxonomy, type Finding } from '../../tooling/src/validate/rules.ts';
 
@@ -95,6 +96,9 @@ const SCHEMA_CASES: [string, string, (text: string) => string, ((c: Corpus) => v
   ['BK003', 'a skipped heading level', swap('## Errors', '#### Errors')],
   ['EX001', 'an unverified sample without a reason', swap('verify="run" target="node@22" title="Sum', 'verify="none" title="Sum')],
   ['EX002', 'a sample that names no version', swap('verify="run" target="node@22" title="Sum', 'verify="run" title="Sum')],
+  ['EX003', 'a sample that needs a file the page does not have', swap('verify="run" target="node@22" title="Sum', 'verify="run" target="node@22" requires="missing.txt" title="Sum')],
+  ['EX003', 'a sample that reaches for a file outside its folder', swap('verify="run" target="node@22" title="Sum', `verify="run" target="node@22" requires="${'../'.repeat(6)}package.json" title="Sum`)],
+  ['EX003', 'a sample that asks for a folder', swap('verify="run" target="node@22" title="Sum', 'verify="run" target="node@22" requires=".." title="Sum')],
   ['LN001', 'a link to nowhere', swap('## Caveats', 'See [nothing](/languages/nothing/).\n\n## Caveats')],
   ['ST001', 'a banned word', swap('makes one pass', 'simply makes one pass')],
 ];
@@ -104,6 +108,19 @@ for (const [code, what, edit, setup] of SCHEMA_CASES) {
     assert.ok(found.includes(code), `expected ${code}, got ${found.join(', ') || 'nothing'}`);
   });
 }
+
+test('a missing field is reported once, not as part of an id the author should write', () => {
+  for (const field of ['type', 'domain', 'topic', 'slug']) {
+    const found = check(swap(new RegExp(`^${field}: .*$`, 'm'), `${field}: ~`));
+    assert.ok(errors(found).length > 0, field);
+    assert.doesNotMatch(found.map((f) => f.message).join('\n'), /null|undefined/, field);
+  }
+});
+
+test('an empty requires asks for nothing', () => {
+  assert.deepEqual(parseBody('```js requires=""\n1\n```').codes[0]!.requires, []);
+  assert.deepEqual(parseBody('```js requires="a.txt b.txt"\n1\n```').codes[0]!.requires, ['a.txt', 'b.txt']);
+});
 
 test('UR001 rejects two pages with one URL', () => {
   const c = corpus();

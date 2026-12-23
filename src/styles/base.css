@@ -17,6 +17,8 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-base);
+  /* Inter draws => as an arrow and 3x4 as 3×4. A reference has to show the characters that are there. */
+  font-variant-ligatures: no-contextual;
   line-height: var(--leading-normal);
   /* Not "anywhere": that would let a table squeeze a column until every word breaks. */
   overflow-wrap: break-word;
@@ -89,7 +91,7 @@ pre {
   background: var(--color-bg-code);
 }
 
-input,
+input:not([type='checkbox']),
 select,
 button {
   min-block-size: var(--space-8);
@@ -238,6 +240,10 @@ main {
   max-inline-size: calc(var(--measure-prose) + 2 * var(--layout-gutter));
   margin-inline: auto;
   padding-inline: var(--layout-gutter);
+}
+
+.narrow > table {
+  margin-block-end: var(--space-4);
 }
 
 .prose > :is(p, ul, ol, dl, h2, h3, h4, details, .callout, .returns, .steps),
