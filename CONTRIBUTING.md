@@ -21,8 +21,8 @@ guess is not: it creates a liability that looks exactly like an asset, and no la
 
 ## Where to start
 
-The [coverage page](https://dev.wefik.in/coverage) lists gaps ordered by search demand. Or pick a
-rung from the contribution ladder:
+Pick a rung from the contribution ladder. From Phase 1 on, a coverage page will also list the gaps,
+ordered by search demand.
 
 | Rung | Contribution | Time | Why it is useful |
 |---|---|---|---|

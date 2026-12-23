@@ -75,6 +75,9 @@ This repository is documentation, schemas and the docs site. It is **not** the p
 WEFIK marketing site, unrelated internal tooling, or product code for other WEFIK properties.
 If a task does not serve the knowledge base, it belongs elsewhere.
 
+`products/` is the one exception: two documents about other WEFIK products, kept here for now. Nothing
+is built from them, they are not part of the knowledge base, and they are no precedent for adding more.
+
 ## When you are unsure
 
 Prefer: (a) checking the primary specification, (b) marking something unverified and moving

@@ -29,7 +29,9 @@ offline app is a Phase 0 deliverable and has to have an icon.
    colour, which stays reserved for links, focus and the active state.
 5. **The prohibitions stay:** no illustration style, mascot, gradient, shadow or pattern library.
 6. **WEFIK is credited in text,** where readers and machines look: the footer, the `publisher` in the
-   structured data, the attribution strings and the social card. The credit is not part of the mark.
+   structured data, the attribution strings and the social card. The surfaces of Phase 2 follow the same
+   rule: `llms.txt`, every chunk, the bulk export, and `ATTRIBUTION.txt` in the offline bundles. The
+   credit is not part of the mark.
 
 ## What it was checked against
 
@@ -61,7 +63,7 @@ Whether the two should be related is for the owner to decide.
 | Readable at 16px | A W, on white, grey and dark tab strips, as SVG and as PNG |
 | One colour | It never has more than one. Still distinct in greyscale at 60% contrast |
 | Contrast, at least 4.5:1 | 17.63:1 on the light surface, 15.53:1 on the dark one |
-| Wordmark under 4 KB | 1,077 bytes. It adds 458 bytes to a compressed page |
+| Wordmark under 4 KB | 1,077 bytes. It adds about 460 bytes to a compressed page |
 | Safe area of the maskable icon | The corners of the W are 181px from the centre. Launchers keep 204px |
 
 ## Consequences

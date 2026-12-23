@@ -8,9 +8,9 @@
 
 ## Summary
 
-The plan was written before anything was built, and building it showed 21 places where it contradicts
-itself or cannot work as written. Each entry below says what conflicts, what the code does for now, and
-what a maintainer has to decide. Every interim choice takes the stricter side.
+The plan was written before anything was built, and building it showed 23 places where it contradicts
+itself, cannot work as written or leaves something out. Each entry below says what conflicts, what the
+code does for now, and what a maintainer has to decide. Every interim choice takes the stricter side.
 
 ## Motivation
 
@@ -54,7 +54,14 @@ published, because they are part of public addresses or of the schema.
 | 18 | `page.schema.json` now accepts operators such as `=>` in an entity id. `entity.schema.json` still has the old pattern, so an operator can be cited but not declared | Leaves the schema alone. No entity file exists yet | Give both the same pattern. It accepts more than before, so nothing that is valid today breaks |
 | 19 | Page addresses in the API start with the page type: `/api/v1/pages/{type}/{domain}/…`. Each domain gets its own Worker, and [a route pattern](https://developers.cloudflare.com/workers/configuration/routing/routes/) can only end in a wildcard, so Cloudflare cannot send these addresses to the right one | Nothing. The API is Phase 2 | Put the domain first, or serve the JSON next to the page as `.md` already is. Decide before the API ships, because its addresses are public |
 | 20 | Each `.md` page carries its verification state in response headers. Cloudflare applies at most [100 header rules](https://developers.cloudflare.com/workers/static-assets/headers/) to a project, and one rule per page uses them up at about 95 pages | One rule per page. The build stops at the limit and says why | In Phase 1, send `.md` requests through a small Worker that reads the frontmatter, or keep the state in the file only |
-| 21 | The offline app keeps the whole search index on the reader's device. The index is about 4 KB a page, so that is 8 MB at 2,000 pages and 200 MB at 50,000 | Saves all of it, 23 KB today. `wefik budget` stops the build when the offline copy reaches 500 KB, near 90 pages | Save index files as they are used, and tell the reader that offline search covers only those. Offer a whole domain with its bundle, in Phase 2 |
+| 21 | The offline app keeps the whole search index on the reader's device. The index is about 5 KB a page, so that is more than 10 MB at 2,000 pages and 250 MB at 50,000 | Saves all of it, 33 KB today. `wefik budget` stops the build when the offline copy reaches 500 KB, near 60 pages | Save index files as they are used, and tell the reader that offline search covers only those. Offer a whole domain with its bundle, in Phase 2 |
+| 22 | The Phase 0 gate wants all six seeds at reference grade. A cheatsheet reaches it when every item links to its reference page, and Phase 0 allows no page beyond the six | Lists the missing links in `wefik grade --explain` | Accept a link to the topic until the reference page exists |
+
+### A cost the plan does not state
+
+| # | What is missing | What Phase 0 does | Proposed decision |
+|---|---|---|---|
+| 23 | The [cost model](../docs/07-operations/02-cost-model.md) calls 150 person-years "the single most important number in the plan". That is the cost of verifying 150,000 pages once. The same document puts re-verification at 15 to 25 full-time people for 50,000 pages. At the same rate, 150,000 pages take 45 to 75 people every year, for as long as the corpus exists. The document never says so | Leaves the number alone, because it is a question of ambition and not a mistake to correct | State both numbers side by side, and set the page target from the number of people who can verify |
 
 ## Principles and non-goals this touches
 
@@ -69,7 +76,7 @@ published, because they are part of public addresses or of the schema.
 
 | Activity | Hours/quarter |
 |---|---|
-| Items 1 to 21, once decided | 0 |
+| Items 1 to 23, once decided | 0 |
 | Yearly licence re-check of the four sources in item 1 | 1 |
 
 ## Alternatives considered
@@ -77,7 +84,7 @@ published, because they are part of public addresses or of the schema.
 | Alternative | Why not |
 |---|---|
 | **Do nothing** | Item 1 keeps the Phase 0 gate shut, and items 2 to 4 get more expensive with every published page |
-| One RFC per item | Twenty-one discussions, most of them a one-line correction |
+| One RFC per item | Twenty-three discussions, most of them a one-line correction |
 | Correct the documents directly | Done where the schema settles it: the compat table in the frontmatter spec and the source types in the data model. The rest are choices for a maintainer |
 
 ## Is there a smaller version?
@@ -93,3 +100,4 @@ None. No page is published, so no address, API or mirror depends on any of this 
 - Who reviews the four licences, and who verifies the six pages? An agent may do neither, and nobody may
   verify a page they wrote, so Phase 0 needs at least two people.
 - Item 2: which name should the domain get?
+- Item 23: is a standing load of 45 to 75 people a year the intention?

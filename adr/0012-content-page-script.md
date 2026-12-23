@@ -36,10 +36,10 @@ and guide pages. The rest of it stands. When this record is accepted, note the a
 | | Before | Now |
 |---|---|---|
 | Script a reference page runs | 0 | 554 bytes |
-| Reference page, compressed | 11.2 KB | 12.4 KB, because the search box is part of the page |
+| Reference page, compressed | 11.6 KB | 12.7 KB, because the search box is part of the page |
 | Script files it loads | 0 | 0, and 21 KB when the reader opens search |
 | All the script an index page can load | 27.8 KB | 21.5 KB, because Astro's island code is gone |
-| Offline copy of the site shell | Not from here | 186 KB, once, after the page has loaded |
+| Offline copy of the site shell | Not from here | 197 KB, once, after the page has loaded |
 
 ## Consequences
 
@@ -51,9 +51,9 @@ and guide pages. The rest of it stands. When this record is accepted, note the a
 ### Negative
 - ADR-0004 warns that script on a reference page does not come off again. The expiry date and the list are
   there to make that harder to happen by accident
-- A reader who never comes back still downloads 186 KB in the background. The search index adds about 4 KB
-  to that with every page, which would be 8 MB at the 2,000 pages of Phase 1. `wefik budget` therefore stops
-  the build at 500 KB, near 90 pages. [RFC-0003](../rfcs/0003-corrections-from-phase-0.md), item 21, proposes
+- A reader who never comes back still downloads 197 KB in the background. The search index adds about 5 KB
+  to that with every page, which would be more than 10 MB at the 2,000 pages of Phase 1. `wefik budget`
+  therefore stops the build at 500 KB, near 60 pages. [RFC-0003](../rfcs/0003-corrections-from-phase-0.md), item 21, proposes
   what to do by then
 - Single-key shortcuts on every page need a way to turn them off (WCAG 2.1.4). The accessibility page
   has one

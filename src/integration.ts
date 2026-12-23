@@ -134,7 +134,7 @@ function headerRules(pages: ReturnType<typeof loadCorpus>['pages']): string {
 /** Saves the shell and the whole search index, so search works offline from the first visit. */
 function writeServiceWorker(dist: string): number {
   const shell = ['index.html', 'search/index.html', 'offline/index.html', 'theme/index.html', 'search/symbols.json', 'manifest.webmanifest'];
-  // ponytail: saves the entire index, about 4 KB a page. `wefik budget` stops the build at 500 KB, near 90
+  // ponytail: saves the entire index, about 5 KB a page. `wefik budget` stops the build at 500 KB, near 60
   // pages. By then, save index files as they are used (RFC-0003, item 21).
   const { files: searchScripts } = weigh(dist, 'search/index.html').scripts;
   const files = [...shell, ...searchScripts, ...globSync(['_astro/*.woff2', '_astro/favicon*', 'pagefind/**/*.*'], { cwd: dist })].sort();
