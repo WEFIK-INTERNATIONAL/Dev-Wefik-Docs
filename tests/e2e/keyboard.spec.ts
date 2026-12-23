@@ -99,6 +99,26 @@ test('single-key shortcuts can be turned off, and on again', async ({ page }) =>
   await expect(page).toHaveURL(/\/languages\/$/);
 });
 
+test('where the browser blocks storage, single keys are off, and the pages that use storage say so', async ({ page }) => {
+  await page.addInitScript(() => {
+    const blocked = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
+    Object.defineProperty(window, 'localStorage', { get: blocked });
+    CacheStorage.prototype.open = () => Promise.reject(new DOMException('blocked', 'SecurityError'));
+  });
+  await page.goto('/accessibility/');
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
+  await expect(page.getByRole('checkbox')).toBeDisabled();
+  await page.goto(CONTENT.reference);
+  await page.keyboard.press('/');
+  await expect(page.locator('#search-dialog')).toBeHidden();
+  await page.locator('.site-search button').click();
+  await expect(page.locator('#search-dialog')).toBeVisible();
+  await page.goto('/offline/');
+  await expect(page.locator('#offline-intro')).toHaveText(/^No pages are saved yet/);
+});
+
 test('search still opens somewhere when its code cannot be loaded', async ({ page }) => {
   await page.route('**/_astro/StartSearch*', (route) => route.abort());
   await page.goto(CONTENT.reference);

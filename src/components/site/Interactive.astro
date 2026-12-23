@@ -37,12 +37,12 @@ const { dialog } = Astro.props;
     document.body.append(script);
   };
 
-  /** Off when the reader turned single keys off on the accessibility page (WCAG 2.1.4). */
+  /** Off when the reader turned single keys off on the accessibility page, or could not (WCAG 2.1.4). */
   const singleKeys = () => {
     try {
       return localStorage.getItem('single-keys') !== 'off';
     } catch {
-      return true;
+      return false;
     }
   };
   let pressedG = 0;

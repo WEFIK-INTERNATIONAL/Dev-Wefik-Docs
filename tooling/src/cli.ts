@@ -154,7 +154,7 @@ async function main(): Promise<number> {
     }
     case 'assemble': {
       if (!rest.length) throw new ConfigError('Usage: wefik assemble <directory>...');
-      const files = joinParts(rest.map((path) => resolve(path)), dist, [...loadCorpus(root).vocab.domains.keys()]);
+      const files = joinParts(rest.map((path) => resolve(path)), dist, [...loadCorpus(root).vocab.domains.keys()], process.env.WEFIK_ENV === 'preview');
       // Loaded here because only this command needs the search indexer.
       const { finish } = await import('../../src/integration.ts');
       console.log(`Joined ${files} files into dist/: ${await finish(dist)}`);

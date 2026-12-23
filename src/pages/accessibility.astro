@@ -16,7 +16,7 @@ const shortcuts = [
     <p>This site aims to meet WCAG 2.2 at level AA, with AAA contrast for body text. It has not been audited by an outside party.</p>
     <h2>How it is tested</h2>
     <ul>
-      <li>Every build runs axe-core on each kind of page, in the light and the dark theme. Any finding stops the build.</li>
+      <li>Every build runs axe-core on each kind of page, in the light and the dark theme and in the engines of Chrome, Firefox and Safari. Any finding stops the build.</li>
       <li>Colour contrast is computed from the design tokens in both themes.</li>
       <li>Scripts check keyboard use, and that pages reflow at a width of 320 pixels.</li>
     </ul>
@@ -41,6 +41,8 @@ const shortcuts = [
 </BaseLayout>
 <script>
   const box = document.querySelector<HTMLInputElement>('#single-keys')!;
+  // Where the browser blocks storage, the choice cannot be kept. The shortcuts are off there, and stay off.
+  box.checked = false;
   box.checked = localStorage.getItem('single-keys') !== 'off';
   box.disabled = false;
   box.addEventListener('change', () => localStorage.setItem('single-keys', box.checked ? 'on' : 'off'));

@@ -122,8 +122,9 @@ WEFIK_SHARD=languages,protocols pnpm astro build --outDir parts/a
 pnpm wefik assemble parts/site parts/a
 ```
 
-`site` is every page outside a domain. Name each domain in exactly one part. `assemble` refuses to
-continue when a domain is missing or when the parts come from different versions of the code, then writes
+`site` is every page outside a domain. Name each domain in exactly one part, and set `WEFIK_ENV` the same
+way for every command. `assemble` refuses to continue when a domain is missing, when a script or font
+differs between two parts, or when a preview part would bring drafts into a production site. Then it writes
 the search index, headers and service worker for the whole. Nothing needs this at the current size, but
 `tests/build` checks that the parts add up to a full build byte for byte, so it stays possible.
 

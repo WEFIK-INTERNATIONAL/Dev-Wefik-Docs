@@ -8,6 +8,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { close, createIndex } from 'pagefind';
+import { PART_FILE } from '../tooling/src/assemble.ts';
 import { weigh } from '../tooling/src/budget.ts';
 import { isPublic, loadCorpus } from '../tooling/src/lib/corpus.ts';
 import { toStandardMdx } from '../tooling/src/lib/mdx.ts';
@@ -68,6 +69,7 @@ export function wefik(): AstroIntegration {
         for (const name of inBuild('site') ? [] : readdirSync(dist)) {
           if (name !== '_astro' && !inBuild(name)) rmSync(join(dist, name), { recursive: true });
         }
+        writeFileSync(join(dist, PART_FILE), JSON.stringify({ preview: PREVIEW }));
         logger.info(`Built ${PARTS.join(', ')}. Join it with the other parts: wefik assemble`);
       },
     },

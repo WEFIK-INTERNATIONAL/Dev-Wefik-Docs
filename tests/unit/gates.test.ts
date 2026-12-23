@@ -4,6 +4,7 @@ import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
+import { joinParts } from '../../tooling/src/assemble.ts';
 import { checkBudget, countFiles, weighOffline } from '../../tooling/src/budget.ts';
 import { parseBody } from '../../tooling/src/lib/body.ts';
 import { loadCorpus, parsePage } from '../../tooling/src/lib/corpus.ts';
@@ -111,6 +112,33 @@ test('too many files for one Cloudflare project is a budget breach', (t) => {
   }
   assert.deepEqual(countFiles(dist, ['cs'], 4), { total: 4, parts: [['site', 2], ['cs', 2]], found: [] });
   assert.deepEqual(countFiles(dist, ['cs'], 3).found.map((finding) => finding.code), ['PB002']);
+});
+
+test('parts are joined only when each was built the way the whole will be', (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'wefik-parts-'));
+  t.after(() => rmSync(folder, { recursive: true }));
+  const dist = join(folder, 'dist');
+  const part = (name: string, preview: boolean | undefined, files: Record<string, string>) => {
+    for (const [file, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(folder, name, file)), { recursive: true });
+      writeFileSync(join(folder, name, file), text);
+    }
+    if (preview !== undefined) writeFileSync(join(folder, name, 'part.json'), JSON.stringify({ preview }));
+    return join(folder, name);
+  };
+  const site = part('site', false, { 'index.html': 'home', '_astro/a.js': '1' });
+  const cs = part('cs', false, { 'cs/index.html': 'cs', '_astro/a.js': '1' });
+  assert.equal(joinParts([site, cs], dist, ['cs'], false), 3);
+  assert.deepEqual(globSync('**/*.{html,js,json}', { cwd: dist }).sort(), ['_astro/a.js', 'cs/index.html', 'index.html']);
+
+  // A part that holds drafts must never end up in a production site.
+  assert.throws(() => joinParts([site, part('drafts', true, { 'cs/index.html': 'cs' })], dist, ['cs'], false), /drafts was built for preview/);
+  assert.throws(() => joinParts([site, cs], dist, ['cs'], true), /site was built for production/);
+  assert.throws(() => joinParts([site, part('whole', undefined, { 'cs/index.html': 'cs' })], dist, ['cs'], false), /whole is not a part/);
+  assert.throws(() => joinParts([site], dist, ['cs'], false), /No part contains cs/);
+  assert.throws(() => joinParts([site, part('other', false, { 'cs/index.html': 'cs', '_astro/a.js': '2' })], dist, ['cs'], false), /a\.js is not the same/);
+  assert.throws(() => joinParts([dist, cs], dist, ['cs'], false), /no part can be there/);
+  assert.equal(readFileSync(join(site, 'index.html'), 'utf8'), 'home', 'the parts themselves are left alone');
 });
 
 test('an offline copy that has grown too large is a budget breach', (t) => {

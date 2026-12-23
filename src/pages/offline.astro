@@ -12,9 +12,10 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 </BaseLayout>
 <script>
   const list = document.querySelector('#offline-pages')!;
-  const pages = await caches.open('pages');
-  for (const request of await pages.keys()) {
-    const response = await pages.match(request);
+  // Undefined where the browser blocks storage. Then nothing is saved, and the page says so.
+  const pages = await caches.open('pages').catch(() => undefined);
+  for (const request of (await pages?.keys()) ?? []) {
+    const response = await pages!.match(request);
     const { pathname } = new URL(request.url);
     const link = document.createElement('a');
     link.href = pathname;
