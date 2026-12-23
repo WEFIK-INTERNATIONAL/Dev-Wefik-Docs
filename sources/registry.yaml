@@ -1,0 +1,351 @@
+# Source registry — the licence gate.
+#
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║  STATUS: SEED TEMPLATE. NO ENTRY HERE IS LICENCE-VERIFIED.       ║
+# ║                                                                  ║
+# ║  Every entry has licence_verified: false. The licence fields are ║
+# ║  a STARTING POINT FOR HUMAN REVIEW written from public           ║
+# ║  knowledge at planning time — they are NOT a verification, and   ║
+# ║  they may be wrong or out of date.                               ║
+# ║                                                                  ║
+# ║  A human must open each source's actual licence page, confirm    ║
+# ║  the terms, and set licence_verified: true with their own handle ║
+# ║  and date. Until then `wefik sources check` treats the entry as  ║
+# ║  BLOCKED and no page may cite it.                                ║
+# ║                                                                  ║
+# ║  Licence determination is not automatable. A LICENSE file at a   ║
+# ║  repository root frequently does not govern the documentation    ║
+# ║  in docs/, and no tool reliably catches that.                    ║
+# ╚══════════════════════════════════════════════════════════════════╝
+#
+# Modes (docs/03-ingestion/00-strategy.md):
+#   A  primary authoring — read the source, write our own expression
+#   B  licensed adaptation — compatible licence + attribution
+#   C  data import — structured datasets
+#   D  reference only — consulted for scope, nothing reused
+#
+# See docs/03-ingestion/01-license-compliance.md and 02-source-registry.md
+
+schema_version: "1.0.0"
+
+registry_status:
+  state: seed
+  licence_review_complete: false
+  note: >
+    Blocking prerequisite for Phase 1. Legal review of this registry and of
+    docs/03-ingestion/01-license-compliance.md is required before the first
+    Mode B ingestion at scale. Mode A authoring from a source whose terms
+    permit reading is lower risk, but each entry still needs its terms
+    confirmed by a human before it is cited.
+
+sources:
+
+  # ── Mode A: normative specifications ───────────────────────────────
+
+  ecma262:
+    name: "ECMAScript Language Specification"
+    publisher: "Ecma International / TC39"
+    url: "https://tc39.es/ecma262/"
+    licence_url: "https://tc39.es/ecma262/#sec-copyright-and-software-license"
+    type: spec
+    licence_claimed: "CC-BY-SA-4.0"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [adapt, quote, data]
+    attribution_required: null
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: edition, current: "15th edition (2024)" }
+    notes: >
+      Intended as the normative source for JavaScript language semantics.
+      Living standard: pin to edition and section, e.g.
+      "ECMA-262 15th ed. §23.1.3.24". REVIEWER: confirm the current
+      copyright and software licence section before first citation.
+
+  rfc:
+    name: "IETF RFCs"
+    publisher: "IETF Trust"
+    url: "https://www.rfc-editor.org/"
+    licence_url: "https://trustee.ietf.org/documents/trust-legal-provisions/"
+    type: rfc
+    licence_claimed: "IETF-Trust-BCP78"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [quote, data]
+    attribution_required: true
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: section }
+    notes: >
+      Intended primary source for HTTP, URI, TLS, DNS and most protocol
+      content. REVIEWER: BCP 78 distinguishes quotation from reproduction
+      and the provisions are revised periodically — confirm the current
+      text and record exactly what extent of quotation is permitted.
+
+  whatwg:
+    name: "WHATWG Living Standards"
+    publisher: "WHATWG"
+    url: "https://spec.whatwg.org/"
+    licence_url: "https://creativecommons.org/licenses/by/4.0/"
+    type: spec
+    licence_claimed: "CC-BY-4.0"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [adapt, quote, data]
+    attribution_required: true
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: date }
+    notes: >
+      Living standards with no version numbers — pin by access date plus an
+      archive snapshot. REVIEWER: confirm per-standard, not once for all.
+
+  w3c:
+    name: "W3C Technical Reports"
+    publisher: "W3C"
+    url: "https://www.w3.org/TR/"
+    licence_url: "https://www.w3.org/copyright/"
+    type: spec
+    licence_claimed: "W3C-Document-Licence"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [quote, data]
+    attribution_required: true
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: date }
+    notes: >
+      REVIEWER: W3C has used more than one document licence over time and
+      terms differ between the document licence and the software licence.
+      Confirm which applies to the specific report being cited.
+
+  posix:
+    name: "POSIX / IEEE Std 1003.1"
+    publisher: "IEEE and The Open Group"
+    url: "https://pubs.opengroup.org/onlinepubs/9799919799/"
+    type: standard
+    licence_claimed: "proprietary, free to read online"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [reference-only, quote]
+    attribution_required: true
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: edition, current: "POSIX.1-2024" }
+    notes: >
+      Expected to be readable online but not redistributable. Plan is to
+      extract facts under Mode A and cite section numbers without
+      reproducing text. REVIEWER: confirm the terms of the online edition.
+
+  cpython:
+    name: "CPython source"
+    publisher: "Python Software Foundation"
+    url: "https://github.com/python/cpython"
+    licence_url: "https://github.com/python/cpython/blob/main/LICENSE"
+    type: source-code
+    licence_claimed: "PSF-2.0"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [data, quote]
+    attribution_required: true
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: commit }
+    notes: >
+      Definitive when the language reference is silent. Reading code to
+      establish facts is Mode A; COPYING code into a sample is not, and
+      needs its own licence check and attribution.
+
+  postgresql-docs:
+    name: "PostgreSQL Documentation"
+    publisher: "The PostgreSQL Global Development Group"
+    url: "https://www.postgresql.org/docs/"
+    licence_url: "https://www.postgresql.org/about/licence/"
+    type: vendor-doc
+    licence_claimed: "PostgreSQL licence"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [adapt, quote, data]
+    attribution_required: true
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: release, current: "18" }
+    notes: >
+      REVIEWER: confirm whether the project licence covers the
+      documentation as well as the software. This matters more than usual
+      here, because ISO SQL is paywalled and vendor documentation is the
+      practical primary source for SQL semantics.
+
+  # ── Mode C: structured data ────────────────────────────────────────
+
+  bcd:
+    name: "MDN browser-compat-data"
+    publisher: "Mozilla and contributors"
+    url: "https://github.com/mdn/browser-compat-data"
+    licence_url: "https://github.com/mdn/browser-compat-data/blob/main/LICENSE"
+    type: openly-licensed-corpus
+    licence_claimed: "CC0-1.0"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: C
+    permitted_use: [adapt, data]
+    attribution_required: false
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: release }
+    notes: >
+      Intended as the principal browser compat input. To be imported weekly
+      with mandatory diff review — never auto-merged.
+
+  endoflife-date:
+    name: "endoflife.date"
+    publisher: "endoflife.date contributors"
+    url: "https://endoflife.date/"
+    type: openly-licensed-corpus
+    licence_claimed: "unconfirmed — check per dataset"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: C
+    permitted_use: [data]
+    attribution_required: true
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: date }
+    notes: >
+      Intended to drive the nightly target version-feed job. REVIEWER:
+      site content and the underlying data may be licensed differently.
+      Confirm both before relying on it.
+
+  tldr-pages:
+    name: "tldr-pages"
+    publisher: "tldr-pages contributors"
+    url: "https://github.com/tldr-pages/tldr"
+    licence_url: "https://github.com/tldr-pages/tldr/blob/main/LICENSE.md"
+    type: openly-licensed-corpus
+    licence_claimed: "CC0-1.0"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: B
+    permitted_use: [adapt, data]
+    attribution_required: false
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: release }
+    notes: >
+      Expected to be the best available source for CLI examples. To be
+      adapted into our recipe type, never republished as-is.
+
+  # ── Mode B: licensed prose adaptation ──────────────────────────────
+
+  mdn:
+    name: "MDN Web Docs"
+    publisher: "Mozilla and contributors"
+    url: "https://developer.mozilla.org/"
+    licence_url: "https://developer.mozilla.org/docs/MDN/Writing_guidelines/Attrib_copyright_license"
+    type: openly-licensed-corpus
+    licence_claimed: "CC-BY-SA (version to be confirmed); code samples CC0"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: B
+    permitted_use: [adapt, quote]
+    attribution_required: true
+    attribution_text: null
+    share_alike: true
+    pinning: { strategy: commit }
+    notes: >
+      ⚠ HIGHEST-RISK ENTRY. Prose is share-alike, so a code sample adapted
+      from MDN prose CANNOT be released as CC0 — it would carry
+      sample_licence: CC-BY-SA. This is the most likely accidental licence
+      violation in the project.
+      PREFER authoring from the primary spec instead: same facts, no
+      obligations. REVIEWER: confirm the exact CC version and the separate
+      treatment of prose and code samples before any adaptation.
+
+  # ── Mode D: reference only — CI rejects these as sources ───────────
+
+  w3schools:
+    name: "W3Schools"
+    publisher: "Refsnes Data"
+    url: "https://www.w3schools.com/"
+    type: vendor-doc
+    licence_claimed: "proprietary"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: D
+    permitted_use: [reference-only]
+    attribution_required: false
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: date }
+    notes: >
+      Proprietary. Consulted only to understand scope and beginner
+      expectations. No text, structure, examples or close paraphrase may be
+      used. Listed here deliberately so the Mode D guard can reject it:
+      the refusal is enforced by a gate, not remembered by a person.
+
+  stackoverflow:
+    name: "Stack Overflow"
+    publisher: "Stack Exchange Inc."
+    url: "https://stackoverflow.com/"
+    type: vendor-doc
+    licence_claimed: "CC-BY-SA (version varies by post date)"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: D
+    permitted_use: [reference-only]
+    attribution_required: true
+    attribution_text: null
+    share_alike: true
+    pinning: { strategy: date }
+    notes: >
+      Licence may be nominally compatible, but per-answer attribution
+      chains are unverifiable at scale and answer provenance is often
+      unclear. Mode D: reference only. Our recipe type targets this gap by
+      authoring from primary sources instead.
+
+  devdocs:
+    name: "DevDocs"
+    publisher: "Thibaut Courouble and contributors"
+    url: "https://devdocs.io/"
+    type: vendor-doc
+    licence_claimed: "varies by upstream — not DevDocs' to grant"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: D
+    permitted_use: [reference-only]
+    attribution_required: false
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: date }
+    notes: >
+      An aggregator: content licences belong to each upstream, not to
+      DevDocs. Never a source. Go to the upstream directly, and record
+      that upstream here as its own entry.
+
+# ── Review ───────────────────────────────────────────────────────────
+# Once an entry reaches licence_verified: true it is re-verified annually
+# and verified_on is refreshed. Upstream licences do change; a source that
+# was open when we ingested it does not stay open by promise.
+# GET /api/v1/sources/{id}/pages answers "what do we have to fix" in one
+# request when one does.

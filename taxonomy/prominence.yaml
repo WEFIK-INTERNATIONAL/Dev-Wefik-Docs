@@ -1,0 +1,29 @@
+# Hand-curated search prominence.
+#
+# A ranking signal for the few hundred entities that everyone looks up.
+# Without it, a rarely-used entity with a short name can outrank the one
+# the reader almost certainly meant.
+#
+# 0-100. Default is derived from the universe declaration; this file
+# overrides it where observed search demand disagrees.
+#
+# Reviewed quarterly against aggregate search data. Keep it small —
+# a prominence file covering thousands of entities is a ranking model
+# maintained by hand, which is not sustainable.
+
+schema_version: "1.0.0"
+
+overrides:
+  "languages/javascript/builtins/array#prototype.map": 96
+  "languages/javascript/builtins/array#prototype.filter": 94
+  "languages/javascript/builtins/array#prototype.reduce": 92
+  "languages/javascript/builtins/promise#all": 88
+  "languages/javascript/syntax#arrow-function": 90
+  "protocols/http/headers#Cache-Control": 93
+  "protocols/http/headers#Content-Type": 91
+  "protocols/http/status#404": 89
+  "protocols/http/status#401": 86
+  "protocols/http/status#301": 84
+  "languages/python/stdlib/collections#defaultdict": 90
+  "languages/python/stdlib/collections#Counter": 85
+  "data/postgresql/functions#coalesce": 82

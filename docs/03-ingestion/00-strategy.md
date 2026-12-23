@@ -72,7 +72,9 @@ content, and the entire trust model collapses silently. See
 [`../../sources/registry.yaml`](../../sources/registry.yaml)** with:
 
 - Canonical ID, name, URL
-- Licence SPDX identifier
+- Licence SPDX identifier (`licence_claimed`)
+- **`licence_verified`, set only by a human who read the actual terms** — citation is blocked
+  while this is `false`, which is how every entry currently ships
 - Attribution requirement and the exact text
 - Share-alike obligation, if any
 - Permitted use (adapt / quote / data-only / reference-only)

@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dev.wefik.in/schemas/page.schema.json",
+  "title": "WEFIK Dev Docs Page",
+  "description": "Frontmatter contract for every page in the corpus. Public interface: changes require an ADR. See docs/02-content/03-frontmatter-spec.md.",
+  "type": "object",
+  "required": [
+    "schema_version", "id", "type", "title", "summary", "slug",
+    "domain", "topic", "difficulty", "lifecycle", "status",
+    "confidence", "contributors", "created", "updated"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semver of the schema this page conforms to."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(reference|concept|guide|tutorial|recipe|cheatsheet)/[a-z0-9-]+(/[a-z0-9._-]+)+$",
+      "description": "{type}/{domain}/{topic}/{slug}. Immutable once published (FM010)."
+    },
+    "type": {
+      "enum": ["reference", "concept", "guide", "tutorial", "recipe", "cheatsheet"]
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "summary": { "type": "string", "minLength": 10, "maxLength": 240 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$" },
+
+    "domain": {
+      "enum": ["languages", "web-platform", "runtimes", "frameworks", "data",
+               "protocols", "systems", "infrastructure", "security", "cs", "practice"]
+    },
+    "topic": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+(/[a-z0-9.-]+)*$",
+      "description": "Must exist in taxonomy/topics.yaml (FM006)."
+    },
+    "entities": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entityId" },
+      "description": "Required for type=reference."
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(concern|paradigm|task|audience|platform|status):[a-z0-9-]+$"
+      },
+      "description": "Must exist in taxonomy/tags.yaml (FM005)."
+    },
+    "difficulty": { "enum": ["foundational", "working", "deep", "specialist"] },
+
+    "lifecycle": { "enum": ["current", "maintenance", "legacy", "historical", "experimental"] },
+    "status": { "enum": ["draft", "review", "published", "deprecated-page", "archived"] },
+    "superseded_by": { "type": "string", "description": "Required when status=deprecated-page (FM014)." },
+
+    "last_verified": { "$ref": "#/$defs/date" },
+    "verified_against": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9.-]+@[A-Za-z0-9.+_-]+$" },
+      "minItems": 1,
+      "description": "target@version pairs actually checked."
+    },
+    "verified_by": { "$ref": "#/$defs/handle" },
+    "confidence": { "enum": ["verified", "inferred", "unverified"] },
+
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" },
+      "description": "Required when status=published and the page contains normative blocks (FM011)."
+    },
+
+    "compat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targets"],
+      "properties": {
+        "targets": { "type": "array", "items": { "$ref": "#/$defs/compatTarget" } }
+      }
+    },
+
+    "related": { "type": "array", "items": { "$ref": "#/$defs/relationship" } },
+
+    "contributors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["handle", "role"],
+        "properties": {
+          "handle": { "$ref": "#/$defs/handle" },
+          "role": { "enum": ["author", "reviewer", "verifier", "translator"] }
+        }
+      }
+    },
+    "created": { "$ref": "#/$defs/date" },
+    "updated": { "$ref": "#/$defs/date" },
+
+    "authoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Disclosure of AI assistance. See docs/05-ai/03-ai-authoring-loop.md.",
+      "required": ["ai_assisted"],
+      "properties": {
+        "ai_assisted": { "type": "boolean" },
+        "model": { "type": "string" },
+        "prompt_version": { "type": "string" },
+        "drafted": { "$ref": "#/$defs/date" },
+        "human_verified_by": { "$ref": "#/$defs/handle" },
+        "human_reviewed_by": { "$ref": "#/$defs/handle" }
+      }
+    },
+
+    "locale": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$", "default": "en" },
+    "translation_of": { "type": "string" },
+    "source_commit": { "type": "string" },
+
+    "prerequisites": { "type": "array", "items": { "type": "string" } },
+    "outcomes": { "type": "array", "items": { "type": "string" } },
+    "estimated_minutes": { "type": "integer", "minimum": 1 },
+    "task": { "type": "string" },
+    "covers": { "type": "array", "items": { "$ref": "#/$defs/entityId" } },
+    "question": { "type": "string" },
+    "misconceptions": { "type": "array", "items": { "type": "string" } }
+  },
+
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "published" } }, "required": ["status"] },
+      "then": {
+        "required": ["last_verified", "verified_against", "verified_by"],
+        "description": "FM002"
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "deprecated-page" } }, "required": ["status"] },
+      "then": { "required": ["superseded_by"], "description": "FM014" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "reference" } }, "required": ["type"] },
+      "then": { "required": ["entities", "compat"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "tutorial" } }, "required": ["type"] },
+      "then": { "required": ["prerequisites", "outcomes", "estimated_minutes"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "guide" } }, "required": ["type"] },
+      "then": { "required": ["prerequisites", "task"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "cheatsheet" } }, "required": ["type"] },
+      "then": { "required": ["covers"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "recipe" } }, "required": ["type"] },
+      "then": { "required": ["question"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "concept" } }, "required": ["type"] },
+      "then": {
+        "properties": { "misconceptions": { "minItems": 1 } },
+        "required": ["misconceptions"]
+      }
+    }
+  ],
+
+  "$defs": {
+    "date": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "handle": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$" },
+    "entityId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+(/[a-z0-9.-]+)*#[A-Za-z0-9_.$:-]+$",
+      "description": "{domain}/{topic-path}#{entity-name}. Entity name preserves upstream casing."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "url", "pinned_ref", "accessed"],
+      "properties": {
+        "type": {
+          "enum": ["spec", "rfc", "source-code", "release-notes", "vendor-doc",
+                   "openly-licensed-corpus", "standard"]
+        },
+        "id": { "type": "string", "description": "Must resolve in sources/registry.yaml (FM003)." },
+        "url": { "type": "string", "format": "uri" },
+        "pinned_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Spec section, RFC number, commit SHA or release tag. Required (FM004)."
+        },
+        "accessed": { "$ref": "#/$defs/date" },
+        "attribution": { "type": "string" },
+        "quote": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "compatTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "since"],
+      "properties": {
+        "target": { "type": "string", "description": "Must exist in taxonomy/targets.yaml (CV001)." },
+        "since": { "type": ["string", "null"], "description": "null means never supported." },
+        "until": { "type": ["string", "null"] },
+        "partial": { "type": "boolean" },
+        "flags": { "type": "array", "items": { "type": "string" } },
+        "prefix": { "type": "string" },
+        "notes": { "type": "string" },
+        "source": { "type": "string" },
+        "verified_against": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "partial": { "const": true } }, "required": ["partial"] },
+          "then": { "required": ["notes"], "description": "CV004" }
+        }
+      ]
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relation", "target"],
+      "properties": {
+        "relation": {
+          "enum": ["alternative_to", "replaced_by", "replaces", "requires", "see_also",
+                   "implements", "part_of", "contains", "equivalent_in"]
+        },
+        "target": { "type": "string", "description": "Entity or page ID; must resolve (FM009)." },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

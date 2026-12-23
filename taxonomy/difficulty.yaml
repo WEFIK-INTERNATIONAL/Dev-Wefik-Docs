@@ -1,0 +1,37 @@
+# Difficulty vocabulary.
+#
+# Difficulty describes ASSUMED PRIOR KNOWLEDGE, not how hard the topic is
+# in the abstract. 'foundational' does not mean simplified or dumbed down;
+# it means no context is assumed.
+
+schema_version: "1.0.0"
+
+levels:
+  foundational:
+    name: "Foundational"
+    assumes: "Can program. No knowledge of this domain."
+    guidance: >
+      Define domain terms on first use. Do not assume familiarity with the
+      ecosystem's conventions. Never simplify to the point of being wrong —
+      a beginner cannot detect an inaccuracy and will carry it for years.
+
+  working:
+    name: "Working"
+    assumes: "Uses this domain regularly. Needs specifics."
+    guidance: >
+      The default for reference pages. Assume the reader knows why they want
+      the entity and get to what it does. No introductory framing.
+
+  deep:
+    name: "Deep"
+    assumes: "Needs internals, edge cases and behavioural guarantees."
+    guidance: >
+      State guarantees precisely. Document the cases where documented
+      behaviour and implementation diverge — this is where the real value is.
+
+  specialist:
+    name: "Specialist"
+    assumes: "Needs specification-level precision and implementation detail."
+    guidance: >
+      Cite specification sections directly. Quote normative language where
+      the licence permits. Name the implementation and version observed.

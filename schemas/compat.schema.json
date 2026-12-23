@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dev.wefik.in/schemas/compat.schema.json",
+  "title": "WEFIK Dev Docs Compatibility Record",
+  "description": "Support matrix for one entity across arbitrary versioned targets. The generalisation of browser-compat-data beyond browsers. See docs/02-content/06-versioning-and-compat.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entity_id", "targets", "last_verified"],
+  "properties": {
+    "entity_id": { "type": "string" },
+    "last_verified": { "type": "string", "format": "date" },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target", "since"],
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Canonical target ID from taxonomy/targets.yaml (CV001)."
+          },
+          "since": {
+            "type": ["string", "null"],
+            "description": "First version with support. null = never supported."
+          },
+          "until": { "type": ["string", "null"], "description": "Version in which it was removed." },
+          "partial": { "type": "boolean" },
+          "flags": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Flags or feature gates required. Needs a source (CV005)."
+          },
+          "prefix": { "type": "string", "description": "Vendor prefix required. Needs a source (CV005)." },
+          "notes": { "type": "string" },
+          "source": { "type": "string", "description": "Source registry ID supporting this row." },
+          "verified_against": { "type": "string" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "partial": { "const": true } }, "required": ["partial"] },
+            "then": { "required": ["notes"] }
+          },
+          {
+            "if": { "required": ["flags"] },
+            "then": { "required": ["source"] }
+          },
+          {
+            "if": { "required": ["prefix"] },
+            "then": { "required": ["source"] }
+          }
+        ]
+      }
+    }
+  }
+}

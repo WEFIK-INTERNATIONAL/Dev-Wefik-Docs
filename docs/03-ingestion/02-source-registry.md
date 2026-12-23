@@ -12,40 +12,63 @@ sources:
     name: "ECMAScript Language Specification"
     publisher: "Ecma International / TC39"
     url: "https://tc39.es/ecma262/"
-    type: spec
-    licence: "CC-BY-SA-4.0"          # SPDX, or 'proprietary'
     licence_url: "https://tc39.es/ecma262/#sec-copyright-and-software-license"
+    type: spec
+    licence_claimed: "CC-BY-SA-4.0"   # what we believe, pending review
+    licence_verified: false           # BLOCKING until a human sets this
+    verified_by: null                 # handle of the human who checked
+    verified_on: null                 # date they checked
     mode: A                           # A | B | C | D
     permitted_use: [adapt, quote, data]
-    attribution_required: false
+    attribution_required: null
     attribution_text: null
-    share_alike: false
+    share_alike: null
     pinning:
       strategy: edition               # edition | commit | release | date | section
       current: "15th edition (2024)"
-    verified_by: "handle"
-    verified_on: "2026-12-01"
     notes: >
-      Normative source for JavaScript language semantics. Facts freely
-      extractable under Mode A. Living standard — pin to edition and section.
+      Intended normative source for JavaScript language semantics. Living
+      standard — pin to edition and section. REVIEWER: confirm the current
+      copyright and software licence section before first citation.
 ```
+
+## `licence_claimed` versus `licence_verified`
+
+The two fields are deliberately separate, and the distinction is the whole point of the registry.
+
+| Field | Means |
+|---|---|
+| `licence_claimed` | What we believe the licence is, written from public knowledge. **Not evidence.** |
+| `licence_verified` | A human opened the actual licence page, read the terms, and signed |
+
+`wefik sources check` treats any entry with `licence_verified: false` as **blocked**: no page may
+cite it. This is why the registry ships as a seed template with every entry unverified — a
+plausible-looking licence field is exactly the kind of unverified claim this project exists to
+refuse, and applying that standard to our own metadata is not optional.
+
+The three fields that stay `null` until verification — `attribution_required`,
+`attribution_text`, `share_alike` — are the ones that generate legal obligations. Guessing them
+is worse than leaving them empty, because a guessed `attribution_required: false` silently
+suppresses a notice we were required to render.
 
 ## Required fields
 
 | Field | Why |
 |---|---|
-| `licence` | SPDX identifier, or `proprietary`. **Never blank, never "unknown"** |
+| `licence_claimed` | SPDX identifier, or `proprietary`. **Never blank, never "unknown"** |
+| `licence_verified` | `false` until a human has read the actual terms. Blocks citation while false |
 | `mode` | A, B, C or D — determines what may be done with it |
 | `permitted_use` | `adapt` · `quote` · `data` · `reference-only` |
-| `attribution_required` | Drives the CI attribution check |
+| `attribution_required` | Drives the CI attribution check. `null` until verified |
 | `attribution_text` | Exact text to render. Required if `attribution_required: true` |
-| `share_alike` | Drives the sample-licence consistency check |
+| `share_alike` | Drives the sample-licence consistency check. `null` until verified |
 | `pinning.strategy` | How a citation to this source is made durable |
-| `verified_by` / `verified_on` | A human checked the licence, and when |
+| `verified_by` / `verified_on` | Which human checked the licence, and when |
 
-`verified_by` is a human handle, always. **Licence determination is not automatable** — a
-`LICENSE` file at a repository root frequently does not govern the documentation in `docs/`, and
-no tool reliably catches that.
+`verified_by` is a human handle, always, and it is never pre-filled. **Licence determination is
+not automatable** — a `LICENSE` file at a repository root frequently does not govern the
+documentation in `docs/`, and no tool reliably catches that. An agent may draft a registry entry;
+only a person may set `licence_verified: true`.
 
 ## Pinning strategies
 
@@ -73,7 +96,8 @@ them and so the project's position is documented rather than folklore:
     name: "W3Schools"
     url: "https://www.w3schools.com/"
     type: vendor-doc
-    licence: "proprietary"
+    licence_claimed: "proprietary"
+    licence_verified: false
     mode: D
     permitted_use: [reference-only]
     attribution_required: false

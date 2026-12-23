@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dev.wefik.in/schemas/chunk.schema.json",
+  "title": "WEFIK Dev Docs Chunk",
+  "description": "A retrieval unit derived deterministically from a page block at build time. Never authored by hand. See docs/05-ai/01-machine-readable-contract.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chunk_id", "page_id", "ordinal", "block_type", "content_hash",
+    "header", "text", "provenance", "attribution", "canonical_url", "tokens"
+  ],
+  "properties": {
+    "chunk_id": {
+      "type": "string",
+      "pattern": "^.+#chunk-\\d+$",
+      "description": "{page-id}#chunk-{n}. Stable across unrelated edits (guarantee G2)."
+    },
+    "page_id": { "type": "string" },
+    "entity_id": { "type": "string" },
+    "ordinal": { "type": "integer", "minimum": 0 },
+    "block_type": {
+      "enum": ["prose", "signature", "params", "returns", "errors", "compat", "example",
+               "caveat", "security", "performance", "migration", "steps", "diagram",
+               "comparison", "syntax-card"]
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Hash of the BLOCK, not the page. Editing one block invalidates one chunk."
+    },
+    "header": {
+      "type": "string",
+      "minLength": 1,
+      "description": "{entity} — {block label} ({target} {version scope}). Prepended to the embedded text so the chunk is retrievable by entity name (guarantee G1)."
+    },
+    "text": { "type": "string", "minLength": 1 },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targets"],
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["target"],
+            "properties": {
+              "target": { "type": "string" },
+              "since": { "type": ["string", "null"] },
+              "until": { "type": ["string", "null"] }
+            }
+          }
+        }
+      },
+      "description": "What this claim is true for (guarantee G4). Consumers must not generalise beyond it."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "last_verified", "confidence"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "id", "url", "pinned_ref"],
+            "properties": {
+              "type": { "type": "string" },
+              "id": { "type": "string" },
+              "url": { "type": "string", "format": "uri" },
+              "pinned_ref": { "type": "string" },
+              "licence": { "type": "string" },
+              "attribution": { "type": "string" }
+            }
+          }
+        },
+        "last_verified": { "type": "string", "format": "date" },
+        "verified_against": { "type": "array", "items": { "type": "string" } },
+        "confidence": { "enum": ["verified", "inferred", "unverified"] },
+        "verified_by": { "type": "string" }
+      },
+      "description": "Guarantee G3. 100% presence is a hard CI gate."
+    },
+    "attribution": { "type": "string", "minLength": 1 },
+    "canonical_url": { "type": "string", "format": "uri" },
+    "tokens": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1200,
+      "description": "Guarantee G5: 200-1200. Below 200 chunks merge with a sibling; above 1200 they split."
+    }
+  }
+}

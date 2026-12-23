@@ -108,6 +108,14 @@ download — so this is checked in CI, not trusted to process.
 
 ## Specific sources
 
+> **The table below is planning input, not verification.** Every entry in
+> [`sources/registry.yaml`](../../sources/registry.yaml) currently carries
+> `licence_verified: false`, which blocks citation. The licences named here are what we believe
+> to be the case from public knowledge at planning time; a human must confirm each one against
+> the source's own licence page before any page cites it. Applying this project's own standard to
+> its own metadata is not optional.
+
+
 | Source | Licence | Mode | Notes |
 |---|---|---|---|
 | **MDN prose** | CC-BY-SA 2.5+ | B | Adaptation permitted with attribution. Share-alike travels. **Prefer primary specs instead** — same facts, no obligations |

@@ -22,7 +22,7 @@ wefik ingest fetch --source=tldr --ref=v2.3.0
 - Fetches from the pinned ref recorded in the registry
 - Respects `robots.txt` and rate limits; identifies itself with a generic client string and a
   contact URL — never a person's name or email
-- Fails closed if the registry says `mode: D`
+- Fails closed if the registry says `mode: D`, or if `licence_verified` is `false`
 - Output: `tooling/ingestion/.cache/{source}/{ref}/raw/`
 
 ### snapshot

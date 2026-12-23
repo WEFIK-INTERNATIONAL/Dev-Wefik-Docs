@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dev.wefik.in/schemas/entity.schema.json",
+  "title": "WEFIK Dev Docs Entity",
+  "description": "A documentable thing in software with identity independent of any page about it. The pivot of the data model. See docs/01-architecture/03-data-model.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entity_id", "name", "domain", "topic", "kind", "lifecycle"],
+  "properties": {
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+(/[a-z0-9.-]+)*#[A-Za-z0-9_.$:-]+$",
+      "description": "Immutable. A renamed upstream entity becomes a NEW entity with a replaces edge."
+    },
+    "name": {
+      "type": "string",
+      "description": "Upstream spelling, exactly. Never normalised to a house casing convention."
+    },
+    "domain": {
+      "enum": ["languages", "web-platform", "runtimes", "frameworks", "data",
+               "protocols", "systems", "infrastructure", "security", "cs", "practice"]
+    },
+    "topic": { "type": "string" },
+    "kind": {
+      "enum": ["function", "method", "class", "interface", "property", "constant",
+               "type", "operator", "keyword", "statement", "css-property", "css-at-rule",
+               "html-element", "html-attribute", "http-header", "http-status", "http-method",
+               "cli-command", "cli-flag", "config-key", "env-var", "syscall", "signal",
+               "error-code", "sql-function", "sql-type", "sql-statement", "protocol-message",
+               "algorithm", "data-structure", "pattern", "concept"]
+    },
+    "lifecycle": { "enum": ["current", "maintenance", "legacy", "historical", "experimental"] },
+    "signature": { "type": "string" },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Alternative spellings and search synonyms, including symbol forms."
+    },
+    "pages": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Page IDs documenting this entity, across all six page types."
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["relation", "target"],
+        "properties": {
+          "relation": {
+            "enum": ["alternative_to", "replaced_by", "replaces", "requires", "see_also",
+                     "implements", "part_of", "contains", "equivalent_in"]
+          },
+          "target": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "prominence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Hand-curated search ranking signal for high-traffic entities. See taxonomy/prominence.yaml."
+    }
+  }
+}

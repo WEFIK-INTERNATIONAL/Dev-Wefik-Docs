@@ -1,0 +1,110 @@
+# Canonical topic tree.
+#
+# PUBLIC INTERFACE. Topics appear in URLs, the API, bundle names and every
+# consumer's index. Renames require an ADR and a permanent redirect.
+#
+# Rules (docs/02-content/01-taxonomy.md):
+#   T1  depth <= 5 levels including domain
+#   T2  one parent only — cross-cutting membership uses tags
+#   T3  mirror the upstream's own structure where one exists
+#   T4  lowercase, hyphenated, stable
+#   T5  no marketing names
+#   T6  version is NEVER a taxonomy level
+#
+# This file is seeded with Phase 1 topics. Phase 2+ topics are added by
+# domain owners as their universes are declared.
+
+schema_version: "1.0.0"
+
+domains:
+  languages:
+    name: "Languages"
+    description: "Syntax, semantics, standard libraries, memory models and toolchains."
+    staleness_days: 180
+    required_targets: []          # set per language subtree
+    topics:
+      javascript:
+        name: "JavaScript"
+        required_targets: [ecmascript, node, deno, bun, chrome, firefox, safari]
+        topics:
+          builtins:
+            name: "Built-in objects"
+            topics:
+              array:     { name: "Array" }
+              object:    { name: "Object" }
+              string:    { name: "String" }
+              map-set:   { name: "Map and Set" }
+              promise:   { name: "Promise" }
+          syntax:    { name: "Syntax and operators" }
+          async:     { name: "Asynchrony and the event loop" }
+          modules:   { name: "Modules" }
+      python:
+        name: "Python"
+        required_targets: [python, pypy]
+        topics:
+          stdlib:
+            name: "Standard library"
+            topics:
+              collections: { name: "collections" }
+              itertools:   { name: "itertools" }
+              functools:   { name: "functools" }
+              pathlib:     { name: "pathlib" }
+              asyncio:     { name: "asyncio" }
+          builtins:   { name: "Built-in functions and types" }
+          syntax:     { name: "Syntax and semantics" }
+          typing:     { name: "Type hints" }
+      sql:
+        name: "SQL"
+        required_targets: [postgresql, sqlite, mysql]
+        topics:
+          queries:   { name: "Query semantics" }
+          ddl:       { name: "Schema definition" }
+          functions: { name: "Functions" }
+
+  protocols:
+    name: "Protocols and formats"
+    description: "Wire protocols, data formats and the standards that define them."
+    staleness_days: 365
+    topics:
+      http:
+        name: "HTTP"
+        required_targets: [http-spec]
+        topics:
+          semantics:  { name: "Semantics" }
+          headers:    { name: "Headers" }
+          status:     { name: "Status codes" }
+          caching:    { name: "Caching" }
+          methods:    { name: "Methods" }
+      uri:     { name: "URI and URL" }
+      json:    { name: "JSON" }
+      unicode: { name: "Unicode and text encoding" }
+      tls:     { name: "TLS" }
+      dns:     { name: "DNS" }
+
+  data:
+    name: "Data and databases"
+    description: "Storage engines, query languages, modelling and indexing."
+    staleness_days: 180
+    topics:
+      postgresql:
+        name: "PostgreSQL"
+        required_targets: [postgresql]
+        topics:
+          functions: { name: "Functions" }
+          types:     { name: "Data types" }
+          indexes:   { name: "Indexes" }
+          ddl:       { name: "Schema definition" }
+      sqlite:    { name: "SQLite", required_targets: [sqlite] }
+      modelling: { name: "Data modelling" }
+
+  # ── Declared, not yet populated. Domain owners add topic trees with
+  #    their universe declarations. Listing them here reserves the URL
+  #    prefix and the staleness class.
+  web-platform:   { name: "Web platform",            staleness_days: 180, topics: {} }
+  runtimes:       { name: "Runtimes and engines",    staleness_days: 180, topics: {} }
+  frameworks:     { name: "Frameworks and libraries", staleness_days: 90, topics: {} }
+  systems:        { name: "Operating systems and low-level", staleness_days: 365, topics: {} }
+  infrastructure: { name: "Infrastructure and operations",   staleness_days: 90,  topics: {} }
+  security:       { name: "Security",                staleness_days: 90,  topics: {} }
+  cs:             { name: "Computer science",        staleness_days: 365, topics: {} }
+  practice:       { name: "Engineering practice",    staleness_days: 365, topics: {} }
