@@ -1,0 +1,40 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/functools"
+declared_by: "wefik-planning"
+declared_on: "2026-12-23"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+  pinned_ref: "v3.14.0"
+  accessed: "2026-12-23"
+  note: >
+    Every name in the module's __all__, in its order. Compared with functools.__all__ in a running
+    Python 3.14.4: the same names.
+
+universe_size: 15
+
+entities:
+  - { name: "update_wrapper",        kind: function, tranche: 2 }
+  - { name: "wraps",                 kind: function, tranche: 1 }
+  - { name: "WRAPPER_ASSIGNMENTS",   kind: constant, tranche: 3 }
+  - { name: "WRAPPER_UPDATES",       kind: constant, tranche: 3 }
+  - { name: "total_ordering",        kind: function, tranche: 2 }
+  - { name: "cache",                 kind: function, tranche: 1 }
+  - { name: "cmp_to_key",            kind: function, tranche: 2 }
+  - { name: "lru_cache",             kind: function, tranche: 1 }
+  - { name: "reduce",                kind: function, tranche: 1 }
+  - { name: "partial",               kind: class,    tranche: 1 }
+  - { name: "partialmethod",         kind: class,    tranche: 2 }
+  - { name: "singledispatch",        kind: function, tranche: 2 }
+  - { name: "singledispatchmethod",  kind: class,    tranche: 2 }
+  - { name: "cached_property",       kind: class,    tranche: 1 }
+  - { name: "Placeholder",           kind: constant, tranche: 3 }
+
+# DRAFT TRANCHES. An AI agent proposed them, and the domain owner decides:
+#   1 — appears in ordinary application code
+#   2 — useful, and less often reached for
+#   3 — constants that support the decorators, rarely used directly

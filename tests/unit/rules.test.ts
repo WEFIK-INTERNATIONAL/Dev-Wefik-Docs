@@ -80,10 +80,10 @@ const SCHEMA_CASES: [string, string, (text: string) => string, ((c: Corpus) => v
   ['FM014', 'replaced by nothing', swap('status: published', 'status: deprecated-page')],
   ['FM015', 'a summary that is too short', swap(/^summary: >\n(?: {2}.*\n)+/m, 'summary: "Sums."\n')],
   ['FM016', 'attribution owed but not recorded', (t) => t, source('ecma262', { attribution_required: true, attribution_text: null })],
-  ['CV003', 'removed before it was added', swap('- target: node\n      since: "0.10"', '- target: node\n      since: "10.0.0"\n      until: "9.0.0"\n      source: "bcd"')],
-  ['CV004', 'partial support without a note', swap('- target: node\n      since: "0.10"', '- target: node\n      since: "0.10"\n      partial: true\n      source: "bcd"')],
-  ['CV005', 'a flag without a source', swap('- target: node\n      since: "0.10"', '- target: node\n      since: "0.10"\n      flags: ["--harmony"]')],
-  ['CV006', 'a required target left out', swap(/ {4}- target: deno\n.*\n/, '')],
+  ['CV003', 'removed before it was added', swap('- target: node\n      since: "0.10.0"\n      source: "bcd"', '- target: node\n      since: "10.0.0"\n      until: "9.0.0"\n      source: "bcd"')],
+  ['CV004', 'partial support without a note', swap('- target: node\n      since: "0.10.0"\n      source: "bcd"', '- target: node\n      since: "0.10.0"\n      partial: true\n      source: "bcd"')],
+  ['CV005', 'a flag without a source', swap('- target: node\n      since: "0.10.0"\n      source: "bcd"', '- target: node\n      since: "0.10.0"\n      flags: ["--harmony"]')],
+  ['CV006', 'a required target left out', swap(/ {4}- target: deno\n(?: {6}.*\n)+/, '')],
   ['SCHEMA', 'an unknown field', swap('difficulty: working', 'difficulty: working\nmood: good')],
   ['SCHEMA', 'an unquoted date', swap('created: "2026-12-23"', 'created: 2026-12-23')],
   ['SCHEMA', 'frontmatter that is not YAML', swap('type: reference', 'type: [reference')],
@@ -131,7 +131,7 @@ test('UR001 rejects two pages with one URL', () => {
 
 test('a draft may be incomplete, but never cite a forbidden source', () => {
   const draft = swap('status: published', 'status: draft');
-  const incomplete = check(chain(draft, swap(/ {4}- target: deno\n.*\n/, '')), source('ecma262', { licence_verified: false }));
+  const incomplete = check(chain(draft, swap(/ {4}- target: deno\n(?: {6}.*\n)+/, '')), source('ecma262', { licence_verified: false }));
   assert.deepEqual(errors(incomplete), []);
   assert.deepEqual(incomplete.map((f) => f.code).sort(), ['CV006', 'LC002']);
   assert.ok(errors(check(chain(draft, swap('id: "ecma262"', 'id: "stackoverflow"')))).includes('LC001'));

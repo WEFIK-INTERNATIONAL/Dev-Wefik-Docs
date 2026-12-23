@@ -31,7 +31,12 @@ sources:
   - type: rfc
     id: "rfc"
     url: "https://www.rfc-editor.org/rfc/rfc9111.html"
-    pinned_ref: "RFC 9111 (HTTP Caching), §5.2"
+    pinned_ref: "RFC 9111 (HTTP Caching), §4.2, §4.3 and §5.2"
+    accessed: "2026-12-23"
+  - type: rfc
+    id: "rfc"
+    url: "https://www.rfc-editor.org/rfc/rfc9110.html"
+    pinned_ref: "RFC 9110 (HTTP Semantics), §8.8.3, §13.1.2 and §15.4.5"
     accessed: "2026-12-23"
   - type: rfc
     id: "rfc"
@@ -66,43 +71,50 @@ recognising which file is in which group.
 ## Before you start
 
 - Your build must emit **content-hashed filenames** — `app.4f2a9c.js`, not `app.js`. Check your
-  build output before going further; without hashing, step 2 is unsafe.
+  build output before going further. Without hashing, the first step is unsafe.
 - You need somewhere to set response headers: a server config, a CDN rule, or a host's headers file.
 
-## The two groups
+## The two groups of static files
 
 | Group | Example | Needs |
 |---|---|---|
-| **Hashed** — the URL changes when the content does | `app.4f2a9c.js`, `logo.8b1d.svg` | Cache forever, never revalidate |
+| **Hashed** — the URL changes when the content does | `app.4f2a9c.js`, `logo.8b1d03.svg` | Cache for a year, never revalidate |
 | **Unhashed** — the URL is stable, the content changes | `index.html`, `/`, `manifest.json` | Revalidate every time |
 
-Getting this backwards is the usual cause of "I deployed but users still see the old version":
-a long `max-age` on `index.html` means the browser never asks for the new one, and therefore never
-learns about the new hashed filenames inside it.
+Getting this backwards leads to "I deployed but users still see the old version". A long `max-age` on
+`index.html` means the browser does not ask for the new one, and therefore never learns about the new
+hashed filenames inside it.
 
-## Steps
+## Why two rules instead of one
+
+One rule for every file forces a bad trade. A short `max-age` everywhere makes readers download unchanged
+files again and again, and still shows some of them an old page after a deploy. `no-cache` everywhere is
+correct, but costs one round trip per file on every visit. Splitting the files gives both groups what
+they need: a page load asks about one small HTML file, and takes everything the file names from the cache.
+
+## Set the headers
 
 <Steps>
   - title: Serve hashed assets with a one-year immutable lifetime
     body: |
-      ```
+      ```http
       Cache-Control: public, max-age=31536000, immutable
       ```
 
       Safe because the URL changes when the content changes. `immutable`
-      additionally stops the browser revalidating on a manual reload.
+      also asks the browser not to revalidate the file on a normal reload.
 
   - title: Serve unhashed entry points with revalidation
     body: |
-      ```
+      ```http
       Cache-Control: no-cache
       ```
 
-      Despite the name, this permits storage and requires revalidation —
+      Despite the name, this permits storage and requires revalidation,
       so with an `ETag` the usual response is a bodyless `304`. You get
       caching and immediate deploys at the same time.
 
-  - title: Confirm ETags are being sent
+  - title: Confirm that your server sends an ETag
     body: |
       ```bash
       curl -sI https://example.com/ | grep -i -E 'etag|cache-control'
@@ -110,12 +122,12 @@ learns about the new hashed filenames inside it.
 
       You should see both an `ETag` and your `Cache-Control` value. Without
       an `ETag` or `Last-Modified`, `no-cache` degrades to a full
-      re-download on every request.
+      download on every request.
 
-  - title: Verify revalidation actually returns 304
+  - title: Verify that revalidation returns 304
     body: |
       ```bash
-      ETAG=$(curl -sI https://example.com/ | grep -i etag | cut -d' ' -f2 | tr -d '\r')
+      ETAG=$(curl -sI https://example.com/ | grep -i '^etag:' | cut -d' ' -f2 | tr -d '\r')
       curl -s -o /dev/null -w '%{http_code}\n' -H "If-None-Match: $ETAG" https://example.com/
       ```
 
@@ -127,21 +139,21 @@ learns about the new hashed filenames inside it.
       transferring the full body.
 </Steps>
 
-## The complete result
+## Header rules for a static host
 
 <Example verify="none" title="Example header rules">
 ```
-# Hashed build output — safe to cache indefinitely
+# Hashed build output: the URL changes with the content
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Entry points — always revalidate
+# Entry points: always revalidate
 /
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
 
-# Service worker — must never be served stale
+# Service worker: the same URL after every build
 /sw.js
   Cache-Control: no-cache
 ```
@@ -151,12 +163,66 @@ reason: host-specific header configuration, not executable in CI
 ```
 </Example>
 
+## A server that applies both rules
+
+This Node.js server decides by filename, and then requests its own files to show the result. Your host or
+CDN does the same work from the rules you give it.
+
+<Example verify="run" target="node@22" title="server.mjs">
+```js
+import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+
+const files = {
+  '/': '<script type="module" src="/assets/app.4f2a9c.js"></script>',
+  '/assets/app.4f2a9c.js': 'console.log("hello");',
+};
+
+const server = createServer((request, response) => {
+  const body = files[request.url];
+  if (body === undefined) return response.writeHead(404).end();
+
+  const hashed = /\.[0-9a-f]{6,}\.\w+$/.test(request.url);
+  response.setHeader('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');
+  const etag = `"${createHash('sha256').update(body).digest('base64url')}"`;
+  response.setHeader('ETag', etag);
+
+  // A complete server also accepts a list of tags here, and tags that start with W/.
+  if (request.headers['if-none-match'] === etag) return response.writeHead(304).end();
+  response.end(body);
+});
+
+server.listen(0, async () => {
+  const origin = `http://localhost:${server.address().port}`;
+  const show = async (path, headers) => {
+    const response = await fetch(origin + path, { headers });
+    const { length } = await response.text();
+    console.log(response.status, `${length} bytes`, response.headers.get('cache-control'));
+    return response.headers.get('etag');
+  };
+
+  const etag = await show('/');
+  await show('/', { 'If-None-Match': etag });
+  await show('/assets/app.4f2a9c.js');
+  server.close();
+});
+```
+
+```
+200 59 bytes no-cache
+304 0 bytes no-cache
+200 21 bytes public, max-age=31536000, immutable
+```
+</Example>
+
+The second line is the point of `no-cache`: the browser asked, and the answer was a `304` without a body.
+
 ## Verifying it worked
 
 1. Deploy a change
-2. Hard-reload once, then navigate normally
-3. In the network panel, entry points should show `304`, hashed assets should show
-   `(from disk cache)` with no request
+2. Load the page once, then navigate normally
+3. In the browser's network panel, entry points should show `304`, and hashed assets should come from the
+   cache with no request sent
 4. The change should be visible without a manual cache clear
 
 ## When it goes wrong
@@ -164,14 +230,14 @@ reason: host-specific header configuration, not executable in CI
 | Symptom | Cause | Fix |
 |---|---|---|
 | Users see the old version after a deploy | Long `max-age` on an unhashed entry point | `no-cache` on entry points |
-| Every request re-downloads everything | No `ETag` or `Last-Modified` alongside `no-cache` | Enable ETags at the server or CDN |
-| A stale service worker persists | `sw.js` cached | `no-cache` on `sw.js` specifically |
-| CDN serves stale content after purge | `s-maxage` longer than expected | Set `s-maxage` explicitly; purge on deploy |
+| Every request downloads everything again | No `ETag` or `Last-Modified` alongside `no-cache` | Turn on ETags at the server or CDN |
+| The browser asks for the new page and gets the old one | The CDN holds a copy of its own. `s-maxage`, or a lifetime set in the CDN, applies there instead of `max-age` | Set the CDN's lifetime on purpose, and purge changed URLs on deploy |
+| The new page asks for a file that answers `404` | The deploy removed hashed files that an open or cached page still names | Keep the files of the previous build for a while |
 
 <Caveat title="Never put immutable on an unhashed URL">
 `immutable` tells the client not to revalidate even on reload. On a URL whose content can change,
-that means a stale copy for the full `max-age` with no supported way to invalidate it. With
-`max-age=31536000`, that is a year.
+readers can keep the old copy for the full `max-age`, and nothing you change on the server reaches them
+before that. With `max-age=31536000`, that is a year.
 </Caveat>
 
 ## Next
