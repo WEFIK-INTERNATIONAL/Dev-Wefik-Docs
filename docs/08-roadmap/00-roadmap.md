@@ -62,6 +62,8 @@ them.
 
 Risks across all phases: [Risk register](06-risk-register.md).
 
+Gate reviews: [Phase 0](07-phase-0-gate-review.md), not passed.
+
 ## What is deliberately not in any phase
 
 | Deferred | Unparks when |

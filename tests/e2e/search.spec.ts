@@ -1,0 +1,87 @@
+import { gzipSync } from 'node:zlib';
+import { expect, test, type Page } from '@playwright/test';
+import { BY_TYPE } from '../../tooling/src/budget.ts';
+import { CONTENT } from './pages.ts';
+
+/** The lookup task set. Each query must put this page first. */
+const LOOKUPS: [string, string][] = [
+  ['Array.prototype.reduce', CONTENT.reference],
+  ['Array.prototype.reduce()', CONTENT.reference],
+  ['reduce', CONTENT.reference],
+  ['sum an array', CONTENT.recipe],
+  ['how do I sum an array', CONTENT.recipe],
+  ['Cache-Control', CONTENT.concept],
+  ['no-cache', CONTENT.concept],
+  ['cache headers static assets', CONTENT.guide],
+  ['how to set cache headers', CONTENT.guide],
+  ['defaultdict', CONTENT.cheatsheet],
+  ['namedtuple', CONTENT.cheatsheet],
+  ['OrderedDict', CONTENT.cheatsheet],
+  ['count words python', CONTENT.tutorial],
+];
+
+const first = (page: Page) => page.locator('a[data-result]').first();
+
+for (const [query, url] of LOOKUPS) {
+  test(`"${query}" finds ${url} first`, async ({ page }) => {
+    await page.goto(`/search/?q=${encodeURIComponent(query)}`);
+    await expect(first(page)).toHaveAttribute('href', url);
+  });
+}
+
+for (const [symbol, name, target] of [
+  ['=>', 'arrow function', '/languages/javascript/syntax/'],
+  ['?.', 'optional chaining', '/languages/javascript/syntax/'],
+] as const) {
+  test(`the operator ${symbol} resolves to its entity`, async ({ page }) => {
+    await page.goto(`/search/?q=${encodeURIComponent(symbol)}`);
+    await expect(first(page)).toContainText(`${symbol} ${name}`);
+    await expect(first(page)).toHaveAttribute('href', target);
+  });
+}
+
+test('an operator with no entity still says what it is and where it is used', async ({ page }) => {
+  await page.goto(`/search/?q=${encodeURIComponent('::')}`);
+  const entry = page.locator('.results li').first();
+  await expect(entry).toContainText(':: scope resolution');
+  await expect(entry).toContainText('C++, Rust, PHP, Java');
+});
+
+test('a search with no result offers ways on', async ({ page }) => {
+  await page.goto('/search/?q=zzxxqq');
+  await expect(page.getByRole('status')).toHaveText('No results');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Languages' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Request this page' })).toHaveAttribute('href', /subject=zzxxqq/);
+});
+
+test('filters narrow the results', async ({ page }) => {
+  await page.goto('/search/?q=reduce');
+  await expect(page.locator('a[data-result]')).not.toHaveCount(1);
+  await page.getByLabel('Type').selectOption('recipe');
+  await expect(first(page)).toHaveAttribute('href', CONTENT.recipe);
+  await expect(page.locator('a[data-result]')).toHaveCount(1);
+});
+
+test('the header box works without scripts on the page it is on', async ({ page }) => {
+  await page.goto(CONTENT.concept);
+  await page.locator('#site-search').fill('reduce');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/search\/\?q=reduce$/);
+  await expect(first(page)).toHaveAttribute('href', CONTENT.reference);
+});
+
+test('all the script a search really loads fits the budget', async ({ page }) => {
+  let bytes = 0;
+  const bodies: Promise<void>[] = [];
+  page.on('response', (response) => {
+    if (response.request().resourceType() !== 'script') return;
+    bodies.push(response.body().then((body) => void (bytes += gzipSync(body, { level: 9 }).length)));
+  });
+  await page.goto('/search/?q=reduce');
+  await expect(first(page)).toBeVisible();
+  await Promise.all(bodies);
+  const inline = await page.locator('script:not([src])').allTextContents();
+  bytes += gzipSync(inline.join('')).length;
+  expect(bytes).toBeGreaterThan(5000);
+  expect(bytes).toBeLessThanOrEqual(BY_TYPE.site!.js);
+});

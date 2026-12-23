@@ -1,0 +1,26 @@
+---
+import { t } from '@/i18n/en.ts';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { corpus } from '@/lib/data.ts';
+import { REPO } from '@/lib/site.ts';
+---
+
+<BaseLayout title={t.notFoundTitle} description={t.notFoundBody} url="/404.html" noindex search="dialog">
+  <main id="content" class="narrow" tabindex="-1">
+    <h1>{t.notFoundTitle}</h1>
+    <p>{t.notFoundBody}</p>
+    <form class="search-again" action="/search/">
+      <label for="missing">{t.searchDocs}</label>
+      <input id="missing" type="search" name="q" autocomplete="off" />
+      <button type="submit">{t.search}</button>
+    </form>
+    <h2>{t.domains}</h2>
+    <ul>{[...corpus().vocab.domains.values()].map((domain) => <li><a href={`/${domain.id}/`}>{domain.name}</a></li>)}</ul>
+    <p><a href={`${REPO}/issues/new?template=correction.yml`}>{t.reportBroken}</a></p>
+  </main>
+</BaseLayout>
+<script>
+  // Offer the last part of the missing address as the search.
+  const words = decodeURIComponent(location.pathname).split('/').filter(Boolean).at(-1)?.replace(/[-_]+/g, ' ');
+  if (words) document.querySelector<HTMLInputElement>('#missing')!.value = words;
+</script>

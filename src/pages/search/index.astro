@@ -1,0 +1,14 @@
+---
+import Search from '@/components/site/Search.tsx';
+import { t } from '@/i18n/en.ts';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { searchProps } from '@/lib/search-props.ts';
+---
+
+<BaseLayout title={t.search} description={t.searchDocs} url="/search/" search="inline" noindex>
+  <main id="content" class="narrow" tabindex="-1">
+    <h1>{t.search}</h1>
+    <noscript><p>{t.searchNoScript} <a href="/">{t.domains}</a></p></noscript>
+    <Search client:load page {...searchProps()} />
+  </main>
+</BaseLayout>

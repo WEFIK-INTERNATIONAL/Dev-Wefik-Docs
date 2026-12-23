@@ -1,0 +1,67 @@
+---
+/** Domain and topic landing pages: what is here, what is not, and how much is covered. */
+import Breadcrumb from '@/components/page/Breadcrumb.astro';
+import TopicTree from '@/components/site/TopicTree.astro';
+import { t } from '@/i18n/en.ts';
+import { corpus, coverage, pagesUnder, topicKey, trail, type Page } from '@/lib/data.ts';
+import { REPO } from '@/lib/site.ts';
+import BaseLayout from './BaseLayout.astro';
+interface Props {
+  domain: string;
+  /** Topic path below the domain. Empty for the domain itself. */
+  path?: string;
+}
+const { domain: id, path = '' } = Astro.props;
+const { domains, topics } = corpus().vocab;
+const domain = domains.get(id)!;
+const key = path ? `${id}/${path}` : id;
+const url = `/${key}/`;
+const topic = topics.get(key);
+const name = topic?.name ?? domain.name;
+const children = topic ? topic.children : domain.topics;
+const crumbs = trail(id, path).slice(0, -1);
+const covered = topic && !children.length ? coverage(key) : undefined;
+const own = pagesUnder(key).filter((page) => topicKey(page) === key);
+const description = topic ? `${crumbs.map((crumb) => crumb.name).join(', ')}: ${name}` : (domain.description ?? domain.name);
+const request = `${REPO}/issues/new?template=content-request.yml&subject=${encodeURIComponent(name)}`;
+const byType = (pages: Page[]) => Object.keys(t.types).flatMap((type) => pages.filter((page) => page.data.type === type));
+---
+
+<BaseLayout title={name} description={description} url={url} search="dialog" hasMenu>
+  <div class="page page-full">
+    <div id="site-menu" class="menu" popover>
+      <nav aria-label={t.topics}>
+        <p class="menu-title"><a href={`/${id}/`} aria-current={path ? undefined : 'page'}>{domain.name}</a></p>
+        <TopicTree keys={domain.topics.map((child) => `${id}/${child}`)} url={url} />
+      </nav>
+    </div>
+    <main id="content" tabindex="-1">
+      <header class="page-header">
+        <Breadcrumb crumbs={path ? crumbs : [{ name: t.domains, url: '/' }]} current={name} />
+        <h1>{name}</h1>
+        {!topic && domain.description && <p class="summary">{domain.description}</p>}
+        {topic && !children.length && <p class="meta">{covered ? t.coverage(covered.done, covered.total) : t.coverageUnknown}</p>}
+      </header>
+      {own.length > 0 && (
+        <ul class="page-list">
+          {byType(own).map((page) => (
+            <li>
+              <a href={page.url}>{page.data.title}</a>
+              <span class="meta">{t.types[page.data.type]} · {page.data.confidence === 'unverified' ? `! ${t.unverified}` : page.data.confidence === 'inferred' ? `~ ${t.inferred}` : `✓ ${t.verified} ${page.data.last_verified}`}</span>
+              <p>{page.data.summary}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {children.length > 0 && (
+        <ul class="topic-list">
+          {children.map((child) => {
+            const count = pagesUnder(`${id}/${child}`).length;
+            return <li><a href={`/${id}/${child}/`}>{topics.get(`${id}/${child}`)!.name}</a> <span class="meta">{count ? t.pageCount(count) : t.noPages}</span></li>;
+          })}
+        </ul>
+      )}
+      {own.length === 0 && children.length === 0 && <p>{t.noPagesHere} <a href={request}>{t.requestPage}</a>.</p>}
+    </main>
+  </div>
+</BaseLayout>

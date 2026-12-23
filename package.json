@@ -1,0 +1,52 @@
+{
+  "name": "wefik-dev-docs",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.16.1",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^24.15.0",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 WEFIK_ENV=preview astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build && wefik links --internal && wefik budget",
+    "build:preview": "WEFIK_ENV=preview pnpm run build",
+    "serve": "wefik serve",
+    "validate": "wefik validate && wefik taxonomy check && wefik sources check && wefik licence check",
+    "test": "node --import tsx --test \"tests/unit/*.test.ts\"",
+    "test:build": "node --import tsx --test \"tests/build/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "lighthouse": "pnpm dlx @lhci/cli@0.18.0 autorun",
+    "verify:examples": "wefik verify:examples",
+    "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "lint": "eslint . && stylelint \"src/**/*.css\"",
+    "generate": "node --import tsx tooling/src/generate-types.ts"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/preact": "6.1.7",
+    "@fontsource-variable/inter": "5.3.2",
+    "@wefik/cli": "workspace:*",
+    "astro": "7.5.3",
+    "pagefind": "1.6.0",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.0.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "json-schema-to-typescript": "16.0.0",
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

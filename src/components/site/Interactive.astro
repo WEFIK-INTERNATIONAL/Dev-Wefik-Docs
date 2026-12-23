@@ -1,0 +1,43 @@
+---
+/** Scripted extras for pages that are allowed them: search dialog, shortcuts, offline support. */
+import { t } from '@/i18n/en.ts';
+import { searchProps } from '@/lib/search-props.ts';
+import Search from './Search.tsx';
+interface Props {
+  /** The search page has the box in its content, so it needs no dialog. */
+  dialog?: boolean;
+}
+const { dialog = true } = Astro.props;
+---
+
+{dialog && (
+  <dialog id="search-dialog" aria-label={t.search}>
+    <form method="dialog"><button>{t.close}</button></form>
+    <Search client:visible {...searchProps()} />
+  </dialog>
+)}
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#search-dialog');
+  const openSearch = () => (dialog ? dialog.showModal() : document.querySelector<HTMLElement>('.search input')?.focus());
+  let pressedG = 0;
+
+  document.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if ((event.target as Element).closest('input, select, textarea, [contenteditable]')) return;
+    if (event.key === '/' || event.key === 'k') {
+      event.preventDefault();
+      openSearch();
+    } else if (event.key === 'd' && event.timeStamp - pressedG < 1000) {
+      location.href = `/${location.pathname.split('/')[1] ?? ''}/`.replace('//', '/');
+    }
+    pressedG = event.key === 'g' ? event.timeStamp : 0;
+  });
+  // Submitting an empty header box opens the dialog instead of an empty results page.
+  document.querySelector('.site-search')?.addEventListener('submit', (event) => {
+    if (dialog && !new FormData(event.target as HTMLFormElement).get('q')) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+  navigator.serviceWorker?.register('/sw.js');
+</script>

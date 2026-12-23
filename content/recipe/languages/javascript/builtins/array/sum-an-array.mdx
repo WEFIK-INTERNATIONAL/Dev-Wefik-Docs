@@ -43,6 +43,9 @@ contributors:
     role: author
 created: "2026-12-23"
 updated: "2026-12-23"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-23"
 ---
 
 import { Example, Caveat, EntityLink } from '@/components';
@@ -82,7 +85,7 @@ start from and nothing to return.
 concatenation with no error:
 
 ```js
-[1, 2, '3'].reduce((sum, n) => sum + n, 0);   // '63'
+[1, 2, '3'].reduce((sum, n) => sum + n, 0);   // '33'
 ```
 
 Validate or coerce first if the array's contents are not under your control:

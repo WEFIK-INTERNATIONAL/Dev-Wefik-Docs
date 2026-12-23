@@ -18,8 +18,9 @@ and third-party AI systems depend on them. Changes require an ADR.
 3. **Generated types** — TypeScript types are generated from these files, so the contract and the
    code cannot drift.
 
-The Zod schema is generated from the JSON Schema rather than hand-written. A hand-maintained
-second copy of a contract diverges; the only question is when.
+The Zod schema does not restate the JSON Schema. It runs it, through the same function as
+`wefik validate`. A second copy of a contract diverges; the only question is when. See
+[ADR-0009](../adr/0009-one-validation-engine.md).
 
 ## Rules not expressible in JSON Schema
 
@@ -66,5 +67,5 @@ A major bump means `/api/v2/`, with v1 served for at least 12 months.
 2. ADR recording the decision
 3. Bump `schema_version`
 4. Migration script for existing content
-5. Regenerate types and the Zod schema
+5. Regenerate the types: `pnpm generate`
 6. Announce in the changelog; for a major, at least 6 months before v1 retirement

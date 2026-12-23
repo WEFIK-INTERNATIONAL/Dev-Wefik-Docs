@@ -1,0 +1,8 @@
+---
+import { inlineCode } from '@/lib/data.ts';
+interface Props {
+  title: string;
+}
+---
+
+<li><h3 set:html={inlineCode(Astro.props.title)} /><slot /></li>

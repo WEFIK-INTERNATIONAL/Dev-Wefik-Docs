@@ -28,18 +28,19 @@ verified_by: null
 confidence: unverified
 
 # ─── Provenance — gather these BEFORE writing ──────────────────────────
-sources:
-  - type: spec                          # spec|rfc|source-code|release-notes|vendor-doc|openly-licensed-corpus|standard
-    id: "registry-id"                   # must resolve in sources/registry.yaml
-    url: "https://..."
-    pinned_ref: "Section §x.y.z"        # REQUIRED. A URL alone is not provenance
-    accessed: "YYYY-MM-DD"
+# - type: spec          spec|rfc|source-code|release-notes|vendor-doc|openly-licensed-corpus|standard
+#   id: "registry-id"   must resolve in sources/registry.yaml
+#   url: "https://..."
+#   pinned_ref: "§x.y"  REQUIRED. A URL alone is not provenance
+#   accessed: "2026-01-31"
+sources: []
 
 # ─── Compatibility — data, never prose ─────────────────────────────────
+# Targets this topic must cover: REQUIRED_TARGETS
+# - target: node
+#   since: "18.0.0"     null means never supported; say why in notes
 compat:
-  targets:
-    - target: node
-      since: "18.0.0"
+  targets: []
 
 # ─── Relationships ─────────────────────────────────────────────────────
 related: []
@@ -93,16 +94,23 @@ What it returns, and what it means. State the case where the return is empty or 
 
 <Example verify="run" target="node@22" title="Minimal">
 ```js
-// complete and runnable — imports included, no elisions
+// Complete and runnable: imports included, no elisions.
+console.log('replace this sample');
 ```
+
 ```
-expected output
+replace this sample
 ```
 </Example>
 
 <Example verify="run" target="node@22" title="Realistic">
 ```js
-// how it is actually used
+// How it is actually used.
+console.log('replace this sample');
+```
+
+```
+replace this sample
 ```
 </Example>
 

@@ -9,6 +9,8 @@ The corpus. One MDX file per page, validated against
 content/{type}/{domain}/{topic-path}/{slug}.mdx
 ```
 
+Files a page needs, such as a diagram's `.svg` or the input of a runnable sample, sit next to it.
+
 The page type appears in the file path and in the `id`, but **not** in the public URL — a reader
 looking up `reduce` does not care that it is internally typed `reference`.
 
@@ -35,6 +37,10 @@ They were written from knowledge of the subject at planning time, **not from a v
 against a primary source**. That is exactly the state this project refuses to publish, and
 labelling it honestly is the point rather than an oversight.
 
+Phase 0 checked them against their sources by machine and corrected six mistakes, among them a sample
+that showed `'63'` for a result of `'33'`. That is not verification: a person still has to do every
+step below.
+
 Before any of them reaches `status: published`, a human verifier who is not the author must:
 
 1. Open the cited primary source at its `pinned_ref`
@@ -53,7 +59,7 @@ until the registry review is done.
 ## Adding a page
 
 ```bash
-wefik new reference languages/python/stdlib/collections/counter
+pnpm wefik new reference languages/python/stdlib/collections/counter
 ```
 
 Then read [`../templates/README.md`](../templates/README.md) and gather your primary sources

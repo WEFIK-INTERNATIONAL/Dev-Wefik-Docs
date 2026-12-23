@@ -1,0 +1,19 @@
+/* Self-hosted, Latin subset, one variable file. Code uses the reader's own monospace font. */
+
+@font-face {
+  font-family: 'Inter var';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Arial, resized to Inter's measurements so text does not move when Inter arrives. Measured in Chrome. */
+@font-face {
+  font-family: 'Inter var fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 107.11%;
+  ascent-override: 90.46%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}

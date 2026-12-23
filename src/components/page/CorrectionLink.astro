@@ -1,0 +1,12 @@
+---
+import { t } from '@/i18n/en.ts';
+import type { Page } from '@/lib/data.ts';
+import { REPO } from '@/lib/site.ts';
+interface Props {
+  page: Page;
+}
+const { page } = Astro.props;
+const query = new URLSearchParams({ template: 'correction.yml', title: `[correction] ${page.data.title}`, page: page.url });
+---
+
+<a href={`${REPO}/issues/new?${query}`}>{t.reportError}</a>

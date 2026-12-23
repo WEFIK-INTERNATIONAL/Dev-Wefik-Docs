@@ -1,0 +1,187 @@
+/** Tier 1 search: Pagefind, in the browser, offline included. JS budget: 35 KB gzipped with Preact. */
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { findSymbols, rank, type Hit, type SymbolHit } from '@/lib/rank.ts';
+
+export interface SearchLabels {
+  search: string;
+  domain: string;
+  type: string;
+  any: string;
+  results: string;
+  oneResult: string;
+  noResults: string;
+  tryDomains: string;
+  request: string;
+  failed: string;
+  notDocumented: string;
+  unverified: string;
+  keys: string;
+}
+
+interface Props {
+  labels: SearchLabels;
+  types: Record<string, string>;
+  domains: Record<string, string>;
+  requestUrl: string;
+  /** Read the query from the address bar and keep it there. */
+  page?: boolean;
+}
+
+interface Result extends Hit {
+  excerpt: string;
+  place: string;
+}
+
+interface PagefindResult {
+  score: number;
+  data(): Promise<{ url: string; excerpt: string; meta: Record<string, string> }>;
+}
+interface Pagefind {
+  options(options: object): Promise<void>;
+  init(): Promise<void>;
+  search(query: string, options: object): Promise<{ results: PagefindResult[] }>;
+}
+
+let engine: Promise<Pagefind> | undefined;
+/** Loaded on first use. The path is a variable so the bundler leaves it for the browser. */
+const loadEngine = () =>
+  (engine ??= (async () => {
+    const path = '/pagefind/pagefind.js';
+    const pagefind = (await import(/* @vite-ignore */ path)) as Pagefind;
+    // Its worker is another 12 KB of script, which the payload budget has no room for.
+    await pagefind.options({ noWorker: true, excerptLength: 24, ranking: { metaWeights: { title: 5, names: 8, covers: 3 } } });
+    await pagefind.init();
+    return pagefind;
+  })());
+let dictionary: Promise<SymbolHit[]> | undefined;
+const loadSymbols = () => (dictionary ??= fetch('/search/symbols.json').then((r) => r.json()));
+
+export default function Search({ labels, types, domains, requestUrl, page = false }: Props) {
+  const [query, setQuery] = useState('');
+  const [domain, setDomain] = useState('');
+  const [type, setType] = useState('');
+  const [results, setResults] = useState<Result[]>();
+  const [symbols, setSymbols] = useState<SymbolHit[]>([]);
+  const [failed, setFailed] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Text typed before the script arrived is still in the box.
+    setQuery((page && new URLSearchParams(location.search).get('q')) || input.current?.value || '');
+    input.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    let stale = false;
+    const text = query.trim();
+    if (page) history.replaceState(null, '', text ? `?q=${encodeURIComponent(text)}` : location.pathname);
+    if (!text) {
+      setResults(undefined);
+      setSymbols([]);
+      return;
+    }
+    const frame = requestAnimationFrame(async () => {
+      try {
+        const [pagefind, all] = await Promise.all([loadEngine(), loadSymbols()]);
+        const operators = findSymbols(text, all);
+        // Pagefind drops punctuation, so a bare operator is searched by its name instead.
+        const words = /[\p{L}\p{N}]/u.test(text) ? text : (operators[0]?.names[0] ?? text);
+        const filters = { ...(domain && { domain }), ...(type && { type }) };
+        const { results: found } = await pagefind.search(words, { filters });
+        const hits = await Promise.all(
+          found.slice(0, 20).map(async (result): Promise<Result> => {
+            const { url, excerpt, meta } = await result.data();
+            const list = (key: string) => (meta[key] ?? '').split('|').filter(Boolean);
+            return {
+              url, excerpt, score: result.score, title: meta.title ?? url, type: meta.type ?? '', place: meta.place ?? '',
+              confidence: meta.confidence ?? 'unverified', lifecycle: meta.lifecycle ?? 'current', names: list('names'), covers: list('covers'),
+            };
+          }),
+        );
+        if (stale) return;
+        setSymbols(operators);
+        setResults(rank(words, hits));
+        setFailed(false);
+      } catch {
+        if (!stale) setFailed(true);
+      }
+    });
+    return () => {
+      stale = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [query, domain, type]);
+
+  /** Arrow keys walk from the box through the results and back. Enter follows the focused link. */
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    if ((event.target as Element).tagName === 'SELECT') return;
+    const stops = [input.current!, ...root.current!.querySelectorAll<HTMLElement>('a[data-result]')];
+    const next = stops[stops.indexOf(event.target as HTMLElement) + (event.key === 'ArrowDown' ? 1 : -1)];
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  };
+
+  const total = (results?.length ?? 0) + symbols.length;
+  const select = (label: string, value: string, set: (value: string) => void, options: Record<string, string>) => (
+    <label>
+      {label}{' '}
+      <select value={value} onChange={(event) => set(event.currentTarget.value)}>
+        <option value="">{labels.any}</option>
+        {Object.entries(options).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </select>
+    </label>
+  );
+
+  return (
+    <div class="search" ref={root} onKeyDown={onKeyDown}>
+      <label class="search-label">
+        {labels.search}
+        <input
+          ref={input} type="search" name="q" autofocus autocomplete="off" autocapitalize="off" spellcheck={false}
+          value={query} onInput={(event) => setQuery(event.currentTarget.value)}
+          onKeyDown={(event) => event.key === 'Enter' && root.current!.querySelector<HTMLElement>('a[data-result]')?.click()}
+        />
+      </label>
+      <div class="search-filters">
+        {select(labels.domain, domain, setDomain, domains)}
+        {select(labels.type, type, setType, types)}
+        <span class="meta">{labels.keys}</span>
+      </div>
+      <p class="search-status" role="status">
+        {failed ? labels.failed : results && (total === 1 ? labels.oneResult : total ? labels.results.replace('{n}', String(total)) : labels.noResults)}
+      </p>
+      <ul class="results">
+        {symbols.map((entry) => (
+          <li key={entry.symbol}>
+            {entry.entity ? <a href={entry.entity.url} data-result><code>{entry.symbol}</code> {entry.names[0]}</a> : <strong><code>{entry.symbol}</code> {entry.names[0]}</strong>}
+            <span class="meta">
+              {entry.scope.join(', ')}. {entry.names.length > 1 && entry.names.slice(1).join(', ')}
+              {!entry.entity?.documented && <> <span class="badge">{labels.notDocumented}</span></>}
+            </span>
+          </li>
+        ))}
+        {results?.map((hit) => (
+          <li key={hit.url}>
+            <a href={hit.url} data-result>{hit.title}</a>
+            <span class="meta">
+              {types[hit.type]} · {hit.place}
+              {hit.confidence === 'unverified' && <> <span class="badge confidence-unverified">! {labels.unverified}</span></>}
+            </span>
+            <p dangerouslySetInnerHTML={{ __html: hit.excerpt }} />
+          </li>
+        ))}
+      </ul>
+      {results && total === 0 && !failed && (
+        <div>
+          <p>{labels.tryDomains}</p>
+          <ul>{Object.entries(domains).map(([id, name]) => <li key={id}><a href={`/${id}/`}>{name}</a></li>)}</ul>
+          <p><a href={`${requestUrl}&subject=${encodeURIComponent(query.trim())}`}>{labels.request}</a></p>
+        </div>
+      )}
+    </div>
+  );
+}

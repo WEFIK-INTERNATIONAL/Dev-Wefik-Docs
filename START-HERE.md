@@ -49,7 +49,14 @@ Then skim the rest of `docs/` so you know what exists and can come back to it.
 
 ## 3. What to do first
 
-Your first unit of work is **Phase 0**, specified in
+**Phase 0 is built, and its exit gate is not passed.** Read the
+[gate review](docs/08-roadmap/07-phase-0-gate-review.md) for what is missing, and
+[RFC-0001](rfcs/0001-corrections-from-phase-0.md) for where the plan turned out to be wrong. What
+remains needs people: licence reviews, verification of the six seed pages, a deployment and
+screen-reader tests. An agent can prepare those and may do none of them. Do not start Phase 1 before
+the gate passes.
+
+For reference, Phase 0 is specified in
 [`docs/08-roadmap/01-phase-0-foundation.md`](docs/08-roadmap/01-phase-0-foundation.md).
 In summary, and in order:
 

@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { REPO } from '@/lib/site.ts';
+---
+
+<BaseLayout title="Accessibility" description="How accessible this site aims to be, how that is tested, and what is known not to work." url="/accessibility/">
+  <main id="content" class="narrow" tabindex="-1">
+    <h1>Accessibility</h1>
+    <p>This site aims to meet WCAG 2.2 at level AA, with AAA contrast for body text. It has not been audited by an outside party.</p>
+    <h2>How it is tested</h2>
+    <ul>
+      <li>Every build runs axe-core on each kind of page, in the light and the dark theme. A serious or critical finding stops the build.</li>
+      <li>Colour contrast is computed from the design tokens in both themes.</li>
+      <li>Scripts check keyboard use, and that pages reflow at a width of 320 pixels.</li>
+    </ul>
+    <h2>Known issues</h2>
+    <ul>
+      <li>Nobody has tested the site with a screen reader yet. Automated checks find fewer than half of real problems.</li>
+      <li>Every code block and wide table is a stop when you move with the Tab key, including the ones short enough not to scroll. Content pages carry no script that could tell them apart.</li>
+      <li>Copy buttons appear on tutorials only, because the other page types carry no script.</li>
+    </ul>
+    <h2>Report a barrier</h2>
+    <p><a href={`${REPO}/issues/new?title=${encodeURIComponent('[accessibility] ')}`}>Open an issue</a> and say which page it is on and what you use to read it.</p>
+  </main>
+</BaseLayout>

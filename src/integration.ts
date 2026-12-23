@@ -1,0 +1,127 @@
+/**
+ * Ties the corpus to the build: stops it when a page breaks a rule, converts authored MDX, and
+ * writes the files that depend on the finished output.
+ */
+import { createHash } from 'node:crypto';
+import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { AstroIntegration } from 'astro';
+import { close, createIndex } from 'pagefind';
+import { isPublic, loadCorpus } from '../tooling/src/lib/corpus.ts';
+import { toStandardMdx } from '../tooling/src/lib/mdx.ts';
+import { findRoot } from '../tooling/src/lib/root.ts';
+import { checkCorpus } from '../tooling/src/validate/rules.ts';
+import { t } from './i18n/en.ts';
+import { PREVIEW, SITE } from './lib/site.ts';
+
+const root = findRoot();
+
+/** Sent with every response. The per-page CSP with its hashes is in each page's <meta>. */
+const SECURITY_HEADERS = [
+  "Content-Security-Policy: frame-ancestors 'none'; object-src 'none'",
+  'Permissions-Policy: camera=(), geolocation=(), microphone=()',
+  'Referrer-Policy: strict-origin-when-cross-origin',
+  'X-Content-Type-Options: nosniff',
+];
+/** Cloudflare Pages ignores header rules past this number. */
+const MAX_HEADER_RULES = 100;
+
+export function wefik(): AstroIntegration {
+  return {
+    name: 'wefik',
+    hooks: {
+      'astro:config:setup': ({ updateConfig }) => {
+        updateConfig({
+          vite: {
+            plugins: [
+              {
+                name: 'wefik:standard-mdx',
+                enforce: 'pre',
+                transform(code: string, id: string) {
+                  const file = id.split('?')[0]!;
+                  if (!file.endsWith('.mdx') || !code.startsWith('---')) return undefined;
+                  return { code: toStandardMdx(code, relative(join(root, 'content'), dirname(file))).code, map: null };
+                },
+              },
+            ],
+          },
+        });
+      },
+
+      // The content layer checks each page alone. These rules need the whole corpus.
+      'astro:build:start': () => {
+        const errors = checkCorpus(loadCorpus(root)).filter((finding) => finding.level === 'error');
+        if (!errors.length) return;
+        const list = errors.map(({ code, file, line, message }) => `  ${code}  ${file}${line ? `:${line}` : ''}\n      ${message}`);
+        throw new Error(`The corpus has ${errors.length} error${errors.length > 1 ? 's' : ''}:\n${list.join('\n')}`);
+      },
+
+      'astro:build:done': async ({ dir, logger }) => {
+        const dist = fileURLToPath(dir);
+        const pages = loadCorpus(root).pages.filter((page) => PREVIEW || isPublic(page.data.status));
+
+        const { index } = await createIndex({ writePlayground: false });
+        if (!index) throw new Error('Pagefind did not start');
+        await index.addDirectory({ path: dist });
+        await index.writeFiles({ outputPath: join(dist, 'pagefind') });
+        await close();
+        const entry = JSON.parse(readFileSync(join(dist, 'pagefind/pagefind-entry.json'), 'utf8'));
+        const indexed = entry.languages.en?.page_count ?? 0;
+        const expected = pages.filter((page) => page.data.status !== 'archived').length;
+        if (indexed !== expected) throw new Error(`Search indexed ${indexed} pages, not the ${expected} it should`);
+        // Pagefind also writes its own interfaces and a worker, which this site does not load.
+        for (const file of globSync('pagefind/{pagefind-*.{js,css},wasm.unknown.*}', { cwd: dist })) {
+          rmSync(join(dist, file));
+        }
+
+        writeFileSync(join(dist, '_headers'), headerRules(pages));
+        const { redirects } = loadCorpus(root).vocab;
+        writeFileSync(join(dist, '_redirects'), redirects.map(({ from, to }) => `${from} ${to} 308\n`).join(''));
+        const count = writeServiceWorker(dist);
+        logger.info(`${pages.length} content pages, ${indexed} searchable, ${count} files saved for offline use`);
+      },
+    },
+  };
+}
+
+// ponytail: one rule per page fits Cloudflare's 100-rule limit until about 95 pages. After that, set
+// these headers in a Pages Function on *.md, which can read them from the file's own frontmatter.
+function headerRules(pages: ReturnType<typeof loadCorpus>['pages']): string {
+  const rules: [string, string[]][] = [
+    ['/*', [...SECURITY_HEADERS, ...(PREVIEW ? ['X-Robots-Tag: noindex'] : [])]],
+    ['/_astro/*', ['Cache-Control: public, max-age=31536000, immutable']],
+    ['/sw.js', ['Cache-Control: no-cache']],
+    ...pages.map(({ url, data }): [string, string[]] => [
+      `${url.slice(0, -1)}.md`,
+      [
+        'Content-Type: text/markdown; charset=utf-8',
+        `Link: <${SITE}${url}>; rel="canonical"`,
+        `X-Wefik-Schema-Version: ${data.schema_version}`,
+        `X-Wefik-Confidence: ${data.confidence}`,
+        // Absent rather than empty when nobody has verified the page.
+        ...(data.last_verified ? [`X-Wefik-Last-Verified: ${data.last_verified}`] : []),
+      ],
+    ]),
+  ];
+  if (rules.length > MAX_HEADER_RULES) {
+    throw new Error(`_headers needs ${rules.length} rules, and Cloudflare Pages applies ${MAX_HEADER_RULES}. See the note in src/integration.ts`);
+  }
+  return rules.map(([path, headers]) => `${path}\n${headers.map((header) => `  ${header}\n`).join('')}`).join('\n');
+}
+
+/** Saves the shell and the whole search index, so search works offline from the first visit. */
+function writeServiceWorker(dist: string): number {
+  const shell = ['index.html', 'search/index.html', 'offline/index.html', 'theme/index.html', 'search/symbols.json', 'manifest.webmanifest', 'icon.svg'];
+  // ponytail: saves the entire index. Under 1 MB until a few thousand pages; then save on demand.
+  const files = [...shell, ...globSync(['_astro/**/*.{js,css,woff2}', 'pagefind/**/*.*'], { cwd: dist })].sort();
+  const hash = createHash('sha256');
+  for (const file of files) hash.update(file).update(readFileSync(join(dist, file)));
+  const urls = files.map((file) => `/${file.replace(/(^|\/)index\.html$/, '$1')}`);
+  const source = readFileSync(join(root, 'src/pwa/sw.js'), 'utf8')
+    .replace('__VERSION__', hash.digest('hex').slice(0, 12))
+    .replace('__PRECACHE__', JSON.stringify(urls))
+    .replace('__NOTICE__', JSON.stringify(t.offlineNotice));
+  writeFileSync(join(dist, 'sw.js'), source);
+  return urls.length;
+}

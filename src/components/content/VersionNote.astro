@@ -1,0 +1,12 @@
+---
+import { t } from '@/i18n/en.ts';
+import { corpus } from '@/lib/data.ts';
+interface Props {
+  since: string;
+  target?: string;
+}
+const { since, target } = Astro.props;
+const name = target && (corpus().vocab.targets.get(target)?.name ?? target);
+---
+
+<span class="badge">{t.since(name ? `${name} ${since}` : since)}</span>

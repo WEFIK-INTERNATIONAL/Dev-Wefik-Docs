@@ -1,0 +1,51 @@
+---
+import { t } from '@/i18n/en.ts';
+import { corpus, entityRef, inlineCode, isVisible, pageUrl, visiblePages, type Page } from '@/lib/data.ts';
+interface Props {
+  page: Page;
+}
+const { page } = Astro.props;
+const edges = (page.data.related ?? []).flatMap((edge) => {
+  if (edge.target.includes('#')) {
+    const ref = entityRef(edge.target);
+    return ref.page === page ? [] : [{ ...edge, name: ref.name, context: ref.page ? '' : ref.context, url: ref.page && pageUrl(ref.page.data) }];
+  }
+  const other = corpus().pages.find((p) => p.data.id === edge.target);
+  return other && isVisible(other) ? [{ ...edge, name: other.data.title, context: '', url: pageUrl(other.data) }] : [];
+});
+const groups = Map.groupBy(edges, (edge) => edge.relation);
+const linked = new Set(edges.map((edge) => edge.url));
+
+// Other pages about the same entities, whichever way they refer to them.
+const mine = new Set([...(page.data.entities ?? []), ...(page.data.covers ?? [])]);
+const also = visiblePages().filter(
+  (other) =>
+    other !== page && !linked.has(other.url) &&
+    [...(other.data.entities ?? []), ...(other.data.covers ?? []), ...(other.data.related ?? []).map((e) => e.target)].some((id) => mine.has(id)),
+);
+---
+
+{(groups.size > 0 || also.length > 0) && (
+  <section aria-labelledby="related">
+    <h2 id="related">{t.related}</h2>
+    <dl class="related">
+      {[...groups].map(([relation, items]) => (
+        <div>
+          <dt>{t.relations[relation]}</dt>
+          {items.map((item) => (
+            <dd>
+              {item.url ? <a href={item.url}>{item.name}</a> : <span><code>{item.name}</code> ({item.context}) <span class="badge">{t.notDocumented}</span></span>}
+              {item.note && <span class="meta" set:html={inlineCode(item.note)} />}
+            </dd>
+          ))}
+        </div>
+      ))}
+      {also.length > 0 && (
+        <div>
+          <dt>{t.alsoCovered}</dt>
+          {also.map((other) => <dd><a href={other.url}>{other.data.title}</a> <span class="meta">{t.types[other.data.type]}</span></dd>)}
+        </div>
+      )}
+    </dl>
+  </section>
+)}

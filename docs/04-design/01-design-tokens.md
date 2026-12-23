@@ -26,7 +26,7 @@ Semantic names only. Never `--blue-500` in a component — a component asks for
   /* Text */
   --color-text:            #16191d;
   --color-text-muted:      #5a6472;
-  --color-text-subtle:     #828c99;
+  --color-text-subtle:     #66707d;
   --color-text-inverse:    #ffffff;
 
   /* Borders */
@@ -49,7 +49,7 @@ Semantic names only. Never `--blue-500` in a component — a component asks for
   --color-compat-yes:      #1a7f45;
   --color-compat-no:       #c0372b;
   --color-compat-partial:  #9a6700;
-  --color-compat-unknown:  #828c99;
+  --color-compat-unknown:  #66707d;
 
   /* Confidence badges */
   --color-verified:        #1a7f45;
@@ -69,7 +69,8 @@ Semantic names only. Never `--blue-500` in a component — a component asks for
 
   --color-text:            #e6e9ee;
   --color-text-muted:      #a0a9b6;
-  --color-text-subtle:     #767f8c;
+  --color-text-subtle:     #7f8895;
+  --color-text-inverse:    #0f1115;
 
   --color-border:          #262b34;
   --color-border-strong:   #3a414d;
@@ -86,7 +87,7 @@ Semantic names only. Never `--blue-500` in a component — a component asks for
   --color-compat-yes:      #4ec27d;
   --color-compat-no:       #f0736a;
   --color-compat-partial:  #e0a53b;
-  --color-compat-unknown:  #767f8c;
+  --color-compat-unknown:  #7f8895;
 
   --color-verified:        #4ec27d;
   --color-inferred:        #e0a53b;
@@ -100,11 +101,15 @@ Semantic names only. Never `--blue-500` in a component — a component asks for
 components ≥ 4.5:1, focus indicator ≥ 3:1 against both adjacent colours. Checked by a token test,
 not by eye — eyes are unreliable and colours drift across edits.
 
+**How the theme is chosen.** `src/styles/tokens.css` writes each pair as `light-dark(light, dark)`, so
+a token cannot exist in one theme only. `color-scheme` follows the reader's system setting, and
+`data-theme` on `<html>` overrides it. Neither needs JavaScript on the page.
+
 ## Typography
 
 ```css
 :root {
-  --font-sans: "Inter var", -apple-system, BlinkMacSystemFont, "Segoe UI",
+  --font-sans: "Inter var", "Inter var fallback", -apple-system, BlinkMacSystemFont, "Segoe UI",
                Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono",
                Menlo, Consolas, "Liberation Mono", monospace;

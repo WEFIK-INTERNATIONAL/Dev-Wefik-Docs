@@ -1,0 +1,12 @@
+---
+/** Marks one block whose confidence differs from what the page badge says. */
+import { t } from '@/i18n/en.ts';
+interface Props {
+  level?: string;
+}
+const { level } = Astro.props;
+const [symbol, label] =
+  level === 'verified' ? ['✓', t.verified] : level === 'inferred' ? ['~', t.inferred] : ['!', t.unverified];
+---
+
+{level && <span class={`badge confidence-${level}`}><span aria-hidden="true">{symbol}</span> {label}</span>}

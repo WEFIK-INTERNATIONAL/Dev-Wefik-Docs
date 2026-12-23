@@ -5,8 +5,12 @@ Proposals that are **not yet decided**. An accepted RFC produces an
 
 ## Index
 
-*No RFCs yet. The decisions made during planning are recorded directly as
-[ADRs](../adr/README.md), since there was nothing to discuss them against.*
+| RFC | Proposal | Status |
+|---|---|---|
+| [0001](0001-corrections-from-phase-0.md) | Corrections to the plan found while building Phase 0 | draft |
+
+The decisions made during planning are recorded directly as [ADRs](../adr/README.md), since there was
+nothing to discuss them against.
 
 ## When an RFC is required
 

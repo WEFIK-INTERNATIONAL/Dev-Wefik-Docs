@@ -1,0 +1,43 @@
+---
+/** One level of the topic tree. Opens the branch the reader is in; <details> needs no script. */
+import { t } from '@/i18n/en.ts';
+import { corpus, topicKey, visiblePages } from '@/lib/data.ts';
+interface Props {
+  /** Topic keys, `{domain}/{path}`. */
+  keys: string[];
+  url: string;
+}
+const { keys, url } = Astro.props;
+const { topics } = corpus().vocab;
+const branches = keys.map((key) => {
+  const topic = topics.get(key)!;
+  return {
+    key,
+    name: topic.name,
+    children: topic.children.map((path) => `${topic.domain}/${path}`),
+    pages: visiblePages().filter((page) => topicKey(page) === key),
+  };
+});
+const current = (href: string) => (href === url ? 'page' : undefined);
+---
+
+<ul>
+  {
+    branches.map(({ key, name, children, pages }) =>
+      children.length + pages.length === 0 ? (
+        <li><a href={`/${key}/`} aria-current={current(`/${key}/`)}>{name}</a></li>
+      ) : (
+        <li>
+          <details open={url.startsWith(`/${key}/`)}>
+            <summary>{name}</summary>
+            <ul>
+              <li><a href={`/${key}/`} aria-current={current(`/${key}/`)}>{t.allOf(name)}</a></li>
+              {pages.map((page) => <li><a href={page.url} aria-current={current(page.url)}>{page.data.title}</a></li>)}
+            </ul>
+            {children.length > 0 && <Astro.self keys={children} url={url} />}
+          </details>
+        </li>
+      ),
+    )
+  }
+</ul>

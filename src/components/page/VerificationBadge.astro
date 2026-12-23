@@ -1,0 +1,32 @@
+---
+/**
+ * How far to trust this page: checked when, against what, and by whom. On every page, above the
+ * content. The due date is absolute, so a copy nobody has rebuilt for years still shows its age.
+ */
+import { t } from '@/i18n/en.ts';
+import { addDays, corpus, type Page } from '@/lib/data.ts';
+interface Props {
+  page: Page;
+}
+const { data } = Astro.props.page;
+const days = corpus().vocab.domains.get(data.domain)?.stalenessDays;
+const source = data.sources?.[0];
+const [symbol, label] =
+  data.confidence === 'verified' ? ['✓', t.verified] : data.confidence === 'inferred' ? ['~', t.inferred] : ['!', t.unverified];
+const checked = data.last_verified && t.verifiedOn(data.last_verified, (data.verified_against ?? []).join(', '));
+const due = data.last_verified && days && data.lifecycle !== 'historical' && t.verifiedDue(addDays(data.last_verified, days));
+---
+
+<p class={`verification confidence-${data.confidence}`} data-pagefind-ignore>
+  <strong><span aria-hidden="true">{symbol}</span> {label}</strong>{' '}
+  {data.confidence === 'inferred' && t.inferredNote}{' '}
+  {checked} {due}{' '}
+  {
+    data.confidence === 'unverified' &&
+      (source ? (
+        <Fragment>{t.unverifiedNote}{' '}<a href={source.url}>{source.pinned_ref}</a>.</Fragment>
+      ) : (
+        t.unverifiedNoSource
+      ))
+  }
+</p>

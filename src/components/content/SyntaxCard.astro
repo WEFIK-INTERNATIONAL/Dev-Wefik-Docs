@@ -1,0 +1,14 @@
+---
+import ConfidenceBadge from '../page/ConfidenceBadge.astro';
+interface Props {
+  title: string;
+  confidence?: string;
+}
+const { title, confidence } = Astro.props;
+---
+
+<section class="card">
+  <h2>{title}</h2>
+  <slot />
+  <ConfidenceBadge level={confidence} />
+</section>

@@ -42,10 +42,11 @@ contribution you can make in a coffee break, in a domain you already know.
 
 ```bash
 git checkout -b your-branch
-wefik new reference languages/python/stdlib/collections/counter   # scaffolds a valid page
+pnpm install
+pnpm wefik new reference languages/python/stdlib/collections/counter   # scaffolds a valid page
 # gather your primary sources BEFORE writing
-wefik validate content/reference/.../counter.mdx
-wefik grade --explain reference/languages/python/stdlib/collections/counter
+pnpm wefik validate content/reference/.../counter.mdx
+pnpm wefik grade --explain reference/languages/python/stdlib/collections/counter
 git commit && push && open a PR
 ```
 

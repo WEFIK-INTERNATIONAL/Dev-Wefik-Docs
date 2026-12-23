@@ -1,0 +1,11 @@
+---
+/** Links in running text. One that leaves the site says where it goes. */
+interface Props {
+  href?: string;
+  [name: string]: unknown;
+}
+const { href = '', ...rest } = Astro.props;
+const host = /^https?:\/\/([^/]+)/.exec(href)?.[1];
+---
+
+<a href={href} {...rest}><slot /></a>{host && <span class="host"> ({host})</span>}

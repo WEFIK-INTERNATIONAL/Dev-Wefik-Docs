@@ -1,0 +1,81 @@
+import { expect, test } from '@playwright/test';
+import { CONTENT } from './pages.ts';
+
+test('the skip link comes first and leads past the navigation', async ({ page }) => {
+  await page.goto(CONTENT.reference);
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await expect(page.locator('.skip-link')).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('main'))).toBe(true);
+});
+
+test('every stop on a page shows where the focus is, and the end is reachable', async ({ page }) => {
+  await page.goto(CONTENT.reference);
+  const seen = new Set<string>();
+  for (let i = 0; i < 120; i++) {
+    await page.keyboard.press('Tab');
+    const stop = await page.evaluate(() => {
+      const el = document.activeElement!;
+      if (el === document.body) return null;
+      return { label: el.getAttribute('aria-label') ?? el.textContent?.trim().slice(0, 40), visible: getComputedStyle(el).boxShadow !== 'none', last: !!el.closest('.site-footer') };
+    });
+    if (!stop) break;
+    expect(stop.visible, `focus on "${stop.label}"`).toBe(true);
+    seen.add(stop.last ? 'footer' : 'body');
+  }
+  expect([...seen].sort()).toEqual(['body', 'footer']);
+});
+
+test('the small-screen menu opens, closes with Escape and gives the focus back', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto(CONTENT.reference);
+  const button = page.getByRole('button', { name: 'Menu' });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#site-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#site-menu')).toBeHidden();
+  await expect(button).toBeFocused();
+});
+
+test('the search dialog works from the keyboard alone', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('/');
+  const dialog = page.locator('#search-dialog');
+  await expect(dialog).toBeVisible();
+  const box = dialog.getByRole('searchbox');
+  await expect(box).toBeFocused();
+  await page.keyboard.type('reduce');
+  await expect(dialog.locator('a[data-result]').first()).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await expect(dialog.locator('a[data-result]').first()).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(box).toBeFocused();
+  // A modal dialog keeps the focus: tabbing never reaches the page behind it.
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement?.closest('dialog'))).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('closing the dialog returns the focus to what opened it', async ({ page }) => {
+  await page.goto('/');
+  const button = page.locator('.site-search button');
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#search-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+});
+
+test('shortcuts stay out of the way while typing', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#site-search').focus();
+  await page.keyboard.type('k/8s');
+  await expect(page.locator('#site-search')).toHaveValue('k/8s');
+  await expect(page.locator('#search-dialog')).toBeHidden();
+});

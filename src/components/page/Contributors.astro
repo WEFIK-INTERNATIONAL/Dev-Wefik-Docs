@@ -1,0 +1,17 @@
+---
+import { t } from '@/i18n/en.ts';
+import type { Page } from '@/lib/data.ts';
+interface Props {
+  page: Page;
+}
+const { data } = Astro.props.page;
+const byRole = Map.groupBy(data.contributors, (person) => person.role);
+---
+
+<section aria-labelledby="contributors">
+  <h2 id="contributors">{t.contributors}</h2>
+  <p>
+    {[...byRole].map(([role, people]) => <Fragment>{`${t.roles[role]} ${people.map((p) => p.handle).join(', ')}. `}</Fragment>)}
+    {data.authoring?.ai_assisted && `${t.aiAssisted} `}{t.updated(data.updated)}
+  </p>
+</section>

@@ -32,7 +32,17 @@ sources:
   - type: rfc
     id: "rfc"
     url: "https://www.rfc-editor.org/rfc/rfc9111.html"
-    pinned_ref: "RFC 9111 (HTTP Caching), §5.2"
+    pinned_ref: "RFC 9111 (HTTP Caching), §3, §4.2 and §5.2"
+    accessed: "2026-12-23"
+  - type: rfc
+    id: "rfc"
+    url: "https://www.rfc-editor.org/rfc/rfc8246.html"
+    pinned_ref: "RFC 8246 (HTTP Immutable Responses), §2"
+    accessed: "2026-12-23"
+  - type: rfc
+    id: "rfc"
+    url: "https://www.rfc-editor.org/rfc/rfc5861.html"
+    pinned_ref: "RFC 5861 (HTTP Cache-Control Extensions for Stale Content), §3"
     accessed: "2026-12-23"
 
 misconceptions:
@@ -51,6 +61,9 @@ contributors:
     role: author
 created: "2026-12-23"
 updated: "2026-12-23"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-23"
 ---
 
 import { Diagram, Comparison, Example, Caveat } from '@/components';
@@ -62,11 +75,12 @@ and most confusion about HTTP caching comes from treating them as one.
 ## The three questions
 
 <Diagram src="./cache-decision.svg" alt="A three-stage decision: may it be stored, is it fresh, may a stale copy be served.">
-A cache makes three decisions in sequence. First, may this response be stored at all —
-`no-store` says no, everything else permits storage. Second, is a stored copy still fresh —
-determined by `max-age` or `Expires`. Third, if it is not fresh, may it be served anyway while
-being revalidated, or must the cache revalidate before serving — governed by `must-revalidate`,
-`no-cache` and `stale-while-revalidate`.
+A cache makes three decisions in sequence. First, may this response be stored — `no-store` forbids
+it in every cache, and `private` forbids it in shared caches. Second, may the stored copy be reused
+without asking the origin — `no-cache` says never, and otherwise it may be while it is fresh, for as
+long as `max-age` or `Expires` allows. Third, once the copy is stale, may it be served while a new
+one is fetched — `stale-while-revalidate` allows that for a stated number of seconds, and
+`must-revalidate` forbids it.
 </Diagram>
 
 ## Directive by question
@@ -74,8 +88,9 @@ being revalidated, or must the cache revalidate before serving — governed by `
 | Question | Directives |
 |---|---|
 | May it be stored? | `no-store` · `private` · `public` |
-| How long is it fresh? | `max-age` · `s-maxage` · `Expires` |
-| What happens when it is stale? | `no-cache` · `must-revalidate` · `stale-while-revalidate` · `immutable` |
+| How long is it fresh? | `max-age` · `s-maxage` · the `Expires` header |
+| Must a fresh copy be checked before reuse? | `no-cache`: always · `immutable`: no, not even on a normal reload |
+| What may happen once it is stale? | `must-revalidate` · `stale-while-revalidate` |
 
 ## Common misconceptions
 

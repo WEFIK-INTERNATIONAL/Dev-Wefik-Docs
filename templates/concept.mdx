@@ -20,12 +20,12 @@ verified_against: []
 verified_by: null
 confidence: unverified
 
-sources:
-  - type: rfc
-    id: "registry-id"
-    url: "https://..."
-    pinned_ref: "RFC NNNN §x.y"
-    accessed: "YYYY-MM-DD"
+# - type: spec          spec|rfc|source-code|release-notes|vendor-doc|openly-licensed-corpus|standard
+#   id: "registry-id"   must resolve in sources/registry.yaml
+#   url: "https://..."
+#   pinned_ref: "§x.y"  REQUIRED. A URL alone is not provenance
+#   accessed: "2026-01-31"
+sources: []
 
 # At least one is REQUIRED for concept pages. If nothing about this is
 # commonly misunderstood, the page is probably describing something trivial.
@@ -48,10 +48,16 @@ to stop here and have a usable answer.
 
 ## The mental model
 
-<Diagram src="./diagram.svg" alt="Short description">
-Full text description conveying the same information as the diagram. Required — a diagram is
-invisible to chunking and to assistive technology without it.
-</Diagram>
+{/*
+  A diagram is a committed SVG next to this file, plus a full text description. The description is
+  required: without it, a diagram is invisible to chunking and to assistive technology.
+
+  <Diagram src="./diagram.svg" alt="Short description">
+  Full text description conveying the same information as the diagram.
+  </Diagram>
+*/}
+
+Describe the model a reader should hold in their head.
 
 ## How it actually works
 
@@ -60,8 +66,13 @@ down.
 
 ## Worked example
 
-<Example verify="run">
+<Example verify="run" target="node@22">
+```js
+console.log('replace this sample');
 ```
+
+```
+replace this sample
 ```
 </Example>
 

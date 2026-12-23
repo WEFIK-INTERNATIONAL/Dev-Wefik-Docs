@@ -1,0 +1,56 @@
+---
+/** Content pages, and an index for every domain and topic. */
+import { getCollection, render } from 'astro:content';
+import CodeBlock from '@/components/content/CodeBlock.astro';
+import Link from '@/components/content/Link.astro';
+import ScrollTable from '@/components/content/ScrollTable.astro';
+import Step from '@/components/content/Step.astro';
+import Th from '@/components/content/Th.astro';
+import CheatsheetLayout from '@/layouts/CheatsheetLayout.astro';
+import ConceptLayout from '@/layouts/ConceptLayout.astro';
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import IndexLayout from '@/layouts/IndexLayout.astro';
+import RecipeLayout from '@/layouts/RecipeLayout.astro';
+import ReferenceLayout from '@/layouts/ReferenceLayout.astro';
+import TutorialLayout from '@/layouts/TutorialLayout.astro';
+import { corpus, visiblePages } from '@/lib/data.ts';
+
+export async function getStaticPaths() {
+  const entries = new Map((await getCollection('pages')).map((entry) => [entry.data.id, entry]));
+  const { domains, topics } = corpus().vocab;
+  return [
+    ...visiblePages().map((page) => ({
+      params: { path: page.url.slice(1, -1) },
+      props: { page, entry: entries.get(page.data.id), domain: '', topic: '' },
+    })),
+    ...[...domains.keys()].map((domain) => ({
+      params: { path: domain },
+      props: { page: undefined, entry: undefined, domain, topic: '' },
+    })),
+    ...[...topics.values()].map(({ domain, path }) => ({
+      params: { path: `${domain}/${path}` },
+      props: { page: undefined, entry: undefined, domain, topic: path },
+    })),
+  ];
+}
+
+const LAYOUTS = {
+  reference: ReferenceLayout,
+  concept: ConceptLayout,
+  guide: GuideLayout,
+  tutorial: TutorialLayout,
+  recipe: RecipeLayout,
+  cheatsheet: CheatsheetLayout,
+};
+const components = { a: Link, pre: CodeBlock, table: ScrollTable, th: Th, Step };
+
+const { page, entry, domain, topic } = Astro.props;
+const Layout = page && LAYOUTS[page.data.type];
+const rendered = entry && (await render(entry));
+---
+
+{page && Layout && rendered ? (
+  <Layout page={page} headings={rendered.headings}><rendered.Content components={components} /></Layout>
+) : (
+  <IndexLayout domain={domain} path={topic} />
+)}

@@ -149,8 +149,8 @@ work (embedding evaluation, corpus statistics) where its libraries are decisive.
 └── public/              # static assets, llms.txt
 ```
 
-`src/` does not exist yet — creating it is the first task of
-[Phase 0](../08-roadmap/01-phase-0-foundation.md).
+Phase 0 built this on Astro 7. `src/pages/api/`, `src/lib/` chunking and `public/llms.txt` come with
+the machine surfaces in [Phase 2](../08-roadmap/03-phase-2-machine-surfaces.md).
 
 ---
 

@@ -1,0 +1,34 @@
+---
+import { t } from '@/i18n/en.ts';
+import { inlineCode } from '@/lib/data.ts';
+import ConfidenceBadge from '../page/ConfidenceBadge.astro';
+import ScrollTable from './ScrollTable.astro';
+interface Props {
+  data: { condition: string; throws: string; note?: string }[];
+  confidence?: string;
+}
+const { data, confidence } = Astro.props;
+---
+
+<ScrollTable class="errors">
+  <thead>
+    <tr>
+      <th scope="col">{t.throws}</th>
+      <th scope="col">{t.condition}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      data.map((row) => (
+        <tr>
+          <th scope="row"><code>{row.throws}</code></th>
+          <td>
+            <span set:html={inlineCode(row.condition)} />
+            {row.note && <p class="note" set:html={inlineCode(row.note)} />}
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</ScrollTable>
+<ConfidenceBadge level={confidence} />

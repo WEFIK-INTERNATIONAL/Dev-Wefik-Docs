@@ -55,6 +55,9 @@ contributors:
     role: author
 created: "2026-12-23"
 updated: "2026-12-23"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-23"
 ---
 
 import { Steps, Checkpoint, Example, Caveat } from '@/components';
@@ -205,7 +208,9 @@ count rather than creating a second entry.
 
 ## The finished script
 
-<Example verify="run" target="python@3.12" title="count.py">
+With the two lines from step 1 in `sample.txt`, the finished script prints the output shown below it.
+
+<Example verify="run" target="python@3.12" title="count.py" requires="sample.txt">
 ```python
 """Print the most common words in a text file."""
 import re
@@ -225,6 +230,14 @@ if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else "sample.txt"
     for word, count in most_common_words(path):
         print(f"{word:<8} {count:>4}")
+```
+
+```
+the         3
+mat         2
+cat         1
+sat         1
+on          1
 ```
 </Example>
 
@@ -263,6 +276,9 @@ for word, count in counts.most_common()[:-6:-1]:
 <summary>Answer</summary>
 
 ```python
+with open("sample.txt", encoding="utf-8") as f:
+    text = f.read()
+
 counts = Counter(c for c in text.lower() if not c.isspace())
 ```
 

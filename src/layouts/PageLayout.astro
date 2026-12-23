@@ -1,0 +1,98 @@
+---
+/** Shared shell of the six page types. Each type's layout adds what is specific to it. */
+import type { MarkdownHeading } from 'astro';
+import Breadcrumb from '@/components/page/Breadcrumb.astro';
+import Contributors from '@/components/page/Contributors.astro';
+import CorrectionLink from '@/components/page/CorrectionLink.astro';
+import LifecycleBanner from '@/components/page/LifecycleBanner.astro';
+import Related from '@/components/page/Related.astro';
+import SourcesList from '@/components/page/SourcesList.astro';
+import StalenessBanner from '@/components/page/StalenessBanner.astro';
+import Toc from '@/components/page/Toc.astro';
+import VerificationBadge from '@/components/page/VerificationBadge.astro';
+import TopicTree from '@/components/site/TopicTree.astro';
+import { t } from '@/i18n/en.ts';
+import { corpus, trail, type Page } from '@/lib/data.ts';
+import { PREVIEW, SITE } from '@/lib/site.ts';
+import { splitEntity } from '../../tooling/src/lib/vocab.ts';
+import BaseLayout from './BaseLayout.astro';
+
+export interface Props {
+  page: Page;
+  headings: MarkdownHeading[];
+  /** Cheatsheets use the full width instead of a table of contents. */
+  toc?: boolean;
+}
+const { page, headings, toc = true } = Astro.props;
+const { data, url } = page;
+const crumbs = trail(data.domain, data.topic);
+const domain = corpus().vocab.domains.get(data.domain)!;
+const sections = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const names = (ids: string[] = []) => ids.map((id) => splitEntity(id).name).join('|');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: data.title,
+  description: data.summary,
+  url: `${SITE}${url}`,
+  inLanguage: data.locale ?? 'en',
+  author: { '@type': 'Organization', name: t.siteName },
+  license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  isBasedOn: (data.sources ?? []).map((source) => ({ '@type': 'CreativeWork', name: source.pinned_ref, url: source.url })),
+  proficiencyLevel: t.difficulty[data.difficulty],
+  // When the claims were last checked, not when the file last changed.
+  ...(data.last_verified && { dateModified: data.last_verified }),
+};
+---
+
+<BaseLayout title={data.title} description={data.summary.trim()} url={url} type={data.type} noindex={PREVIEW || data.status === 'archived'} hasMenu>
+  <Fragment slot="head">
+    <link rel="alternate" type="text/markdown" href={`${url.slice(0, -1)}.md`} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+  </Fragment>
+  <div class:list={['page', !toc && 'page-full']}>
+    <div id="site-menu" class="menu" popover>
+      {toc && sections.length > 0 && (
+        <nav class="menu-toc" aria-label={t.onThisPage}><p class="menu-title">{t.onThisPage}</p><Toc headings={sections} /></nav>
+      )}
+      <nav aria-label={t.topics}>
+        <p class="menu-title"><a href={`/${domain.id}/`}>{domain.name}</a></p>
+        <TopicTree keys={domain.topics.map((path) => `${domain.id}/${path}`)} url={url} />
+      </nav>
+    </div>
+    <main id="content" tabindex="-1">
+      <article data-pagefind-body={data.status === 'archived' ? undefined : true}>
+        <header class="page-header">
+          <Breadcrumb crumbs={crumbs} />
+          <h1 data-pagefind-meta="title">{data.title.split(/(?<=\.)/).map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</h1>
+          <p class="summary">{data.summary}</p>
+          <VerificationBadge page={page} />
+          <LifecycleBanner page={page} />
+          <StalenessBanner page={page} />
+          <div hidden data-pagefind-ignore="index">
+            <span data-pagefind-meta="type" data-pagefind-filter="type">{data.type}</span>
+            <span data-pagefind-filter="domain">{data.domain}</span>
+            <span data-pagefind-meta="confidence">{data.confidence}</span>
+            <span data-pagefind-meta="lifecycle">{data.lifecycle}</span>
+            <span data-pagefind-meta="place">{crumbs.slice(1).map((crumb) => crumb.name).join(' › ')}</span>
+            <span data-pagefind-meta="names">{names(data.entities)}</span>
+            <span data-pagefind-meta="covers">{names(data.covers)}</span>
+          </div>
+        </header>
+        <slot name="lead" />
+        <div class="prose"><slot /></div>
+        <footer class="page-footer" data-pagefind-ignore>
+          <Related page={page} />
+          <SourcesList page={page} />
+          <Contributors page={page} />
+          <p class="page-actions"><CorrectionLink page={page} /> <a href={`${url.slice(0, -1)}.md`}>{t.viewMarkdown}</a></p>
+        </footer>
+      </article>
+    </main>
+    {toc && sections.length > 0 && (
+      <aside class="toc" aria-label={t.onThisPage}><p class="menu-title">{t.onThisPage}</p><Toc headings={sections} /></aside>
+    )}
+  </div>
+  <slot name="scripts" />
+</BaseLayout>

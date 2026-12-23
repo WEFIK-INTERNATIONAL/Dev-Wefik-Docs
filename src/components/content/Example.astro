@@ -1,0 +1,27 @@
+---
+import { t } from '@/i18n/en.ts';
+import { corpus } from '@/lib/data.ts';
+import ConfidenceBadge from '../page/ConfidenceBadge.astro';
+interface Props {
+  verify: string;
+  target?: string;
+  title?: string;
+  reason?: string;
+  requires?: string;
+  confidence?: string;
+}
+const { verify, target = '', title, reason, confidence } = Astro.props;
+const [id = '', version = ''] = target.split('@');
+const runtime = `${corpus().vocab.targets.get(id)?.name ?? id} ${version}`.trim();
+const checked = verify === 'run' ? t.verify.run(runtime) : verify === 'parse' ? t.verify.parse(runtime) : undefined;
+---
+
+<figure class="example">
+  {title && <figcaption>{title}</figcaption>}
+  <slot />
+  <p class:list={['verify', !checked && 'verify-none']}>
+    <span aria-hidden="true">{checked ? '✓' : '○'}</span>
+    {checked ?? `${t.verify.none}${reason ? `: ${reason}` : ''}`}
+    <ConfidenceBadge level={confidence} />
+  </p>
+</figure>

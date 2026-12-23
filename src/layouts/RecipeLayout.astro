@@ -1,0 +1,10 @@
+---
+import { t } from '@/i18n/en.ts';
+import PageLayout, { type Props as PageProps } from './PageLayout.astro';
+type Props = PageProps;
+---
+
+<PageLayout {...Astro.props}>
+  <p slot="lead" class="lead"><strong>{t.question}:</strong> {Astro.props.page.data.question}</p>
+  <slot />
+</PageLayout>

@@ -1,0 +1,57 @@
+/* A printed page keeps its sources and verification, and hides what only works on screen. */
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  .site-header,
+  .site-footer,
+  .menu,
+  .toc,
+  .breadcrumb,
+  .page-actions,
+  .copy,
+  .skip-link,
+  dialog {
+    display: none;
+  }
+
+  .page {
+    display: block;
+  }
+
+  .prose a[href^='http']::after,
+  .sources a::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+  }
+
+  .host {
+    display: none;
+  }
+
+  pre {
+    white-space: pre-wrap;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  .code,
+  .callout,
+  .card {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

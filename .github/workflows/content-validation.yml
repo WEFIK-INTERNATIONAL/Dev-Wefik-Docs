@@ -1,15 +1,13 @@
-# Content validation gates.
+# Every gate a change must pass before it is merged.
 #
-# These are BLOCKING. A gate may not be disabled to make a build pass —
-# fix the content or fix the code. A gate that is routinely skipped is a
-# gate that will be absent exactly when it matters.
+# All of these are BLOCKING. A gate may not be disabled to make a build pass:
+# fix the content or fix the code. A gate that is routinely skipped is a gate
+# that will be absent exactly when it matters.
+#
+# Jobs that do not need each other run side by side. The full run has to stay
+# under 10 minutes: docs/01-architecture/02-content-pipeline.md
 #
 # See docs/07-operations/00-build-and-deploy.md
-#
-# STATUS: the `wefik` CLI does not exist yet — building it is Phase 0.
-# Until then the prototype validator runs, which covers the schema and the
-# cross-file taxonomy, source and licence-gate rules. Replace the prototype
-# step with the wefik steps as each lands; do not remove a gate.
 
 name: Content validation
 
@@ -21,68 +19,105 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
 jobs:
-  prototype-validation:
-    name: Schema, taxonomy, sources, licence gate
+  validate:
+    name: Schema, taxonomy, sources, licences, style
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm wefik validate
+      - run: pnpm wefik taxonomy check
+      - run: pnpm wefik sources check
+      - run: pnpm wefik licence check
+      - run: pnpm wefik links --internal
+      - name: Quality grades
+        run: pnpm --silent wefik grade --explain | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/setup-python@v5
+  code:
+    name: Types, lint, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+
+  examples:
+    name: Every code sample runs or parses
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Runtime versions the runner lacks come from Docker images, without network access.
+      - run: pnpm verify:examples
+
+  build:
+    name: Build, links, payload budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Production build, drafts excluded
+        run: pnpm build
+      - name: Preview build, drafts included
+        run: pnpm build:preview
+      - name: Report page weights
+        if: always()
+        run: |
+          { echo '```'; pnpm --silent wefik budget; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          python-version: '3.12'
+          name: preview
+          path: dist
+          retention-days: 7
 
-      - name: Install validator dependencies
-        run: pip install --quiet pyyaml jsonschema
-
-      - name: Validate all content
-        run: python3 -I tooling/prototype/validate.py
-
-      - name: Validate schemas parse
-        run: |
-          for f in schemas/*.json; do
-            python3 -I -c "import json,sys;json.load(open(sys.argv[1]))" "$f"
-            echo "ok  $f"
-          done
-
-      - name: Internal link integrity
-        run: python3 -I tooling/prototype/linkcheck.py
-
-      - name: Validate taxonomy and registry parse
-        run: |
-          for f in taxonomy/*.yaml taxonomy/universes/*.yaml sources/registry.yaml content/_redirects.yaml; do
-            python3 -I -c "import yaml,sys;yaml.safe_load(open(sys.argv[1]))" "$f"
-            echo "ok  $f"
-          done
-
-  style:
-    name: Style guide — banned words
+  refusals:
+    name: Broken pages fail the build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm test:build
 
-      - name: Check for banned words in content
-        run: |
-          # docs/02-content/04-style-guide.md. Checked on content only —
-          # the planning docs in docs/ discuss these words as examples.
-          PATTERN='\b(simply|just|easily|obviously|blazing fast|seamless|leverage|utilize|delve|supercharge|game-changing|cutting-edge|revolutionary)\b'
-          if grep -rniE "$PATTERN" content/ --include='*.mdx' \
-               | grep -v 'banned' ; then
-            echo "::error::Banned words found. See docs/02-content/04-style-guide.md"
-            exit 1
-          fi
-          echo "No banned words in content/"
+  browser:
+    name: Accessibility, keyboard, search, offline
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview
+          path: dist
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
 
-  # ── Gates below require the wefik CLI. Enable each as it lands in Phase 0;
-  #    do not delete them, and do not merge a PR that removes one.
-  #
-  # examples:
-  #   - run: pnpm verify:examples        # every verify=run sample executes
-  # budget:
-  #   - run: pnpm budget                 # performance budget, hard breach fails
-  # a11y:
-  #   - run: pnpm a11y                   # axe on every page-type fixture
-  # links:
-  #   - run: pnpm links --internal       # internal link integrity
-  # grade:
-  #   - run: pnpm grade --report         # quality grade distribution, posted on the PR
+  lighthouse:
+    name: Lighthouse
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview
+          path: dist
+      - run: pnpm lighthouse
