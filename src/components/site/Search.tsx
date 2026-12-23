@@ -92,7 +92,7 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
         const hits = await Promise.all(
           found.slice(0, 20).map(async (result): Promise<Result> => {
             const { url, excerpt, meta } = await result.data();
-            const list = (key: string) => (meta[key] ?? '').split('|').filter(Boolean);
+            const list = (key: string) => (meta[key] ?? '').split(/\s+/).filter(Boolean);
             return {
               url, excerpt, score: result.score, title: meta.title ?? url, type: meta.type ?? '', place: meta.place ?? '',
               confidence: meta.confidence ?? 'unverified', lifecycle: meta.lifecycle ?? 'current', names: list('names'), covers: list('covers'),

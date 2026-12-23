@@ -37,6 +37,9 @@ export interface Source {
   attribution_required: boolean | null;
   attribution_text: string | null;
   share_alike: boolean | null;
+  /** Set where one proprietary source may not stand alone behind a claim. */
+  second_source_required?: boolean;
+  notes?: string;
 }
 
 export interface SymbolEntry {

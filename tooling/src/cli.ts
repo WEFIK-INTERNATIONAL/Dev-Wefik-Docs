@@ -12,7 +12,8 @@ import { scaffold } from './new.ts';
 import { createStaticServer } from './serve.ts';
 import { smoke } from './smoke.ts';
 import { checkDependencies } from './validate/dependencies.ts';
-import { checkPage, checkRegistry, checkTaxonomy, type Finding } from './validate/rules.ts';
+import { checkRegistry } from './validate/registry.ts';
+import { checkPage, checkTaxonomy, type Finding } from './validate/rules.ts';
 
 const HELP = `Usage: wefik <command>
 
@@ -102,12 +103,15 @@ async function main(): Promise<number> {
     case 'sources check': {
       const corpus = loadCorpus(root);
       const all = [...corpus.vocab.sources.values()];
-      const verified = all.filter((source) => source.licence_verified).length;
+      const waiting = all.filter((source) => !source.licence_verified);
+      const modes = Map.groupBy(all, (source) => source.mode);
+      console.log(`${all.length} sources: ${[...modes].sort().map(([mode, items]) => `mode ${mode} × ${items.length}`).join(', ')}`);
+      if (waiting.length) console.log(`Waiting for a person to read the licence, so no published page may cite them: ${waiting.map((source) => source.id).join(', ')}`);
       const findings = [
         ...checkRegistry(corpus),
         ...pageFindings(corpus).filter((f) => ['FM003', 'FM004', 'LC002'].includes(f.code)),
       ];
-      return report(findings, `${all.length} sources, ${verified} with a licence a person has verified`);
+      return report(findings, `registry is sound, ${all.length - waiting.length} of ${all.length} licences verified`);
     }
     case 'licence check': {
       const { packages, found } = checkDependencies(root);

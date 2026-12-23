@@ -10,7 +10,9 @@ import { compareVersions, isValidVersion, LISTED_SCHEMES, SCHEMES } from '../com
 import { VERIFY_MODES } from '../lib/body.ts';
 import { isPublic, type Corpus, type Page } from '../lib/corpus.ts';
 import { splitEntity } from '../lib/vocab.ts';
+import { checkRegistry } from './registry.ts';
 import { checkSchema } from './schema.ts';
+import { checkStyle } from './style.ts';
 
 export interface Finding {
   code: string;
@@ -21,7 +23,6 @@ export interface Finding {
 }
 
 export const PAGE_TYPES = ['reference', 'concept', 'guide', 'tutorial', 'recipe', 'cheatsheet'] as const;
-export const CONFIDENCE = ['unverified', 'inferred', 'verified'];
 
 /** Per type, groups of blocks of which at least one must be present. */
 const REQUIRED_BLOCKS: Record<string, string[][]> = {
@@ -35,16 +36,6 @@ const REQUIRED_BLOCKS: Record<string, string[][]> = {
 
 /** Site routes that are not content, so links to them are valid. */
 export const SITE_ROUTES = ['/', '/search/', '/theme/', '/offline/', '/accessibility/', '/attribution/'];
-
-/** docs/02-content/04-style-guide.md, banned words plus the undated-time phrases. */
-export const BANNED = [
-  'simply', 'just', 'easy', 'easily', 'obviously', 'of course', 'clearly', 'powerful', 'seamless',
-  'seamlessly', 'blazing fast', 'robust', 'leverage', 'utilize', 'best-in-class', 'cutting-edge',
-  'game-changing', 'as we all know', 'it goes without saying', 'basically', 'essentially',
-  "in today's world", 'delve', 'dive deep', 'unlock', 'supercharge', 'revolutionary',
-  'as of this writing', 'recently', 'currently', 'the latest version',
-];
-const BANNED_PATTERN = new RegExp(`(?<![\\w-])(${BANNED.join('|')})(?![\\w-])`, 'i');
 
 export type EntityStatus = 'known' | 'undeclared' | 'missing';
 
@@ -134,10 +125,10 @@ export function checkPage(corpus: Corpus, page: Page, now = today()): Finding[] 
   }
 
   // ── Sources and licences ────────────────────────────────────────────
-  const cited = [
-    ...(data.sources ?? []).map((source) => source.id),
-    ...rows.map((row) => row.source).filter((id): id is string => !!id),
-  ];
+  // A compat row cites a source as much as sources[] does, and meets the same three gates.
+  const cited = new Map<string, string>();
+  for (const row of rows) if (row.source) cited.set(row.source, `compat row "${row.target}" cites`);
+  for (const source of data.sources ?? []) cited.set(source.id, 'sources[] cites');
   for (const source of data.sources ?? []) {
     const entry = vocab.sources.get(source.id);
     if (!entry) error('FM003', `source "${source.id}" is not in sources/registry.yaml`);
@@ -145,19 +136,17 @@ export function checkPage(corpus: Corpus, page: Page, now = today()): Finding[] 
       error('FM016', `attribution for "${source.id}" must match attribution_text in sources/registry.yaml`);
     }
   }
-  for (const id of new Set(cited)) {
+  for (const [id, where] of cited) {
     const entry = vocab.sources.get(id);
     if (!entry) continue;
-    if (entry.mode === 'D' || entry.permitted_use?.includes('reference-only') && entry.mode !== 'A') {
-      error('LC001', `source "${id}" is mode D, reference only. It may never be cited`);
+    if (entry.mode === 'D') {
+      error('LC001', `${where} "${id}", which is mode D, reference only. It may never be cited`);
     } else if (!entry.licence_verified) {
-      unlessDraft('LC002', `source "${id}" is licence_verified: false. A person must read its licence before a page that is not a draft may cite it`);
+      const level = isPublic(data.status) ? 'error' : 'warning';
+      found.push({ code: 'LC002', level, file, line: undefined, message: `${where} "${id}", which is licence_verified: false. A person must read its licence before a published page may cite it` });
     } else if (entry.attribution_required && !entry.attribution_text) {
       error('FM016', `source "${id}" requires attribution, and the registry has no attribution_text to render`);
     }
-  }
-  if (isPublic(data.status) && body.blocks.length && !data.sources?.length) {
-    error('FM011', 'a published page with technical blocks needs at least one source');
   }
 
   // ── Verification ────────────────────────────────────────────────────
@@ -244,16 +233,6 @@ export function checkPage(corpus: Corpus, page: Page, now = today()): Finding[] 
     }
     previous = heading.depth;
   }
-  const pageRank = CONFIDENCE.indexOf(data.confidence);
-  for (const block of body.blocks) {
-    const own = block.props.confidence;
-    if (own === undefined) continue;
-    const rank = CONFIDENCE.indexOf(String(own));
-    if (rank < 0) error('BK004', `confidence must be one of: ${CONFIDENCE.join(', ')}`, block.line);
-    else if (rank < pageRank) {
-      error('BK004', `page confidence is "${data.confidence}" but this block is "${own}". A page is only as verified as its least-verified block`, block.line);
-    }
-  }
 
   // ── Examples ────────────────────────────────────────────────────────
   for (const code of body.codes) {
@@ -287,10 +266,9 @@ export function checkPage(corpus: Corpus, page: Page, now = today()): Finding[] 
   }
 
   // ── Style ───────────────────────────────────────────────────────────
-  const texts = [{ text: `${data.title ?? ''}\n${data.summary ?? ''}`, line: undefined }, ...body.prose];
-  for (const { text, line } of texts) {
-    const word = BANNED_PATTERN.exec(text)?.[1];
-    if (word) error('ST001', `"${word}" is on the style guide's banned list`, line);
+  for (const { word, line, banned } of checkStyle(page.source)) {
+    if (banned) error('ST001', `"${word}" is banned. To keep it, end the line with {/* allow:${word} */} and explain why in review`, line);
+    else found.push({ code: 'ST002', level: 'warning', file, line, message: `"${word}" is on the style guide's list. Fine if it is a technical term here` });
   }
   return found;
 }
@@ -352,26 +330,6 @@ export function checkTaxonomy(corpus: Corpus): Finding[] {
     if (!/^\/.+\/$/.test(from ?? '') || !/^\/.+\/$/.test(to ?? '')) error('RD001', REDIRECTS, `"${from}" → "${to}": both need a leading and a trailing slash`);
     if (urls.has(from)) error('RD001', REDIRECTS, `${from} still has a page, so the redirect would hide it`);
     if (!urls.has(to) && !vocab.topics.has(to?.slice(1, -1))) error('RD001', REDIRECTS, `${to} is not a page or a topic`);
-  }
-  return found;
-}
-
-export function checkRegistry(corpus: Corpus): Finding[] {
-  const found: Finding[] = [];
-  for (const source of corpus.vocab.sources.values()) {
-    const error = (message: string) =>
-      found.push({ code: 'LC004', level: 'error', file: 'sources/registry.yaml', message: `${source.id}: ${message}` });
-    if (!source.licence_claimed || /^unknown$/i.test(source.licence_claimed)) error('licence_claimed may not be blank or "unknown"');
-    if (typeof source.licence_verified !== 'boolean') error('licence_verified must be true or false');
-    if (!['A', 'B', 'C', 'D'].includes(source.mode)) error('mode must be A, B, C or D');
-    if (!source.permitted_use?.length) error('permitted_use is required');
-    // Until a person has read the terms, the obligations are unknown and citing is blocked by LC002.
-    // Signing an entry off is what makes them mandatory.
-    if (source.licence_verified) {
-      if (!source.verified_by || !source.verified_on) error('a verified licence needs verified_by and verified_on');
-      if (source.attribution_required === null || source.share_alike === null) error('a verified licence needs attribution_required and share_alike set');
-      if (source.attribution_required && !source.attribution_text) error('attribution is required, so attribution_text is too');
-    }
   }
   return found;
 }

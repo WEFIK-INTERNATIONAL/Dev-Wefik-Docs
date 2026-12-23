@@ -60,8 +60,6 @@ export interface Body {
   links: { url: string; line: number }[];
   /** Words of prose, code blocks excluded. */
   words: number;
-  /** Running text without any code, for style checks, with the line it starts on. */
-  prose: { text: string; line: number }[];
   problems: Problem[];
 }
 
@@ -80,11 +78,8 @@ interface Node {
 
 const words = (text: string) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
-const plain = (node: Node, code = true): string =>
-  node.type === 'inlineCode' && !code
-    ? ' '
-    : (node.value ??
-      (node.children ?? []).map((n) => plain(n, code)).join(node.type === 'tableRow' ? ' ' : ''));
+const plain = (node: Node): string =>
+  node.value ?? (node.children ?? []).map(plain).join(node.type === 'tableRow' ? ' ' : '');
 
 function readProps(node: Node): Record<string, unknown> {
   const props: Record<string, unknown> = {};
@@ -121,7 +116,6 @@ export function parseBody(source: string, dir = ''): Body {
     components: [],
     links: [],
     words: 0,
-    prose: [],
     problems: [...standard.problems],
   };
 
@@ -152,7 +146,6 @@ export function parseBody(source: string, dir = ''): Body {
           for (const key of ['description', 'condition', 'note']) {
             if (typeof row[key] !== 'string') continue;
             body.words += words(row[key]);
-            body.prose.push({ text: row[key], line });
           }
         }
         if (name === 'Example') {
@@ -199,7 +192,6 @@ export function parseBody(source: string, dir = ''): Body {
     }
     if (['paragraph', 'heading', 'tableRow'].includes(node.type)) {
       body.words += words(plain(node));
-      body.prose.push({ text: plain(node, false), line });
     }
     for (const child of node.children ?? []) walk(child, example);
   };

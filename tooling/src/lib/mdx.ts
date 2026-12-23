@@ -38,7 +38,7 @@ interface Fence {
 }
 
 /** Fenced code blocks between two line indexes. An unclosed fence runs to `to`. */
-function fences(input: string[], from: number, to: number): Fence[] {
+export function fences(input: string[], from: number, to: number): Fence[] {
   const found: Fence[] = [];
   for (let i = from; i < to; i++) {
     const open = FENCE.exec(input[i]!);
@@ -88,7 +88,8 @@ export function toStandardMdx(source: string, dir = ''): StandardMdx {
 
     const name = HANDLED.exec(text)?.[1];
     if (!name) {
-      emit(text, i);
+      // The style gate documents its opt-out as an HTML comment, which MDX does not have.
+      emit(text.replace(/<!-- allow:([\w -]+?) -->/g, '{/* allow:$1 */}'), i);
       continue;
     }
     const tag = TAG.exec(text);

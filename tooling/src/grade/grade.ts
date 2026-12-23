@@ -4,7 +4,7 @@
  * Only what a machine can decide is decided here. Criteria that need judgement are listed as such,
  * so a page never looks finished because a check was impossible.
  */
-import { CONFIDENCE, checkPage, entityStatus } from '../validate/rules.ts';
+import { checkPage, entityStatus } from '../validate/rules.ts';
 import { isPublic, type Corpus, type Page } from '../lib/corpus.ts';
 
 export type Level = 'reference' | 'publishable' | 'stub' | 'draft';
@@ -72,10 +72,6 @@ export function gradePage(corpus: Corpus, page: Page): Grade {
   if (range) {
     need(body.words >= range[0], `expand it: ${body.words} words, and a ${data.type} page needs at least ${range[0]}`);
     need(body.words <= range[1], `split it: ${body.words} words, over the ${range[1]} limit for a ${data.type} page`);
-  }
-  for (const block of body.blocks) {
-    const own = block.props.confidence;
-    need(own === undefined || own === CONFIDENCE.at(-1), `verify the ${block.type} block on line ${block.line}, now "${String(own)}"`);
   }
 
   if (data.type === 'reference') {

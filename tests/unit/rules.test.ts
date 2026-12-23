@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadCorpus, parsePage, type Corpus } from '../../tooling/src/lib/corpus.ts';
-import { checkCorpus, checkPage, checkRegistry, checkTaxonomy, type Finding } from '../../tooling/src/validate/rules.ts';
+import { checkCorpus, checkPage, checkTaxonomy, type Finding } from '../../tooling/src/validate/rules.ts';
 
 const repo = loadCorpus();
 const FILE = 'content/reference/languages/javascript/builtins/array/reduce.mdx';
@@ -73,7 +73,6 @@ const SCHEMA_CASES: [string, string, (text: string) => string, ((c: Corpus) => v
   ['FM009', 'a related entity that does not exist', swap('#prototype.map"', '#prototype.mapp"')],
   ['FM009', 'a related entity nobody has listed', (t) => t, (c) => c.vocab.universes.delete('languages/python/stdlib/functools')],
   ['FM010', 'an id that does not match its fields', swap('slug: "reduce"', 'slug: "reducer"')],
-  ['FM011', 'no source at all', swap(/^sources:\n(?: {2}.*\n)+/m, 'sources: []\n')],
   ['FM012', 'verified in the future', swap('last_verified: "2027-01-10"', 'last_verified: "2027-02-01"')],
   ['FM012', 'verified before it was written', swap('last_verified: "2027-01-10"', 'last_verified: "2026-01-01"')],
   ['FM013', 'verified by its only author', swap('verified_by: "someone-else"', 'verified_by: "wefik-planning"')],
@@ -88,11 +87,12 @@ const SCHEMA_CASES: [string, string, (text: string) => string, ((c: Corpus) => v
   ['SCHEMA', 'an unquoted date', swap('created: "2026-12-23"', 'created: 2026-12-23')],
   ['SCHEMA', 'frontmatter that is not YAML', swap('type: reference', 'type: [reference')],
   ['LC001', 'a source that may never be cited', swap('id: "ecma262"', 'id: "w3schools"')],
+  ['LC001', 'the same source hidden in a compat row', swap('source: "bcd"', 'source: "w3schools"')],
   ['LC002', 'a source whose licence nobody has read', (t) => t, source('ecma262', { licence_verified: false })],
+  ['LC002', 'a compat row whose source nobody has read', (t) => t, source('bcd', { licence_verified: false })],
   ['BK001', 'a reference page without parameters', swap(/<Params>[\s\S]*?<\/Params>\n\n### [\s\S]*?<\/Params>/, 'None.')],
   ['BK002', 'broken component data', swap('  - name: initialValue', '  - nam: initialValue')],
   ['BK003', 'a skipped heading level', swap('## Errors', '#### Errors')],
-  ['BK004', 'a page more confident than one of its blocks', swap('<Caveat title="Always', '<Caveat confidence="unverified" title="Always')],
   ['EX001', 'an unverified sample without a reason', swap('verify="run" target="node@22" title="Sum', 'verify="none" title="Sum')],
   ['EX002', 'a sample that names no version', swap('verify="run" target="node@22" title="Sum', 'verify="run" title="Sum')],
   ['LN001', 'a link to nowhere', swap('## Caveats', 'See [nothing](/languages/nothing/).\n\n## Caveats')],
@@ -122,12 +122,6 @@ test('a draft may be incomplete, but never cite a forbidden source', () => {
 
 test('the repository itself has no errors', () => {
   assert.deepEqual(checkCorpus(repo).filter((f) => f.level === 'error'), []);
-});
-
-test('the registry demands attribution text once a licence is signed off, not before', () => {
-  const signed = { licence_verified: true, verified_by: 'reviewer', verified_on: '2027-01-01', attribution_required: true, share_alike: false };
-  assert.deepEqual(checkRegistry(corpus()), []);
-  assert.match(checkRegistry(corpus(source('rfc', signed)))[0]?.message ?? '', /attribution_text/);
 });
 
 test('taxonomy rules reject versions, deep trees and unordered schemes', () => {

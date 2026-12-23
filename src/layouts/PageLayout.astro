@@ -28,7 +28,8 @@ const { data, url } = page;
 const crumbs = trail(data.domain, data.topic);
 const domain = corpus().vocab.domains.get(data.domain)!;
 const sections = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
-const names = (ids: string[] = []) => ids.map((id) => splitEntity(id).name).join('|');
+/** Separated by a space, the one character an entity name cannot contain. `||` is a legal name. */
+const names = (ids: string[] = []) => ids.map((id) => splitEntity(id).name).join(' ');
 
 const jsonLd = {
   '@context': 'https://schema.org',
