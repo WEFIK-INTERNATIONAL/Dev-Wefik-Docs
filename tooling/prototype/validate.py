@@ -13,7 +13,8 @@ What it covers today:
   - FM006 topic exists in topics.yaml
   - FM007 compat target exists in targets.yaml
   - FM010 id matches {type}/{domain}/{topic}/{slug}
-  - Mode D guard  — a reference-only source may never be cited
+  - Mode D guard  — a reference-only source may never be cited, in either
+                    frontmatter sources[] or compat.targets[].source
   - Licence gate  — a published page may not cite an unverified source
 
 Still to implement (see schemas/README.md):
@@ -82,12 +83,28 @@ for f in sorted(content_root.rglob('*.mdx')):
     for ct in (fm.get('compat') or {}).get('targets', []):
         if ct['target'] not in targets:
             errs.append(f"  FM007: target '{ct['target']}' not in targets.yaml")
+        # Compat rows cite sources too, and they are subject to exactly the same
+        # registry resolution, Mode D guard and licence gate as frontmatter
+        # sources[]. Checking only sources[] left the entire compat dataset --
+        # the data behind differentiator D2 -- entering the corpus through a
+        # field no licence check inspected.
+        cs = ct.get('source')
+        if cs is not None:
+            if cs not in registry:
+                errs.append(f"  FM003: compat source '{cs}' not in registry "
+                            f"(target '{ct['target']}')")
+            elif registry[cs].get('mode') == 'D':
+                errs.append(f"  MODE-D GUARD: compat source '{cs}' is reference-only "
+                            f"(target '{ct['target']}')")
+            elif not registry[cs].get('licence_verified') and fm.get('status') == 'published':
+                errs.append(f"  LICENCE GATE: compat source '{cs}' is licence_verified: false "
+                            f"(target '{ct['target']}')")
     for s in fm.get('sources') or []:
         if s['id'] not in registry:
             errs.append(f"  FM003: source id '{s['id']}' not in registry")
-        elif registry[s['id']]['mode'] == 'D':
+        elif registry[s['id']].get('mode') == 'D':
             errs.append(f"  MODE-D GUARD: source '{s['id']}' is reference-only")
-        elif not registry[s['id']]['licence_verified'] and fm.get('status') == 'published':
+        elif not registry[s['id']].get('licence_verified') and fm.get('status') == 'published':
             errs.append(f"  LICENCE GATE: source '{s['id']}' is licence_verified: false")
         if not s.get('pinned_ref'):
             errs.append(f"  FM004: source '{s['id']}' has no pinned_ref")

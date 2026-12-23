@@ -26,6 +26,13 @@ want no origin server, no containers, and no database on the read path.
   `docs/07-operations/02-cost-model.md`
 
 ### Negative
+- **A single Pages project cannot hold the corpus.** Verified 2026-12-23: 20,000 files per site on
+  Free, 100,000 on paid, against at least three files per page. The Free plan is exhausted at
+  ~6,600 pages and the paid ceiling at ~33,000 — both below the Phase 3 target. **Domain-sharded
+  deployment across Workers is therefore mandatory from Phase 2, not optional.** This was missed in
+  the original version of this ADR, which treated hosting as a solved problem because it was cheap
+- The 20-minute Pages build timeout is a hard ceiling, and 500 builds/month on Free is below the
+  cost model's own commit-rate assumption
 - Vendor concentration: hosting, CDN, compute, storage and SQL in one provider
 - D1 has real size and query limits; it is adequate for compat and coverage, not for embeddings
 - Workers have a different runtime from Node, which constrains what the API layer can use
@@ -50,5 +57,9 @@ decision cheap to reverse precisely because vendor concentration is the main dow
 
 ## Trigger for revisiting
 
-A pricing or policy change affecting unmetered bandwidth or zero-egress object storage. Either would
-undermine the reason this was chosen.
+- A pricing or policy change affecting unmetered bandwidth or zero-egress object storage. Either
+  would undermine the reason this was chosen.
+- The file-count ceiling moving, in either direction. It is the binding constraint on topology, and
+  it has already moved once: paid plans went from 20,000 to 100,000 files on 2026-01-23.
+- Eleven domain shards approaching the 500-Workers-per-account ceiling — not a near-term risk, but
+  it is the limit that would end the sharding strategy.

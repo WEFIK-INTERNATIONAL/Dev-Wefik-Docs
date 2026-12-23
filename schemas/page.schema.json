@@ -478,7 +478,7 @@
     },
     "entityId": {
       "type": "string",
-      "pattern": "^[a-z0-9-]+(/[a-z0-9.-]+)*#[A-Za-z0-9_.$:-]+$",
+      "pattern": "^[a-z0-9-]+(/[a-z0-9.-]+)*#[A-Za-z0-9_.$:<>=?!&|*+~^@%-]+$",
       "description": "{domain}/{topic-path}#{entity-name}. Entity name preserves upstream casing."
     },
     "source": {

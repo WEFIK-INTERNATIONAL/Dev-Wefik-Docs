@@ -45,6 +45,9 @@ jobs:
             echo "ok  $f"
           done
 
+      - name: Assert the validator rejects invalid pages
+        run: python3 -I tooling/prototype/check_fixtures.py
+
       - name: Internal link integrity
         run: python3 -I tooling/prototype/linkcheck.py
 
@@ -61,17 +64,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check for banned words in content
-        run: |
-          # docs/02-content/04-style-guide.md. Checked on content only —
-          # the planning docs in docs/ discuss these words as examples.
-          PATTERN='\b(simply|just|easily|obviously|blazing fast|seamless|leverage|utilize|delve|supercharge|game-changing|cutting-edge|revolutionary)\b'
-          if grep -rniE "$PATTERN" content/ --include='*.mdx' \
-               | grep -v 'banned' ; then
-            echo "::error::Banned words found. See docs/02-content/04-style-guide.md"
-            exit 1
-          fi
-          echo "No banned words in content/"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check for banned words in prose
+        run: python3 -I tooling/prototype/style_check.py
 
   # ── Gates below require the wefik CLI. Enable each as it lands in Phase 0;
   #    do not delete them, and do not merge a PR that removes one.

@@ -5,8 +5,13 @@ Proposals that are **not yet decided**. An accepted RFC produces an
 
 ## Index
 
-*No RFCs yet. The decisions made during planning are recorded directly as
-[ADRs](../adr/README.md), since there was nothing to discuss them against.*
+| RFC | Proposal | Status |
+|---|---|---|
+| [0001](0001-stable-identifiers.md) | Stable identifiers for pages and chunks | draft |
+| [0002](0002-block-level-schema.md) | A block-level schema, so the Tier 1 gates can be computed | draft |
+
+Both came out of an adversarial review of the plan and both are **Phase 0 decisions**: each is a
+breaking schema change that costs six fixtures today and every page in the corpus later.
 
 ## When an RFC is required
 

@@ -36,11 +36,18 @@ else saves it.
 Measured in **entities documented to reference grade**, per domain, against a declared entity
 universe. See [`../02-content/08-coverage-map.md`](../02-content/08-coverage-map.md).
 
+> **Coverage targets live in the phase documents, not here.** This section defines *how* coverage
+> is measured; each phase's exit gate states *what* it must reach. An earlier version of this
+> document duplicated the numbers and they drifted one phase out of step with the roadmap —
+> Phase 2's row held Phase 3's gate, and Phase 3's held Phase 4's. Two copies of a number is one
+> copy too many, so the numbers now live in exactly one place:
+
 | Horizon | Target |
 |---|---|
-| End of Phase 1 | 3 domains at ≥ 60% of tranche-1 entities; all 6 page types in production use |
-| End of Phase 2 | 6 domains at ≥ 60%; ≥ 2 domains at ≥ 90% of tranche-1 |
-| End of Phase 3 | All 11 domains with tranche-1 started; ≥ 4 domains at ≥ 90% |
+| End of Phase 1 | [`../08-roadmap/02-phase-1-first-domains.md`](../08-roadmap/02-phase-1-first-domains.md) |
+| End of Phase 2 | [`../08-roadmap/03-phase-2-machine-surfaces.md`](../08-roadmap/03-phase-2-machine-surfaces.md) — **no coverage criterion; Phase 2 is a design phase, not a volume phase** |
+| End of Phase 3 | [`../08-roadmap/04-phase-3-breadth.md`](../08-roadmap/04-phase-3-breadth.md) |
+| End of Phase 4 | [`../08-roadmap/05-phase-4-scale.md`](../08-roadmap/05-phase-4-scale.md) |
 | Steady state | No domain with a declared universe below 40% coverage for more than two quarters |
 
 **Reference grade** is defined in [`../06-governance/02-quality-bar.md`](../06-governance/02-quality-bar.md).
