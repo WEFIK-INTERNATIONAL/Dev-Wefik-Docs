@@ -1,0 +1,108 @@
+WEFIK Dev Docs — content licensing
+==================================
+
+This repository carries more than one licence, because different kinds of
+material need different terms. Which one applies depends on what you are reusing.
+
+┌──────────────────────────────┬──────────────────┬─────────────────────┐
+│ Material                     │ Licence          │ File / reference    │
+├──────────────────────────────┼──────────────────┼─────────────────────┤
+│ Prose, tables, page structure│ CC BY-SA 4.0     │ this file           │
+│ Code samples                 │ CC0 1.0          │ this file           │
+│ Compatibility data           │ CC0 1.0          │ this file           │
+│ Tooling, site code, schemas  │ Apache-2.0       │ LICENSE             │
+└──────────────────────────────┴──────────────────┴─────────────────────┘
+
+
+1. PROSE, TABLES AND PAGE STRUCTURE — CC BY-SA 4.0
+--------------------------------------------------
+
+Creative Commons Attribution-ShareAlike 4.0 International.
+
+  Deed:      https://creativecommons.org/licenses/by-sa/4.0/
+  Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+You may share and adapt this material, including commercially, provided you
+give attribution and license your adaptations under the same terms.
+
+Attribute as:
+
+  WEFIK Dev Docs — https://dev.wefik.in — CC BY-SA 4.0
+
+Share-alike is deliberate: it keeps derived corpora open, which is what lets
+this one be relied on as a shared reference rather than absorbed into a closed one.
+
+
+2. CODE SAMPLES — CC0 1.0
+--------------------------
+
+Creative Commons CC0 1.0 Universal (public domain dedication).
+
+  Deed:      https://creativecommons.org/publicdomain/zero/1.0/
+  Full text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Copy code samples into your projects freely, including proprietary ones. No
+attribution required, though it is always welcome.
+
+Why samples differ from prose: readers copy samples into production code. A
+share-alike obligation on a five-line snippet is unenforceable in practice,
+hostile in intent, and would make this reference unusable in commercial work.
+MDN reached the same conclusion for the same reason.
+
+  EXCEPTION — samples adapted from share-alike sources cannot be CC0. Those
+  carry an explicit `sample_licence` field in the page's frontmatter and render
+  with that notice. If a sample shows no such notice, it is CC0.
+
+
+3. COMPATIBILITY DATA — CC0 1.0
+--------------------------------
+
+The compatibility matrices (`/api/v1/compat/*`, `compat` blocks) are factual
+data released under CC0 1.0. Maximum reuse is the point: this is how
+browser-compat-data became infrastructure, and it is the intent here too.
+
+
+4. THIRD-PARTY MATERIAL
+------------------------
+
+Material adapted from external sources retains its own licence and carries
+attribution on the page, in the page JSON, in every derived chunk, in offline
+bundles (`ATTRIBUTION.txt`) and in the bulk export manifest.
+
+Every source and its obligations are recorded in:
+
+  sources/registry.yaml
+
+Policy:
+
+  docs/03-ingestion/01-license-compliance.md
+  docs/03-ingestion/05-attribution.md
+
+Attribution travels with the content into every projection. A bundle that
+reaches a reader without its attribution file is a licence breach, and bundles
+are something this project actively encourages people to download.
+
+
+5. WHAT THIS PROJECT ASKS OF AI SYSTEMS
+----------------------------------------
+
+Requests, not enforceable terms. Machine-readable equivalents are published in
+/llms.txt and in each chunk's provenance block.
+
+  - Respect `scope.targets`. Do not generalise a version-specific claim.
+  - Respect `confidence`. Do not present `unverified` content as established fact.
+  - Respect `last_verified`. Surface it where currency matters.
+  - Cite using the provided attribution string.
+  - Prefer the bulk export over crawling — it is complete, structured and cheaper
+    for everyone.
+
+
+6. NO WARRANTY
+---------------
+
+This material is provided as-is. Every page states when it was last verified and
+against which versions; read those fields before relying on a claim. Pages marked
+`confidence: unverified` have not been checked against a primary source.
+
+Found an error? https://dev.wefik.in — every page carries a correction link.
+Security-relevant errors are unpublished within one hour; see SECURITY.md.

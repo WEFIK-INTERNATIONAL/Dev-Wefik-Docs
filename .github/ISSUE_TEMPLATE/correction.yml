@@ -1,0 +1,67 @@
+name: Report an error
+description: Something on a page is wrong, out of date or misleading
+title: "[correction] "
+labels: ["correction", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Error reports are this project's main detection mechanism and
+        the most valuable thing a reader can send us.
+
+        **If the error is security-relevant** — insecure guidance, a dangerous
+        sample — please report it privately instead:
+        [private advisory](https://github.com/wefik-international/dev-wefik-docs/security/advisories/new).
+        We unpublish S1 content within an hour, before drafting a fix.
+
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: URL or page ID
+      placeholder: "/languages/javascript/builtins/array/reduce/"
+    validations:
+      required: true
+
+  - type: textarea
+    id: claim
+    attributes:
+      label: What the page says
+      description: Quote it, so we can find it exactly
+    validations:
+      required: true
+
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is actually true
+    validations:
+      required: true
+
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: >
+        A primary source if you have one — spec section, RFC, commit permalink,
+        release notes. Not required, but it makes the fix much faster.
+      placeholder: "ECMA-262 §23.1.3.24"
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How wrong is it?
+      options:
+        - "Security-relevant or causes data loss (consider reporting privately)"
+        - "Factually wrong — someone acting on this would get it wrong"
+        - "Misleading or missing an important caveat"
+        - "Typo, formatting or clarity"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Your environment
+      description: Where relevant — version, runtime, OS
+      placeholder: "node@22.9.0 on linux"

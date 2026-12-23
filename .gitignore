@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+.astro/
+.output/
+build/
+
+# Caches
+.cache/
+tooling/ingestion/.cache/
+.turbo/
+*.tsbuildinfo
+
+# Generated projections — all rebuildable from content/
+public/pagefind/
+public/llms.txt
+exports/
+bundles/
+chunks/
+
+# Environment and secrets — never committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.recommended.json
+.idea/
+*.swp
+.DS_Store
+
+# Test and coverage output
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+.lighthouseci/
+
+# Python (prototype tooling only)
+__pycache__/
+*.pyc
+.venv/
+
+# Local scratch
+scratch/
+tmp/

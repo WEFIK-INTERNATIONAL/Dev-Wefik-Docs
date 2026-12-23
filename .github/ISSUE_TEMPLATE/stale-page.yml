@@ -1,0 +1,39 @@
+name: Re-verification needed
+description: A page is past its staleness threshold or looks out of date
+title: "[stale] "
+labels: ["re-verification", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Most of these are opened automatically when `last_verified` passes the
+        domain's staleness threshold. File manually if you have spotted one that
+        the automation missed, or that is wrong sooner than its threshold.
+
+  - type: input
+    id: page
+    attributes:
+      label: Page
+    validations:
+      required: true
+
+  - type: input
+    id: new_version
+    attributes:
+      label: What changed upstream
+      description: The release, deprecation or spec change that makes this stale
+      placeholder: "node@24 changed the default for X"
+
+  - type: textarea
+    id: affected
+    attributes:
+      label: Which claims are affected
+      description: Which specific blocks need re-checking, if you know
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Likely scope
+      options:
+        - label: "Other pages in the same topic are probably affected too"
+        - label: "The compat data needs updating, not just the prose"

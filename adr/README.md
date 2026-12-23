@@ -1,0 +1,47 @@
+# Architecture Decision Records
+
+An ADR records a decision that is now **binding**. If you make an architectural choice and do not
+record it, the next person will re-litigate it and may reverse it without knowing what it cost.
+
+## Index
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-astro-as-site-framework.md) | Astro as the site framework | accepted |
+| [0002](0002-mdx-as-authoring-format.md) | MDX as the authoring format | accepted |
+| [0003](0003-git-as-source-of-truth.md) | Git as the source of truth | accepted |
+| [0004](0004-static-first-rendering.md) | Static-first rendering, zero JS on reference pages | accepted |
+| [0005](0005-two-tier-search.md) | Two-tier search | accepted |
+| [0006](0006-generalised-compat-model.md) | Generalised compatibility model | accepted |
+| [0007](0007-deterministic-chunking.md) | Deterministic chunking with block-level hashing | accepted |
+| [0008](0008-cloudflare-platform.md) | Cloudflare as the hosting platform | accepted |
+
+## When an ADR is required
+
+- Any change to `schemas/*.json`
+- Any change to the domain list
+- Any taxonomy rename
+- Framework, hosting or platform changes
+- Licensing policy changes
+- Adding a page type or block type
+- Performance budget exceptions (**with an expiry date**)
+
+See [`../docs/06-governance/00-governance-model.md`](../docs/06-governance/00-governance-model.md).
+
+## Writing one
+
+Copy [`0000-template.md`](0000-template.md). Keep it short — an ADR is a record, not a design
+document.
+
+Two sections that are usually skipped and should not be:
+
+- **Negative consequences.** An ADR with none has not been thought through. Every real decision
+  trades something away, and the next person needs to know what.
+- **Trigger for revisiting.** A concrete, measurable condition — a number, an event, a threshold.
+  Not "if it becomes a problem".
+
+## Superseding
+
+Never edit an accepted ADR's decision. Write a new one, set the old one's status to
+`superseded by ADR-NNNN`, and explain in the new ADR what changed. The record of what we believed,
+and when, is the point.
