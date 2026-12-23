@@ -40,26 +40,33 @@ status.
 | Code | Rule |
 |---|---|
 | `SCHEMA` | Frontmatter matches `schemas/page.schema.json` |
-| `FM001`–`FM016` | See the [frontmatter spec](../docs/02-content/03-frontmatter-spec.md#validation-rules). `FM009` for an entity whose topic has no universe — *draft: warning* |
+| `FM001`–`FM016` | See the [frontmatter spec](../docs/02-content/03-frontmatter-spec.md#validation-rules). `FM009` for an entity whose topic has no universe — *draft: warning*. `FM011` waits for [RFC-0002](../rfcs/0002-block-level-schema.md), which decides what a block can declare |
 | `CV001`–`CV006` | See [versioning and compatibility](../docs/02-content/06-versioning-and-compat.md#validation). `CV001` and `CV002` report as `FM007` and `FM008`. `CV006` — *draft: warning* |
 | `BK001` | The blocks the page type requires are present |
 | `BK002` | Component data is valid, and the body is valid MDX |
 | `BK003` | One h1, and no skipped heading level |
-| `BK004` | The page is not more confident than its least-verified block |
 | `EX001` | `verify="none"` states a reason |
 | `EX002` | Every example has code, a known verify mode, and a version to run on |
 | `EX003` | Files an example `requires` exist |
 | `EX004` | Examples run, or parse, and print what the page shows (`verify:examples`) |
 | `LN001`, `LN002` | Internal links lead somewhere a reader can open. Cited sources answer |
-| `LC001` | No Mode D source is cited, drafts included |
-| `LC002` | Cited licences were read by a person — *draft: warning* |
+| `LC001` | No Mode D source is cited, in `sources[]` or in a compatibility row, drafts included |
+| `LC002` | Cited licences were read by a person — *draft, in review: warning* |
 | `LC003` | No dependency has a blocked licence. One that needs review is a warning |
-| `LC004` | Registry entries are complete, attribution text included once signed off |
-| `ST001` | No word from the style guide's banned list, in text outside code |
+| `LC004` | Registry entries are complete and do not contradict themselves, attribution text included once signed off |
+| `ST001` | No banned word in running text. Code, comments and names such as `just-in-time` are left alone |
+| `ST002` | A warning for the style guide's other words, which can have an honest technical use |
 | `T0`–`T6` | Taxonomy rules, as numbered in [taxonomy](../docs/02-content/01-taxonomy.md#design-rules). `T0`: the domains match the schema |
 | `UN001`, `RD001`, `UR001` | Universe sizes add up. Redirects lead to pages. No two pages share a URL |
-| `PB001` | Payload budgets (`budget`) |
+| `PB001`, `PB002` | Payload budgets, and the number of files one Cloudflare project can hold (`budget`) |
 | `SM001` | A live deployment answers as it should (`smoke`) |
+
+To keep a banned word that is right where it stands, say so on the same line. It covers that word on that
+line and nothing else, and it shows up in review:
+
+```mdx
+The parser reads the token {/* allow:just */} just before the brace.
+```
 
 ### Content quality
 
@@ -94,7 +101,8 @@ modes fails.
 
 ```
 wefik new <type> <topic-path>      scaffold a page that passes validation
-wefik budget                       payload budgets on dist/
+wefik budget                       payload budgets and file count on dist/
+wefik assemble <directory>...      join builds of parts of the site into dist/
 wefik serve [--port=4321]          serve dist/ with its headers and redirects
 wefik smoke <url>                  check a live deployment
 wefik chunk <page-id>              Phase 2: preview chunks as a retrieval system will see them
@@ -102,6 +110,22 @@ wefik chunk <page-id>              Phase 2: preview chunks as a retrieval system
 
 `wefik chunk` will exist so authors can see whether their prose actually survives chunking. Writing
 for chunk self-sufficiency is unintuitive and the fastest way to learn it is to look at the output.
+
+### Building in parts
+
+One Cloudflare project cannot hold the finished corpus, and one Node process may not have the memory to
+build it, so the site can be built by domain:
+
+```bash
+WEFIK_SHARD=site pnpm astro build --outDir parts/site
+WEFIK_SHARD=languages,protocols pnpm astro build --outDir parts/a
+pnpm wefik assemble parts/site parts/a
+```
+
+`site` is every page outside a domain. Name each domain in exactly one part. `assemble` refuses to
+continue when a domain is missing or when the parts come from different versions of the code, then writes
+the search index, headers and service worker for the whole. Nothing needs this at the current size, but
+`tests/build` checks that the parts add up to a full build byte for byte, so it stays possible.
 
 ### Projections — Phase 2
 
@@ -146,13 +170,13 @@ tooling/
 ├── src/
 │   ├── cli.ts           commands, output, exit codes
 │   ├── lib/             reads pages and vocabularies; converts authored MDX
-│   ├── validate/        schema, rules, dependency licences
+│   ├── validate/        schema, rules, registry, style, dependency licences
 │   ├── compat/          version schemes and ordering
 │   ├── grade/           quality grading
 │   ├── generated/       types from schemas/page.schema.json
-│   └── *.ts             links, examples, budget, scaffolding, local server, smoke test
+│   └── *.ts             links, examples, budget, joining parts, scaffolding, local server, smoke test
 ├── runbooks/            operational runbooks
-└── prototype/           superseded Python prototypes
+└── prototype/           superseded Python prototypes, and pages that must be rejected
 ```
 
 The site imports `lib/`, `validate/` and `grade/` from here, so a page is read and judged by the same
@@ -160,8 +184,9 @@ code everywhere.
 
 ## `prototype/`
 
-The Python scripts Phase 0 started from. `wefik` replaces both, nothing runs them, and they can be
-deleted.
+The five Python scripts Phase 0 started from. `wefik` replaces all of them, and nothing runs them any
+more. `tests/unit/gates.test.ts` still uses the pages in `fixtures/invalid/`, each of which must be
+rejected for its own rule, so move those before deleting the folder.
 
 ## Prompts — Phase 1
 

@@ -1,8 +1,10 @@
-/** The gates ported from tooling/prototype/: invalid fixtures, the source registry, banned words. */
+/** The gates ported from tooling/prototype/: invalid fixtures, the source registry, banned words. And the file ceiling. */
 import assert from 'node:assert/strict';
-import { globSync, readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
+import { countFiles } from '../../tooling/src/budget.ts';
 import { parseBody } from '../../tooling/src/lib/body.ts';
 import { loadCorpus, parsePage } from '../../tooling/src/lib/corpus.ts';
 import type { Source } from '../../tooling/src/lib/vocab.ts';
@@ -98,4 +100,15 @@ test('the documented opt-out builds, although MDX has no HTML comments', () => {
 
 test('words with an honest technical use are left to a reviewer', () => {
   assert.deepEqual(checkStyle('Evict the least recently used entry, then unlock the mutex.').map((h) => [h.word, h.banned]), [['unlock', false], ['recently', false]]);
+});
+
+test('too many files for one Cloudflare project is a budget breach', (t) => {
+  const dist = mkdtempSync(join(tmpdir(), 'wefik-files-'));
+  t.after(() => rmSync(dist, { recursive: true }));
+  for (const file of ['index.html', 'cs/index.html', 'cs/sorting/index.html', 'csv/index.html']) {
+    mkdirSync(join(dist, dirname(file)), { recursive: true });
+    writeFileSync(join(dist, file), '');
+  }
+  assert.deepEqual(countFiles(dist, ['cs'], 4), { total: 4, parts: [['site', 2], ['cs', 2]], found: [] });
+  assert.deepEqual(countFiles(dist, ['cs'], 3).found.map((finding) => finding.code), ['PB002']);
 });

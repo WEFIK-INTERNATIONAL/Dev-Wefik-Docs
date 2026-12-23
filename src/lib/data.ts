@@ -2,7 +2,7 @@
 import { gradePage } from '../../tooling/src/grade/grade.ts';
 import { isPublic, loadCorpus, type Corpus, type Page } from '../../tooling/src/lib/corpus.ts';
 import { splitEntity, type Domain, type Topic } from '../../tooling/src/lib/vocab.ts';
-import { PREVIEW } from './site.ts';
+import { inBuild, PREVIEW } from './site.ts';
 
 export type { Page };
 export { pageUrl } from '../../tooling/src/lib/corpus.ts';
@@ -14,6 +14,8 @@ export const corpus = (): Corpus => (import.meta.env?.DEV ? loadCorpus() : (cach
 
 export const isVisible = (page: Pick<Page, 'data'>) => PREVIEW || isPublic(page.data.status);
 export const visiblePages = () => corpus().pages.filter(isVisible);
+/** The visible pages this build renders. Fewer than all of them when it builds only part of the site. */
+export const builtPages = () => visiblePages().filter((page) => inBuild(page.data.domain));
 
 export const topicKey = (page: Page) => `${page.data.domain}/${page.data.topic}`;
 /** Pages in a topic, or anywhere below it. */

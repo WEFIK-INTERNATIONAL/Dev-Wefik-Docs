@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 import type { PageFrontmatter } from '../tooling/src/generated/page.ts';
 import { findRoot } from '../tooling/src/lib/root.ts';
 import { checkSchema } from '../tooling/src/validate/schema.ts';
+import { PARTS } from './lib/site.ts';
 
 /**
  * The Zod schema delegates to schemas/page.schema.json instead of restating it. A second copy of
@@ -19,7 +20,8 @@ const page = z.custom<PageFrontmatter>().superRefine((data, context) => {
 export const collections = {
   pages: defineCollection({
     loader: glob({
-      pattern: '**/*.mdx',
+      // Astro compiles every entry it loads, so a partial build only saves memory by not loading the rest.
+      pattern: PARTS?.map((domain) => `*/${domain}/**/*.mdx`) ?? '**/*.mdx',
       base: './content',
       generateId: ({ entry, data }) => (typeof data.id === 'string' ? data.id : entry),
     }),

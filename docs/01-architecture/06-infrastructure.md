@@ -65,7 +65,8 @@ order of application:
 2. **Incremental builds** — rebuild only changed pages plus their dependents; a dependency graph
    from `related[]` and entity references
 3. **Domain-sharded builds** — eleven parallel jobs, one per domain, artefacts merged at deploy.
-   Expensive to implement; held until actually needed
+   The build can do this since Phase 0 ([how](../../tooling/README.md#building-in-parts)). CI builds in
+   one piece until that gets slow
 4. **Projection generation off the critical path** — chunks, exports and embeddings generated
    in a follow-up job, so the site deploys without waiting for them
 

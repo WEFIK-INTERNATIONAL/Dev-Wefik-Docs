@@ -8,3 +8,10 @@ export const REPO = 'https://github.com/WEFIK-INTERNATIONAL/Dev-Wefik-Docs';
  * default, so forgetting a flag can never publish an unverified page.
  */
 export const PREVIEW = process.env.WEFIK_ENV === 'preview';
+
+/**
+ * The parts of the site to build, as in WEFIK_SHARD=languages,protocols. The part `site` is every page
+ * outside a domain. Unset means all of it. `wefik assemble` joins the parts.
+ */
+export const PARTS = process.env.WEFIK_SHARD ? process.env.WEFIK_SHARD.split(',') : undefined;
+export const inBuild = (part: string) => !PARTS || PARTS.includes(part);

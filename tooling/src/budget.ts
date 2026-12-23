@@ -1,5 +1,5 @@
 /** Hard payload budgets from docs/01-architecture/07-performance-budget.md, measured on dist/. */
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { Finding } from './validate/rules.ts';
@@ -16,6 +16,9 @@ export const BY_TYPE: Record<string, { html: number; js: number }> = {
   cheatsheet: { html: 80 * KB, js: 10 * KB },
   site: { html: 60 * KB, js: 35 * KB },
 };
+
+/** Cloudflare's limit on the Free plan. Paid plans hold 100,000. docs/01-architecture/06-infrastructure.md */
+export const FILES_PER_PROJECT = 20_000;
 
 export interface PageWeight {
   page: string;
@@ -101,4 +104,19 @@ export function checkBudget(dist: string): { weights: PageWeight[]; found: Findi
     }
   }
   return { weights, found };
+}
+
+/**
+ * Files in dist/, by the part of the site they belong to. The site deploys as one project for now, so the
+ * sum has to fit. Once each domain has a project of its own, check every part against the limit instead.
+ */
+export function countFiles(dist: string, domains: string[], limit = FILES_PER_PROJECT): { total: number; parts: [string, number][]; found: Finding[] } {
+  const files = globSync('**/*', { cwd: dist }).filter((file) => statSync(join(dist, file)).isFile());
+  const byPart = Map.groupBy(files, (file) => domains.find((domain) => file.startsWith(`${domain}/`)) ?? 'site');
+  const found: Finding[] = [];
+  if (files.length > limit) {
+    const message = `${files.length} files, and one Cloudflare project holds ${limit} on the Free plan. Give each domain its own project`;
+    found.push({ code: 'PB002', level: 'error', file: 'dist', message });
+  }
+  return { total: files.length, parts: [...byPart].map(([part, list]): [string, number] => [part, list.length]).sort((a, b) => b[1] - a[1]), found };
 }

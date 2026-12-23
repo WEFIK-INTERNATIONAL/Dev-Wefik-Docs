@@ -3,7 +3,7 @@
  * writes the files that depend on the finished output.
  */
 import { createHash } from 'node:crypto';
-import { globSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { globSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
@@ -13,7 +13,7 @@ import { toStandardMdx } from '../tooling/src/lib/mdx.ts';
 import { findRoot } from '../tooling/src/lib/root.ts';
 import { checkCorpus } from '../tooling/src/validate/rules.ts';
 import { t } from './i18n/en.ts';
-import { PREVIEW, SITE } from './lib/site.ts';
+import { inBuild, PARTS, PREVIEW, SITE } from './lib/site.ts';
 
 const root = findRoot();
 
@@ -32,6 +32,9 @@ export function wefik(): AstroIntegration {
     name: 'wefik',
     hooks: {
       'astro:config:setup': ({ updateConfig }) => {
+        const { domains } = loadCorpus(root).vocab;
+        const unknown = PARTS?.filter((part) => part !== 'site' && !domains.has(part));
+        if (unknown?.length) throw new Error(`WEFIK_SHARD: no domain is called ${unknown.map((part) => `"${part}"`).join(', ')}`);
         updateConfig({
           vite: {
             plugins: [
@@ -59,30 +62,45 @@ export function wefik(): AstroIntegration {
 
       'astro:build:done': async ({ dir, logger }) => {
         const dist = fileURLToPath(dir);
-        const pages = loadCorpus(root).pages.filter((page) => PREVIEW || isPublic(page.data.status));
-
-        const { index } = await createIndex({ writePlayground: false });
-        if (!index) throw new Error('Pagefind did not start');
-        await index.addDirectory({ path: dist });
-        await index.writeFiles({ outputPath: join(dist, 'pagefind') });
-        await close();
-        const entry = JSON.parse(readFileSync(join(dist, 'pagefind/pagefind-entry.json'), 'utf8'));
-        const indexed = entry.languages.en?.page_count ?? 0;
-        const expected = pages.filter((page) => page.data.status !== 'archived').length;
-        if (indexed !== expected) throw new Error(`Search indexed ${indexed} pages, not the ${expected} it should`);
-        // Pagefind also writes its own interfaces and a worker, which this site does not load.
-        for (const file of globSync('pagefind/{pagefind-*.{js,css},wasm.unknown.*}', { cwd: dist })) {
-          rmSync(join(dist, file));
+        if (!PARTS) return logger.info(await finish(dist));
+        // Astro renders the shared pages in every build. Only the part called `site` keeps them.
+        for (const name of inBuild('site') ? [] : readdirSync(dist)) {
+          if (name !== '_astro' && !inBuild(name)) rmSync(join(dist, name), { recursive: true });
         }
-
-        writeFileSync(join(dist, '_headers'), headerRules(pages));
-        const { redirects } = loadCorpus(root).vocab;
-        writeFileSync(join(dist, '_redirects'), redirects.map(({ from, to }) => `${from} ${to} 308\n`).join(''));
-        const count = writeServiceWorker(dist);
-        logger.info(`${pages.length} content pages, ${indexed} searchable, ${count} files saved for offline use`);
+        logger.info(`Built ${PARTS.join(', ')}. Join it with the other parts: wefik assemble`);
       },
     },
   };
+}
+
+/** Writes what depends on the whole site: the search index, response headers, redirects and service worker. */
+export async function finish(dist: string): Promise<string> {
+  const { pages: all, vocab } = loadCorpus(root);
+  const pages = all.filter((page) => PREVIEW || isPublic(page.data.status));
+
+  const { index } = await createIndex({ writePlayground: false });
+  if (!index) throw new Error('Pagefind did not start');
+  // In a fixed order, so that the same pages always give the same files. Left to list the directory itself,
+  // Pagefind names its files after the order the disk returns, and readers would download them all again.
+  const searchable = pages.filter((page) => page.data.status !== 'archived').map((page) => `${page.url.slice(1)}index.html`);
+  for (const sourcePath of searchable.sort()) {
+    const { errors } = await index.addHTMLFile({ sourcePath, content: readFileSync(join(dist, sourcePath), 'utf8') });
+    if (errors.length) throw new Error(`Pagefind could not read ${sourcePath}: ${errors.join(', ')}`);
+  }
+  await index.writeFiles({ outputPath: join(dist, 'pagefind') });
+  await close();
+  const entry = JSON.parse(readFileSync(join(dist, 'pagefind/pagefind-entry.json'), 'utf8'));
+  const indexed = entry.languages.en?.page_count ?? 0;
+  if (indexed !== searchable.length) throw new Error(`Search indexed ${indexed} pages, not the ${searchable.length} it should`);
+  // Pagefind also writes its own interfaces and a worker, which this site does not load.
+  for (const file of globSync('pagefind/{pagefind-*.{js,css},wasm.unknown.*}', { cwd: dist })) {
+    rmSync(join(dist, file));
+  }
+
+  writeFileSync(join(dist, '_headers'), headerRules(pages));
+  writeFileSync(join(dist, '_redirects'), vocab.redirects.map(({ from, to }) => `${from} ${to} 308\n`).join(''));
+  const count = writeServiceWorker(dist);
+  return `${pages.length} content pages, ${indexed} searchable, ${count} files saved for offline use`;
 }
 
 // ponytail: one rule per page fits Cloudflare's 100-rule limit until about 95 pages. After that, set

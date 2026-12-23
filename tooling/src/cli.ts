@@ -2,7 +2,8 @@
 import { existsSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { checkBudget } from './budget.ts';
+import { joinParts } from './assemble.ts';
+import { checkBudget, countFiles, FILES_PER_PROJECT } from './budget.ts';
 import { verifyExamples } from './examples.ts';
 import { gradePage } from './grade/grade.ts';
 import { loadCorpus } from './lib/corpus.ts';
@@ -23,7 +24,8 @@ const HELP = `Usage: wefik <command>
   licence check                    mode D guard, attribution, dependency licences
   links --internal | --external    link integrity, or liveness of cited sources
   verify:examples [path] [--mode]  run or parse every code sample
-  budget                           payload budgets on dist/
+  budget                           payload budgets and file count on dist/
+  assemble <directory>...          join builds of parts of the site into dist/
   grade [--explain] [page-id]      quality grade, and what each page still needs
   new <type> <topic-path>          scaffold a valid page
   serve [--port=4321]              serve dist/ with its headers and redirects
@@ -63,7 +65,7 @@ function report(findings: Finding[], passed: string): number {
   const notes = warnings ? `, ${warnings} warning${warnings > 1 ? 's' : ''}` : '';
   console.log(`${findings.length ? '\n' : ''}${errors.length ? `FAIL  ${errors.length} error${errors.length > 1 ? 's' : ''}` : `ok    ${passed}`}${notes}`);
   if (errors.some((finding) => finding.code.startsWith('LC'))) return 3;
-  if (errors.some((finding) => finding.code === 'PB001')) return 4;
+  if (errors.some((finding) => finding.code.startsWith('PB'))) return 4;
   return errors.length ? 1 : 0;
 }
 
@@ -144,7 +146,17 @@ async function main(): Promise<number> {
       for (const w of weights) {
         console.log(`${`${w.type}  ${w.page}`.slice(0, 64).padEnd(64)}${[w.html, w.css, w.js, w.fonts, w.images, w.total].map(kb).join(' ')} ${String(w.requests).padStart(5)}`);
       }
-      return report(found, `${weights.length} pages within budget`);
+      const files = countFiles(dist, [...loadCorpus(root).vocab.domains.keys()]);
+      console.log(`\n${files.total} files, of the ${FILES_PER_PROJECT} one Cloudflare project can hold: ${files.parts.map(([part, n]) => `${part} ${n}`).join(', ')}`);
+      return report([...found, ...files.found], `${weights.length} pages within budget`);
+    }
+    case 'assemble': {
+      if (!rest.length) throw new ConfigError('Usage: wefik assemble <directory>...');
+      const files = joinParts(rest.map((path) => resolve(path)), dist, [...loadCorpus(root).vocab.domains.keys()]);
+      // Loaded here because only this command needs the search indexer.
+      const { finish } = await import('../../src/integration.ts');
+      console.log(`Joined ${files} files into dist/: ${await finish(dist)}`);
+      return 0;
     }
     case 'grade': {
       const corpus = loadCorpus(root);

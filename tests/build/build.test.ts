@@ -1,10 +1,11 @@
 /** Real builds of a copy of the repository, to prove what a build refuses and what it leaves out. */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
+import { loadCorpus } from '../../tooling/src/lib/corpus.ts';
 import { findRoot } from '../../tooling/src/lib/root.ts';
 
 const root = findRoot();
@@ -14,7 +15,7 @@ const URL = 'languages/javascript/builtins/array/reduce';
 function copyRepo(t: TestContext): string {
   const copy = mkdtempSync(join(tmpdir(), 'wefik-build-'));
   t.after(() => rmSync(copy, { recursive: true, force: true }));
-  for (const name of ['content', 'public', 'schemas', 'sources', 'src', 'taxonomy', 'tooling', 'astro.config.ts', 'package.json', 'tsconfig.json']) {
+  for (const name of ['assets', 'content', 'public', 'schemas', 'sources', 'src', 'taxonomy', 'tooling', 'astro.config.ts', 'package.json', 'tsconfig.json']) {
     cpSync(join(root, name), join(copy, name), { recursive: true, filter: (path) => !path.includes('node_modules') });
   }
   // Link the packages one by one. A link to the whole folder would share Astro's cache with this copy.
@@ -36,14 +37,15 @@ const edit = (file: string, ...pairs: [string | RegExp, string][]) => {
   writeFileSync(file, text);
 };
 
-const build = (cwd: string, env: Record<string, string> = {}) =>
+const run = (cwd: string, command: string, args: string[], env: Record<string, string> = {}) =>
   new Promise<{ code: number | null; output: string }>((done) => {
-    const child = spawn('node_modules/.bin/astro', ['build'], { cwd, env: { ...process.env, WEFIK_ENV: '', ASTRO_TELEMETRY_DISABLED: '1', NO_COLOR: '1', ...env } });
+    const child = spawn(command, args, { cwd, env: { ...process.env, WEFIK_ENV: '', ASTRO_TELEMETRY_DISABLED: '1', NO_COLOR: '1', ...env } });
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
     child.stderr.on('data', (chunk) => (output += chunk));
     child.on('close', (code) => done({ code, output }));
   });
+const build = (cwd: string, env?: Record<string, string>) => run(cwd, 'node_modules/.bin/astro', ['build'], env);
 
 const inspect = (copy: string) => {
   const read = (file: string) => (existsSync(join(copy, 'dist', file)) ? readFileSync(join(copy, 'dist', file), 'utf8') : '');
@@ -102,4 +104,20 @@ test('builds', { concurrency: 4 }, async (t) => {
       assert.equal(searchable(), 0);
     }),
   ]);
+
+  await t.test('builds of the parts add up to a build of the whole, byte for byte', async (t) => {
+    const domains = [...loadCorpus(root).vocab.domains.keys()];
+    const parts = ['', 'site', 'languages', domains.filter((domain) => domain !== 'languages').join(',')].map((shard) => ({ shard, copy: copyRepo(t) }));
+    const results = await Promise.all(parts.map(({ shard, copy }) => build(copy, { WEFIK_ENV: 'preview', WEFIK_SHARD: shard })));
+    for (const { code, output } of results) assert.equal(code, 0, output);
+
+    const [whole, ...rest] = parts.map(({ copy }) => join(copy, 'dist'));
+    const joined = copyRepo(t);
+    const { code, output } = await run(joined, process.execPath, ['--import', 'tsx', 'tooling/src/cli.ts', 'assemble', ...rest], { WEFIK_ENV: 'preview' });
+    assert.equal(code, 0, output);
+
+    const files = (dist: string) => globSync('**/*', { cwd: dist }).filter((file) => statSync(join(dist, file)).isFile()).sort();
+    assert.deepEqual(files(join(joined, 'dist')), files(whole!));
+    for (const file of files(whole!)) assert.ok(readFileSync(join(whole!, file)).equals(readFileSync(join(joined, 'dist', file))), `${file} differs`);
+  });
 });
