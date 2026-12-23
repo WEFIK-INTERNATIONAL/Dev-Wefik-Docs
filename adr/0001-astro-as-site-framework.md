@@ -54,6 +54,29 @@ content model has not been contorted to fit Astro-specific behaviour. **Do not l
 
 ## Trigger for revisiting
 
-A cold full build exceeding **20 minutes** with all four mitigations applied. The fallback is Hugo
-for reference pages with Astro retained for interactive surfaces — ugly, but survivable, and far
-better than discovering the problem at 100k pages with no plan.
+Either condition, with all four mitigations applied:
+
+- a cold build exceeding **12 minutes for a single domain shard**, or
+- **peak build RSS above 6 GB**
+
+Two conditions because at ~100k MDX pages the binding constraint is Node heap, not wall-clock. An
+Astro build at that scale does not get slow and then slower — it dies with a heap error, and a
+time-only trigger never fires on a memory failure. The 12-minute figure leaves margin under
+Cloudflare Pages' hard 20-minute build timeout; a target set *at* 20 minutes has none.
+
+**The fallback is domain-sharded parallel Astro builds**, which the file-count ceiling in
+[`../docs/01-architecture/06-infrastructure.md`](../docs/01-architecture/06-infrastructure.md)
+already makes mandatory at Phase 2 anyway. Sharding fixes build time, build memory and the file
+ceiling with one mechanism.
+
+> **An earlier version of this ADR named Hugo as the fallback for reference pages. That was wrong
+> and is recorded here rather than quietly deleted.** This same document rejects Hugo because "Go
+> templates make components-in-prose painful" — and reference pages are precisely the page type
+> whose justification for MDX is components in prose (`<Signature>`, `<Params>`, `<Compat>`,
+> `<Errors>`). Hugo cannot render them. That "fallback" was really: re-author the component layer
+> in Go templates, build an MDX→Hugo transformation, and split the renderer across two engines —
+> a rewrite labelled as a mitigation, and one that would break D3's acceptance test that a reader
+> who can use one reference page can use any other.
+>
+> A fallback that contradicts the decision it is meant to protect is not a fallback. Sharding is
+> the honest answer, and it was available the whole time.

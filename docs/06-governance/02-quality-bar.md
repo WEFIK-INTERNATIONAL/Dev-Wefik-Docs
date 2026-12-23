@@ -40,7 +40,7 @@ The bar for a page to count toward coverage. Every item is required.
 - [ ] **Every** parameter documented with type, required-ness, default and description
 - [ ] `returns` complete
 - [ ] `errors` covering every documented error condition
-- [ ] `compat` covering every target in the domain's required target set
+- [ ] `compat` covering every target in the **topic's** `required_targets` (declared per topic subtree in `taxonomy/topics.yaml`, not per domain)
 - [ ] At least one minimal and one realistic example
 - [ ] Caveats present where the entity has known surprising behaviour
 

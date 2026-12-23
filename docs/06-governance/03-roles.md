@@ -47,7 +47,7 @@ Owns one domain's direction.
 - Approve new topics within the domain
 - Grant verifier and reviewer status in the domain
 - Decide scope and priority disputes within the domain
-- Set the domain's required target set
+- Set `required_targets` for each topic subtree in the domain
 
 **Cannot:** change cross-domain policy, schema or taxonomy structure.
 
@@ -85,6 +85,66 @@ sustained high-quality security contributions.
 **No exceptions.** A security page without a security reviewer does not publish, regardless of
 deadline, author seniority or how obvious the content seems. "Obvious" security guidance is a
 substantial fraction of wrong security guidance.
+
+## Bootstrapping — how the first roles come to exist
+
+**The role requirements above form a closed cycle, and with nobody holding any role the cycle has
+no entry point.** This is not a hypothetical: it blocks Phase 0's exit gate, which requires six
+seed pages "verified by a human who is not the author."
+
+Read literally:
+
+| Role | Requires | Which requires |
+|---|---|---|
+| Verifier | 10 merged reference-grade pages, granted by a **domain owner** | a domain owner |
+| Reference grade | `confidence: verified`, set only by a **verifier** | a verifier |
+| Reviewer | **verifier** status in the domain | a verifier |
+| Domain owner | sustained **reviewing**, plus **maintainer** appointment | a reviewer and a maintainer |
+| Maintainer | **maintainer consensus** | maintainers, who do not exist |
+
+Verifier needs domain owner needs maintainer needs maintainer. The only escape in the text above
+is "or demonstrated equivalent expertise", which names no evidence standard and — more to the
+point — **no grantor who exists**.
+
+Left unresolved, this gate gets bypassed on day one by a maintainer self-granting verifier, which
+this document itself identifies as the exact mechanism by which "every documentation project that
+lost its quality bar lost it this way." Writing the bootstrap down is what makes the bypass
+unnecessary.
+
+### The founding exception
+
+1. **Founding maintainers are named in an ADR**, by handle, with the expertise that justifies the
+   role. Until that ADR exists and names at least one person, **no page may be published** — not
+   even a seed page. `status: draft` is always available and is where unverified work belongs.
+2. **Founding maintainers may grant verifier directly**, on evidence recorded in the granting ADR,
+   without the 10-page prerequisite and without a domain owner. This is the only permitted
+   shortcut and it expires: once a domain has its first domain owner, grants in that domain follow
+   the normal path.
+3. **A founding maintainer may verify a page they did not author**, including during Phase 0. The
+   non-author requirement is absolute and has no founding exception — it is the one rule that
+   makes verification mean anything.
+4. **A founding maintainer may never verify their own authoring.** With a single founding
+   maintainer, that person authors or verifies a given page, never both. This is the binding
+   constraint on Phase 0, and it is why **Phase 0 needs at least two humans.** Not two
+   full-time — two people willing to read a spec and sign off on six pages.
+5. **Every founding grant is recorded** in `adr/` with the date, the grantee, the evidence and the
+   granting maintainer. The founding period's whole audit trail is those ADRs.
+6. **The security-reviewer role has no founding exception.** No `security`-domain content is
+   published until someone meets the stated bar. If nobody does, the domain stays empty — which is
+   the correct outcome, not a blocker to work around.
+
+### What this project does not yet have
+
+Stated plainly, because no other document in this repository says it:
+
+**There are no maintainers, no domain owners, no verifiers, no reviewers and no security
+reviewers. The only identity appearing anywhere in this repository is `wefik-planning`, which is a
+planning handle, not a person who has verified anything.** The cost model is denominated in FTEs
+and no document names a person, a team size, available hours per week, or a funding source.
+
+**This is the first question to answer, ahead of any code.** Until it is answered the honest
+coverage figure is zero, and every gate that requires a non-author human is unsatisfiable.
+See [`04-rfc-process.md`](04-rfc-process.md) to propose the founding ADR.
 
 ## Granting and revoking
 

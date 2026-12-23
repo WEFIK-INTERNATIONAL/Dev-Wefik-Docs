@@ -72,13 +72,65 @@ order of application:
 | Corpus size | Target cold build | Target incremental |
 |---|---|---|
 | 1k pages | < 60s | < 10s |
-| 10k pages | < 5 min | < 30s |
-| 100k pages | < 20 min | < 2 min |
+| 10k pages | < 4 min | < 30s |
+| 100k pages | < 12 min per shard | < 2 min |
 
-> **Escalation trigger.** If cold build exceeds 20 minutes at any corpus size with mitigations
-> 1–4 applied, open an ADR to reconsider the renderer for reference pages. Do not simply accept
-> a slow build: build time is the governor on correction latency, which is a Tier 1 metric. A
-> 40-minute build means a typo fix takes 40 minutes to reach readers.
+> **Escalation trigger.** Open an ADR to reconsider the renderer when **either** cold build
+> exceeds 12 minutes for a single shard with mitigations 1–4 applied, **or** peak build RSS
+> exceeds 6 GB. Two conditions, not one: at ~100k MDX pages the binding constraint is Node heap,
+> not wall-clock. A build that runs out of memory does not take 21 minutes — it dies at minute 14
+> with a heap error, and a time-only trigger never fires on a memory failure.
+>
+> Build time is the governor on correction latency, which is a Tier 1 metric. A 40-minute build
+> means a typo fix takes 40 minutes to reach readers.
+>
+> **Phase 1 deliverable:** measure wall-clock *and* peak RSS at 2,000 pages and extrapolate. The
+> extrapolation is what tells us whether sharding is needed at Phase 2 or Phase 3; guessing is
+> what makes it an emergency.
+
+### Platform ceilings — verified, and they bind before performance does
+
+**Verified against Cloudflare's documentation on 2026-12-23.** These are hard product limits, not
+performance targets, and they are reached long before any build gets slow:
+
+| Limit | Free | Paid | Source |
+|---|---|---|---|
+| **Files per Pages site** | **20,000** | **100,000** | [Pages limits](https://developers.cloudflare.com/pages/platform/limits/#files) |
+| Pages build timeout | 20 min | 20 min | [Pages limits](https://developers.cloudflare.com/pages/platform/limits/#builds) |
+| Builds per month | 500 | 5,000 (Pro) | [Pages limits](https://developers.cloudflare.com/pages/platform/limits/#builds) |
+| Projects per account | 100 | 100 | [Pages limits](https://developers.cloudflare.com/pages/platform/limits/#projects) |
+| Static-asset files per Worker version | 20,000 | **100,000** | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) |
+| Workers per account | 100 | **500** | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/#number-of-workers) |
+
+The paid 100,000-file tier requires `PAGES_WRANGLER_MAJOR_VERSION=4` in project settings.
+
+**Why this governs the architecture.** Each page emits at least three files — `index.html`,
+`/{path}.md` and `/api/v1/pages/{id}` — before Pagefind fragments and chunk JSON. So:
+
+| Corpus | Files at 3× | Against the ceiling |
+|---|---|---|
+| 6,600 pages | ~20,000 | **Free plan exhausted** |
+| 15,000 pages | ~45,000 | over Free; fits paid |
+| 33,000 pages | ~100,000 | **paid ceiling exhausted** |
+| 150,000 pages | ~450,000 | **4.5× over the paid ceiling** |
+
+A single Pages project cannot serve the Phase 3 corpus, let alone Phase 4. **Domain-sharded
+deployment is therefore structural, not a contingency** — one Worker per domain, each under the
+100,000-file limit, with up to 500 Workers available on a paid account. Eleven domains against a
+500-Worker ceiling leaves ample headroom, and sharding is the same mechanism that fixes the build
+time and memory problem above. Plan it once, for both.
+
+Two consequences to accept now rather than discover later:
+
+- **The 20-minute build timeout is a ceiling, not a warning line.** Any per-shard target at or
+  near 20 minutes has zero margin. Build in GitHub Actions and deploy by Direct Upload if a shard
+  approaches it.
+- **500 builds/month on Free is below the cost model's own assumption** of ~20 commits a day
+  (~600/month), before preview deployments. Pro is required from the moment CI is real, not when
+  traffic arrives.
+
+**`wefik budget` must assert file count per shard**, so this ceiling is hit in CI at a known page
+count rather than in production on a deploy.
 
 ## Data stores and their authority
 

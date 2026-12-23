@@ -103,8 +103,17 @@ Not everything in this repository is prose. Three things are live and tested:
 | | |
 |---|---|
 | **Schema enforcement** | All six seed pages validate against [`schemas/page.schema.json`](schemas/page.schema.json), including the per-type conditional requirements |
-| **The Mode D guard** | A page citing W3Schools, Stack Overflow or any `mode: D` source is **rejected by CI**. Tested against deliberately broken input |
-| **Link integrity** | 319 relative links across this repository resolve; checked on every push |
+| **The Mode D guard** | A page citing W3Schools, Stack Overflow or any `mode: D` source is **rejected by CI** — in frontmatter `sources[]` *and* in `compat.targets[].source` |
+| **Rejection is tested** | Six deliberately-invalid fixtures in [`tooling/prototype/fixtures/invalid/`](tooling/prototype/fixtures/invalid/), each asserted in CI to be rejected for its specific rule |
+| **Link integrity** | Every relative link in this repository resolves; checked on every push |
+
+A validator is only trustworthy once it has been shown to **fail**. Running one against good
+content proves nothing — a validator that returns success unconditionally passes that test. Hence
+the fixtures.
+
+What the Mode D guard does **not** do: it blocks *citation* of a proprietary source. The real
+W3Schools risk is uncited close paraphrase, which by construction leaves no registry entry to
+catch. That remains a human review responsibility, not a gate.
 
 Run them yourself:
 

@@ -33,6 +33,22 @@ import yaml
 root = pathlib.Path(__file__).resolve().parents[2]
 VALID_MODES = {'A', 'B', 'C', 'D'}
 
+# SPDX id -> whether the licence imposes share-alike. The CC BY-SA -> CC0
+# sample trap is named in the risk register as R3's most likely trigger: a
+# sample adapted from share-alike prose CANNOT be released CC0, and
+# LICENSE-CONTENT declares all samples CC0 by default. A reviewer who records
+# share_alike: false on a share-alike licence re-arms that trap silently, so
+# the two fields are cross-checked rather than trusted independently.
+SHARE_ALIKE_BY_LICENCE = {
+    'CC-BY-SA-4.0': True, 'CC-BY-SA-3.0': True, 'CC-BY-SA-2.5': True,
+    'GPL-2.0': True, 'GPL-3.0': True, 'AGPL-3.0': True, 'LGPL-3.0': True,
+    'MPL-2.0': True, 'EPL-2.0': True, 'OSL-3.0': True,
+    'CC0-1.0': False, 'CC-BY-4.0': False, 'CC-BY-3.0': False,
+    'MIT': False, 'Apache-2.0': False, 'BSD-2-Clause': False,
+    'BSD-3-Clause': False, 'ISC': False, 'Unlicense': False, 'Zlib': False,
+    'PSF-2.0': False,
+}
+
 reg = yaml.safe_load((root / 'sources' / 'registry.yaml').read_text())
 sources = reg.get('sources') or {}
 
@@ -51,6 +67,19 @@ for key, src in sources.items():
     mode = src.get('mode')
     if mode not in VALID_MODES:
         errors.append(f"{key}: mode {mode!r} is not one of {sorted(VALID_MODES)}")
+
+    # Checked whether or not the entry is verified: mode and licence must be
+    # consistent from the moment the entry exists. Mode B means reusing the
+    # expression itself, which a proprietary licence never permits.
+    claimed_l = (src.get('licence_claimed') or '').lower()
+    if mode == 'B' and 'proprietary' in claimed_l:
+        errors.append(f"{key}: mode B (licensed adaptation) on a source whose "
+                      f"licence_claimed says proprietary — Mode B reuses the "
+                      f"expression, which that licence does not permit")
+    if mode == 'A' and 'proprietary' in claimed_l and not src.get('second_source_required'):
+        notices.append(f"{key}: Mode A on a proprietary source. R1 forbids "
+                       f"'rewriting in our own words' from a SINGLE proprietary "
+                       f"source — a second independent source is needed per claim")
 
     # ── Obligations are required only once the entry is citable.
     if src.get('licence_verified'):
@@ -78,6 +107,16 @@ for key, src in sources.items():
         if not isinstance(src.get('share_alike'), bool):
             errors.append(f"{key}: licence_verified but share_alike is not a boolean — "
                           f"this determines whether samples can be CC0")
+        else:
+            # Cross-check the declared licence against its implied obligation.
+            claimed = (src.get('licence_claimed') or '').strip()
+            implied = SHARE_ALIKE_BY_LICENCE.get(claimed)
+            if implied is not None and implied != src['share_alike']:
+                errors.append(
+                    f"{key}: licence_claimed {claimed!r} implies "
+                    f"share_alike: {implied}, but the entry says "
+                    f"{src['share_alike']} — one of the two is wrong, and if it "
+                    f"is share_alike the CC BY-SA to CC0 sample trap (R3) is open")
     else:
         notices.append(f"{key}: licence_verified is false — citation blocked "
                        f"(claimed: {src.get('licence_claimed')})")
