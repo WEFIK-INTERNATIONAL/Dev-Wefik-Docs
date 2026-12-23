@@ -1,0 +1,77 @@
+# Controlled tag vocabulary.
+#
+# Tags express the CROSS-CUTTING dimension the topic tree cannot (T2).
+# Free-text tags are rejected by CI: an uncontrolled tag vocabulary
+# becomes noise within a quarter and is then unusable for filtering.
+#
+# Adding a tag: taxonomy PR. Adding a FAMILY: ADR.
+
+schema_version: "1.0.0"
+
+families:
+  concern:
+    description: "A quality attribute the page speaks to."
+    tags:
+      concern:performance:    "Execution speed, throughput, latency"
+      concern:memory:         "Allocation, footprint, leaks, GC"
+      concern:security:       "Security properties and risks"
+      concern:accessibility:  "Accessibility implications"
+      concern:correctness:    "Correctness guarantees and edge cases"
+      concern:portability:    "Cross-platform behaviour"
+      concern:observability:  "Logging, metrics, tracing"
+      concern:cost:           "Resource and monetary cost"
+
+  paradigm:
+    description: "Programming model the page assumes or teaches."
+    tags:
+      paradigm:functional:    "Functional style"
+      paradigm:oop:           "Object-oriented style"
+      paradigm:async:         "Asynchronous and concurrent"
+      paradigm:declarative:   "Declarative"
+      paradigm:imperative:    "Imperative"
+      paradigm:reactive:      "Reactive and stream-based"
+
+  task:
+    description: "What the reader is trying to do."
+    tags:
+      task:parsing:           "Parsing and lexing"
+      task:serialization:     "Serialising and deserialising"
+      task:auth:              "Authentication and authorisation"
+      task:validation:        "Input validation"
+      task:aggregation:       "Aggregating and reducing data"
+      task:transformation:    "Transforming data"
+      task:io:                "Input and output"
+      task:networking:        "Network communication"
+      task:testing:           "Testing"
+      task:debugging:         "Debugging"
+      task:deployment:        "Deploying and releasing"
+      task:migration:         "Migrating between versions or systems"
+      task:configuration:     "Configuration"
+      task:caching:           "Caching"
+      task:concurrency:       "Concurrency and parallelism"
+
+  audience:
+    description: "Assumed prior knowledge. Mirrors difficulty but may differ per section."
+    tags:
+      audience:beginner:      "New to programming or to this domain"
+      audience:intermediate:  "Working knowledge assumed"
+      audience:advanced:      "Deep or specialist knowledge assumed"
+
+  platform:
+    description: "Platform the content is specific to."
+    tags:
+      platform:linux:         "Linux"
+      platform:windows:       "Windows"
+      platform:macos:         "macOS"
+      platform:browser:       "Browser environments"
+      platform:mobile:        "Mobile platforms"
+      platform:server:        "Server environments"
+      platform:embedded:      "Embedded and constrained environments"
+
+  status:
+    description: "Upstream status of the subject. Distinct from page lifecycle."
+    tags:
+      status:stable:          "Stable and recommended upstream"
+      status:experimental:    "Not yet stable upstream"
+      status:deprecated:      "Deprecated upstream"
+      status:removed:         "Removed upstream"

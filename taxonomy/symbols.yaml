@@ -1,0 +1,101 @@
+# Symbol dictionary for search tokenisation.
+#
+# Standard tokenisers discard =>, ::, ?., <=>, |>, && — and developers
+# search for these constantly. Indexing them as explicit searchable terms,
+# scoped by language, is a small amount of work that no competitor does
+# well and that produces a visibly better first query for an expert.
+#
+# See docs/01-architecture/04-search-architecture.md
+
+schema_version: "1.0.0"
+
+symbols:
+  - symbol: "=>"
+    names: ["arrow function", "fat arrow", "lambda"]
+    scope: [javascript, typescript]
+    entity: "languages/javascript/syntax#arrow-function"
+
+  - symbol: "?."
+    names: ["optional chaining", "safe navigation"]
+    scope: [javascript, typescript]
+    entity: "languages/javascript/syntax#optional-chaining"
+
+  - symbol: "??"
+    names: ["nullish coalescing"]
+    scope: [javascript, typescript]
+    entity: "languages/javascript/syntax#nullish-coalescing"
+
+  - symbol: "??="
+    names: ["nullish coalescing assignment"]
+    scope: [javascript, typescript]
+    entity: "languages/javascript/syntax#logical-assignment"
+
+  - symbol: "..."
+    names: ["spread", "rest", "ellipsis"]
+    scope: [javascript, typescript, python]
+    entity: "languages/javascript/syntax#spread-syntax"
+
+  - symbol: ":="
+    names: ["walrus operator", "assignment expression"]
+    scope: [python, go]
+    entity: "languages/python/syntax#walrus-operator"
+
+  - symbol: "::"
+    names: ["scope resolution", "path separator", "method reference"]
+    scope: [cpp, rust, php, java]
+
+  - symbol: "<=>"
+    names: ["spaceship operator", "three-way comparison"]
+    scope: [cpp, php, ruby, perl]
+
+  - symbol: "|>"
+    names: ["pipeline operator", "pipe"]
+    scope: [elixir, fsharp, ocaml]
+
+  - symbol: "->"
+    names: ["arrow", "member access through pointer", "return type"]
+    scope: [cpp, c, php, python, rust]
+
+  - symbol: "&&"
+    names: ["logical and", "shortcircuit and"]
+    scope: [javascript, c, cpp, rust, go, java]
+
+  - symbol: "||"
+    names: ["logical or", "shortcircuit or"]
+    scope: [javascript, c, cpp, rust, go, java]
+
+  - symbol: "@"
+    names: ["decorator", "at sign", "annotation", "matrix multiply"]
+    scope: [python, java, typescript, css]
+
+  - symbol: "#"
+    names: ["private field", "hash", "comment", "id selector", "preprocessor"]
+    scope: [javascript, python, css, c]
+
+  - symbol: "$"
+    names: ["dollar", "variable sigil", "template literal", "jquery"]
+    scope: [php, bash, javascript]
+
+  - symbol: "!"
+    names: ["not", "non-null assertion", "macro", "important"]
+    scope: [javascript, typescript, rust, css]
+
+  - symbol: "*"
+    names: ["dereference", "pointer", "splat", "wildcard", "generator"]
+    scope: [c, cpp, python, javascript, sql]
+
+  - symbol: "%"
+    names: ["modulo", "remainder", "format", "percentage"]
+    scope: [python, c, javascript, css]
+
+  - symbol: "~"
+    names: ["bitwise not", "tilde", "home directory", "sibling selector"]
+    scope: [c, javascript, bash, css]
+
+  - symbol: "<<"
+    names: ["left shift", "heredoc", "stream insertion"]
+    scope: [c, cpp, bash, ruby]
+
+  - symbol: ">>"
+    names: ["right shift", "redirect append", "stream extraction"]
+    scope: [c, cpp, bash]

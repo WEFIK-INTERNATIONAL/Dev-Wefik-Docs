@@ -1,0 +1,42 @@
+# Entity universe declaration.
+#
+# Declared BEFORE authoring begins in a topic. This is what makes coverage
+# a real metric rather than a number divided by an unstated denominator.
+#
+# See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/collections"
+declared_by: "wefik-planning"
+declared_on: "2026-12-23"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/collections/__init__.py"
+  pinned_ref: "v3.14.0"
+  accessed: "2026-12-23"
+  note: >
+    Universe derived from __all__ in the module source, cross-checked
+    against the module's documented public API.
+
+universe_size: 9
+
+entities:
+  - { name: "Counter",     kind: class, tranche: 1, prominence: 85 }
+  - { name: "defaultdict", kind: class, tranche: 1, prominence: 90 }
+  - { name: "deque",       kind: class, tranche: 1, prominence: 80 }
+  - { name: "OrderedDict", kind: class, tranche: 1, prominence: 70 }
+  - { name: "namedtuple",  kind: function, tranche: 1, prominence: 82 }
+  - { name: "ChainMap",    kind: class, tranche: 2, prominence: 40 }
+  - { name: "UserDict",    kind: class, tranche: 3, prominence: 20 }
+  - { name: "UserList",    kind: class, tranche: 3, prominence: 15 }
+  - { name: "UserString",  kind: class, tranche: 3, prominence: 12 }
+
+# Tranche rationale, recorded so the next author knows it was a decision:
+#   1 — appears in ordinary application code; high search demand
+#   2 — appears in library code and specific patterns
+#   3 — subclassing hooks, rarely used directly
+#
+# Revisited quarterly. Zero-result search queries are a direct signal
+# that something is mis-tranched.

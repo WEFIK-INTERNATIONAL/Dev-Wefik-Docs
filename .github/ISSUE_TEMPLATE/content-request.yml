@@ -1,0 +1,58 @@
+name: Request content
+description: Something is missing that should be covered
+title: "[content] "
+labels: ["content-request", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: check [`/coverage`](https://dev.wefik.in/coverage). If the
+        topic shows as a declared gap, it is already tracked and ordered by
+        search demand — adding a note there is more useful than a new issue.
+
+  - type: input
+    id: subject
+    attributes:
+      label: What should be documented
+      placeholder: "collections.ChainMap"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Which page type
+      description: See docs/02-content/02-page-types.md
+      options:
+        - "reference — what exactly does this do?"
+        - "concept — how does this work, and why?"
+        - "guide — how do I accomplish X?"
+        - "tutorial — teach me this from zero"
+        - "recipe — give me the working snippet"
+        - "cheatsheet — remind me of the syntax"
+        - "Not sure"
+    validations:
+      required: true
+
+  - type: textarea
+    id: need
+    attributes:
+      label: What were you trying to do when you needed this?
+      description: >
+        The concrete task matters more than the topic name. It tells us which
+        page type is actually needed and what the page has to answer.
+    validations:
+      required: true
+
+  - type: textarea
+    id: existing
+    attributes:
+      label: Where did you look instead, and why was it insufficient?
+      description: Useful for understanding the gap, not just filling it.
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Would you like to write it?
+      options:
+        - label: "I would, with guidance — see CONTRIBUTING.md"

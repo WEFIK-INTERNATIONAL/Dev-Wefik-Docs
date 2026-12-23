@@ -1,0 +1,171 @@
+---
+# SEED FIXTURE — NOT VERIFIED. Exercises the schema and GuideLayout.
+
+schema_version: "1.0.0"
+id: "guide/protocols/http/caching/cache-headers-for-static-assets"
+type: guide
+title: "How to set cache headers for static assets"
+summary: >
+  Serve hashed assets with a long immutable lifetime and unhashed entry
+  points with revalidation, so deploys take effect immediately without
+  re-downloading unchanged files.
+slug: "cache-headers-for-static-assets"
+
+domain: protocols
+topic: "http/caching"
+tags:
+  - "concern:performance"
+  - "task:caching"
+  - "task:deployment"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: rfc
+    id: "rfc"
+    url: "https://www.rfc-editor.org/rfc/rfc9111.html"
+    pinned_ref: "RFC 9111 (HTTP Caching), §5.2"
+    accessed: "2026-12-23"
+
+task: "Configure HTTP cache headers for a static site or application bundle"
+prerequisites:
+  - "A build that emits content-hashed filenames for assets"
+  - "Control over response headers at your server, CDN or host configuration"
+
+related:
+  - relation: see_also
+    target: "concept/protocols/http/caching/cache-control-semantics"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-23"
+updated: "2026-12-23"
+---
+
+import { Steps, Example, Caveat } from '@/components';
+
+Static assets fall into two groups with opposite caching needs, and the whole technique is
+recognising which file is in which group.
+
+## Before you start
+
+- Your build must emit **content-hashed filenames** — `app.4f2a9c.js`, not `app.js`. Check your
+  build output before going further; without hashing, step 2 is unsafe.
+- You need somewhere to set response headers: a server config, a CDN rule, or a host's headers file.
+
+## The two groups
+
+| Group | Example | Needs |
+|---|---|---|
+| **Hashed** — the URL changes when the content does | `app.4f2a9c.js`, `logo.8b1d.svg` | Cache forever, never revalidate |
+| **Unhashed** — the URL is stable, the content changes | `index.html`, `/`, `manifest.json` | Revalidate every time |
+
+Getting this backwards is the usual cause of "I deployed but users still see the old version":
+a long `max-age` on `index.html` means the browser never asks for the new one, and therefore never
+learns about the new hashed filenames inside it.
+
+## Steps
+
+<Steps>
+  - title: Serve hashed assets with a one-year immutable lifetime
+    body: |
+      ```
+      Cache-Control: public, max-age=31536000, immutable
+      ```
+
+      Safe because the URL changes when the content changes. `immutable`
+      additionally stops the browser revalidating on a manual reload.
+
+  - title: Serve unhashed entry points with revalidation
+    body: |
+      ```
+      Cache-Control: no-cache
+      ```
+
+      Despite the name, this permits storage and requires revalidation —
+      so with an `ETag` the usual response is a bodyless `304`. You get
+      caching and immediate deploys at the same time.
+
+  - title: Confirm ETags are being sent
+    body: |
+      ```bash
+      curl -sI https://example.com/ | grep -i -E 'etag|cache-control'
+      ```
+
+      You should see both an `ETag` and your `Cache-Control` value. Without
+      an `ETag` or `Last-Modified`, `no-cache` degrades to a full
+      re-download on every request.
+
+  - title: Verify revalidation actually returns 304
+    body: |
+      ```bash
+      ETAG=$(curl -sI https://example.com/ | grep -i etag | cut -d' ' -f2 | tr -d '\r')
+      curl -s -o /dev/null -w '%{http_code}\n' -H "If-None-Match: $ETAG" https://example.com/
+      ```
+
+      ```
+      304
+      ```
+
+      A `200` here means revalidation is not working and every request is
+      transferring the full body.
+</Steps>
+
+## The complete result
+
+<Example verify="none" title="Example header rules">
+```
+# Hashed build output — safe to cache indefinitely
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Entry points — always revalidate
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+
+# Service worker — must never be served stale
+/sw.js
+  Cache-Control: no-cache
+```
+
+```
+reason: host-specific header configuration, not executable in CI
+```
+</Example>
+
+## Verifying it worked
+
+1. Deploy a change
+2. Hard-reload once, then navigate normally
+3. In the network panel, entry points should show `304`, hashed assets should show
+   `(from disk cache)` with no request
+4. The change should be visible without a manual cache clear
+
+## When it goes wrong
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Users see the old version after a deploy | Long `max-age` on an unhashed entry point | `no-cache` on entry points |
+| Every request re-downloads everything | No `ETag` or `Last-Modified` alongside `no-cache` | Enable ETags at the server or CDN |
+| A stale service worker persists | `sw.js` cached | `no-cache` on `sw.js` specifically |
+| CDN serves stale content after purge | `s-maxage` longer than expected | Set `s-maxage` explicitly; purge on deploy |
+
+<Caveat title="Never put immutable on an unhashed URL">
+`immutable` tells the client not to revalidate even on reload. On a URL whose content can change,
+that means a stale copy for the full `max-age` with no supported way to invalidate it. With
+`max-age=31536000`, that is a year.
+</Caveat>
+
+## Next
+
+- [What `Cache-Control` actually controls](/protocols/http/caching/cache-control-semantics/)

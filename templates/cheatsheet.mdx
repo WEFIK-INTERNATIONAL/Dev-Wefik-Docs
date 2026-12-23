@@ -1,0 +1,60 @@
+---
+schema_version: "1.0.0"
+id: "cheatsheet/DOMAIN/TOPIC/SLUG"
+type: cheatsheet
+title: "Thing cheatsheet"
+summary: >
+  One sentence: what this covers.
+slug: "slug"
+
+domain: languages
+topic: "topic/path"
+tags: []
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources: []
+
+# Entity IDs summarised here. Generated content should derive from these
+# so the cheatsheet cannot drift from the reference pages.
+covers:
+  - "domain/topic#EntityOne"
+  - "domain/topic#EntityTwo"
+
+related: []
+
+contributors:
+  - handle: "your-handle"
+    role: author
+created: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+---
+
+import { SyntaxCard } from '@/components';
+
+{/*
+  Density is the product requirement here. Benchmark: devhints.
+  No prose transitions. Every item links to its reference page.
+  Generate from entity data wherever possible — a hand-maintained
+  cheatsheet diverges from the reference pages it summarises.
+*/}
+
+<SyntaxCard title="Group one">
+| Syntax | Does |
+|---|---|
+| `thing()` | terse description |
+| `other()` | terse description |
+</SyntaxCard>
+
+<SyntaxCard title="Group two">
+| Syntax | Does |
+|---|---|
+| `x` | terse description |
+</SyntaxCard>

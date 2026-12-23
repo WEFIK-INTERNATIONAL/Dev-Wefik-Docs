@@ -1,0 +1,87 @@
+---
+schema_version: "1.0.0"
+id: "guide/DOMAIN/TOPIC/SLUG"
+type: guide
+title: "How to do the thing"
+summary: >
+  One sentence: what this achieves.
+slug: "slug"
+
+domain: infrastructure
+topic: "topic/path"
+tags: []
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources: []
+
+task: "What the reader accomplishes"
+prerequisites:
+  - "What they need, with versions"
+
+related: []
+
+contributors:
+  - handle: "your-handle"
+    role: author
+created: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+---
+
+import { Steps, Example, Caveat } from '@/components';
+
+What this achieves, in one sentence.
+
+## Before you start
+
+- Prerequisite, with a version
+- How to check you have it
+
+## Which approach, and why
+
+If there is more than one valid way, say which this guide uses and why. Link the alternatives.
+Delete this section if there is genuinely only one way.
+
+## Steps
+
+<Steps>
+  - title: Do the first thing
+    body: |
+      ```bash
+      command
+      ```
+      You should see: `expected output`.
+  - title: Do the second thing
+    body: |
+      Each step has an observable outcome. A step the reader cannot verify
+      is a step they cannot debug.
+</Steps>
+
+## The complete result
+
+<Example verify="run">
+```
+the whole thing, working, not a fragment
+```
+</Example>
+
+## Verifying it worked
+
+How to confirm. The actual command, and the actual expected output.
+
+## When it goes wrong
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The **actual error message** the reader will see | | |
+
+## Next
+
+Where to go from here.

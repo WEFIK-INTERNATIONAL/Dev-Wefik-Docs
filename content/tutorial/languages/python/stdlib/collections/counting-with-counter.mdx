@@ -1,0 +1,274 @@
+---
+# SEED FIXTURE — NOT VERIFIED. Exercises the schema and TutorialLayout.
+# REVIEWER: tutorials carry the highest risk of teaching an outdated or
+# insecure habit. Check what the reader learns as habit, not only that
+# the code runs.
+
+schema_version: "1.0.0"
+id: "tutorial/languages/python/stdlib/collections/counting-with-counter"
+type: tutorial
+title: "Count things in Python with Counter"
+summary: >
+  Build a word-frequency report from a text file using collections.Counter,
+  starting from an empty file.
+slug: "counting-with-counter"
+
+domain: languages
+topic: "python/stdlib/collections"
+tags:
+  - "audience:beginner"
+  - "task:aggregation"
+difficulty: foundational
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/main/Lib/collections/__init__.py"
+    pinned_ref: "Lib/collections/__init__.py — Counter"
+    accessed: "2026-12-23"
+
+prerequisites:
+  - "Python 3.10 or newer installed — check with `python3 --version`"
+  - "Comfort running a script from a terminal"
+outcomes:
+  - "Count occurrences of anything iterable with Counter"
+  - "Read the most common entries without sorting by hand"
+  - "Know when Counter is the wrong tool"
+estimated_minutes: 20
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/collections#Counter"
+  - relation: alternative_to
+    target: "languages/python/stdlib/collections#defaultdict"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-23"
+updated: "2026-12-23"
+---
+
+import { Steps, Checkpoint, Example, Caveat } from '@/components';
+
+## What you will build
+
+A script that reads a text file and prints the five most common words:
+
+```
+the      142
+of        97
+and       81
+to        74
+a         68
+```
+
+## What you need
+
+- **Python 3.10 or newer.** Check it:
+
+  ```bash
+  python3 --version
+  ```
+
+  ```
+  Python 3.12.0
+  ```
+
+- A terminal and a text editor.
+
+## Step 1 — get some text to count
+
+Create a file called `sample.txt` with a few lines in it. Any text works.
+
+```bash
+printf 'the cat sat on the mat\nthe mat was flat\n' > sample.txt
+```
+
+<Checkpoint>
+`cat sample.txt` should print:
+
+```
+the cat sat on the mat
+the mat was flat
+```
+</Checkpoint>
+
+## Step 2 — count without Counter, once
+
+It is worth seeing the manual version once, so you know what `Counter` replaces.
+
+Create `count.py`:
+
+```python
+counts = {}
+
+with open("sample.txt", encoding="utf-8") as f:
+    for word in f.read().split():
+        if word in counts:
+            counts[word] += 1
+        else:
+            counts[word] = 1
+
+print(counts)
+```
+
+```bash
+python3 count.py
+```
+
+<Checkpoint>
+You should see a dictionary with `'the': 3` among the entries. The `if`/`else` is the part
+`Counter` exists to remove.
+</Checkpoint>
+
+## Step 3 — replace it with Counter
+
+`Counter` is a `dict` subclass that counts hashable items. Replace the whole body of `count.py`:
+
+```python
+from collections import Counter
+
+with open("sample.txt", encoding="utf-8") as f:
+    counts = Counter(f.read().split())
+
+print(counts)
+```
+
+```bash
+python3 count.py
+```
+
+<Checkpoint>
+Output should start with `Counter({'the': 3, 'mat': 2, ...})`. Same result, no branching.
+
+Note that `Counter` printed itself sorted by count. That ordering is for display — do not rely on
+iteration order; use `most_common()` when you need a ranking.
+</Checkpoint>
+
+## Step 4 — take the top five
+
+```python
+from collections import Counter
+
+with open("sample.txt", encoding="utf-8") as f:
+    counts = Counter(f.read().split())
+
+for word, count in counts.most_common(5):
+    print(f"{word:<8} {count:>4}")
+```
+
+<Checkpoint>
+```
+the         3
+mat         2
+cat         1
+sat         1
+on          1
+```
+
+`most_common(n)` returns a list of `(item, count)` tuples, highest first.
+</Checkpoint>
+
+## Step 5 — normalise the words
+
+Right now `The` and `the` count separately, and `mat.` counts separately from `mat`. Lowercase the
+text and strip punctuation.
+
+```python
+import re
+from collections import Counter
+
+WORD = re.compile(r"[a-z']+")
+
+with open("sample.txt", encoding="utf-8") as f:
+    words = WORD.findall(f.read().lower())
+
+counts = Counter(words)
+
+for word, count in counts.most_common(5):
+    print(f"{word:<8} {count:>4}")
+```
+
+<Checkpoint>
+Add a line with different capitalisation to `sample.txt` and confirm it merges into the existing
+count rather than creating a second entry.
+</Checkpoint>
+
+## The finished script
+
+<Example verify="run" target="python@3.12" title="count.py">
+```python
+"""Print the most common words in a text file."""
+import re
+import sys
+from collections import Counter
+
+WORD = re.compile(r"[a-z']+")
+
+
+def most_common_words(path: str, limit: int = 5) -> list[tuple[str, int]]:
+    with open(path, encoding="utf-8") as f:
+        words = WORD.findall(f.read().lower())
+    return Counter(words).most_common(limit)
+
+
+if __name__ == "__main__":
+    path = sys.argv[1] if len(sys.argv) > 1 else "sample.txt"
+    for word, count in most_common_words(path):
+        print(f"{word:<8} {count:>4}")
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Counter returns zero for missing keys, not KeyError">
+`counts['absent']` returns `0` rather than raising. Convenient, but it means a typo in a key
+silently reports zero instead of failing. Use `in` when you need to distinguish "absent" from
+"seen zero times".
+</Caveat>
+
+<Caveat title="Counter needs hashable items">
+You can count strings, numbers and tuples. You cannot count lists or dicts directly — convert them
+to tuples first.
+</Caveat>
+
+## Exercises
+
+1. Print the **least** common five words instead of the most common.
+
+<details>
+<summary>Answer</summary>
+
+```python
+for word, count in counts.most_common()[:-6:-1]:
+    print(f"{word:<8} {count:>4}")
+```
+
+`most_common()` with no argument returns everything, highest first; the slice walks it backwards.
+
+</details>
+
+2. Count characters instead of words, ignoring spaces.
+
+<details>
+<summary>Answer</summary>
+
+```python
+counts = Counter(c for c in text.lower() if not c.isspace())
+```
+
+</details>
+
+## What to learn next
+
+- `collections.defaultdict` — when you are accumulating something other than counts
+- `Counter` arithmetic — `+`, `-`, `&` and `|` combine counters directly

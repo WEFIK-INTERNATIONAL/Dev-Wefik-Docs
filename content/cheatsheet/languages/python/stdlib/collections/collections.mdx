@@ -1,0 +1,129 @@
+---
+# SEED FIXTURE — NOT VERIFIED. Exercises the schema and CheatsheetLayout.
+# Density benchmark: devhints. Generate from entity data where possible —
+# a hand-maintained cheatsheet drifts from the reference pages it summarises.
+
+schema_version: "1.0.0"
+id: "cheatsheet/languages/python/stdlib/collections/collections"
+type: cheatsheet
+title: "Python collections cheatsheet"
+summary: >
+  Syntax recall for the container types in the collections module.
+slug: "collections"
+
+domain: languages
+topic: "python/stdlib/collections"
+tags:
+  - "task:aggregation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/main/Lib/collections/__init__.py"
+    pinned_ref: "Lib/collections/__init__.py"
+    accessed: "2026-12-23"
+
+covers:
+  - "languages/python/stdlib/collections#Counter"
+  - "languages/python/stdlib/collections#defaultdict"
+  - "languages/python/stdlib/collections#deque"
+  - "languages/python/stdlib/collections#OrderedDict"
+  - "languages/python/stdlib/collections#namedtuple"
+  - "languages/python/stdlib/collections#ChainMap"
+
+related:
+  - relation: see_also
+    target: "tutorial/languages/python/stdlib/collections/counting-with-counter"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-23"
+updated: "2026-12-23"
+---
+
+import { SyntaxCard } from '@/components';
+
+<SyntaxCard title="Counter — count hashable items">
+| Syntax | Does |
+|---|---|
+| `Counter(iterable)` | Count the items |
+| `Counter(a=3, b=1)` | Count from keyword arguments |
+| `c[key]` | Count for `key`; **`0` if absent, no `KeyError`** |
+| `c.most_common(n)` | Top `n` as `(item, count)` tuples |
+| `c.most_common()` | All, highest first |
+| `c.total()` | Sum of all counts — Python 3.10+ |
+| `c.elements()` | Iterator repeating each item `count` times |
+| `c.update(iterable)` | Add counts |
+| `c.subtract(iterable)` | Subtract counts; may go negative |
+| `c1 + c2` | Add, dropping non-positive |
+| `c1 - c2` | Subtract, dropping non-positive |
+| `c1 & c2` | Minimum of each |
+| `c1 \| c2` | Maximum of each |
+</SyntaxCard>
+
+<SyntaxCard title="defaultdict — a dict with a default factory">
+| Syntax | Does |
+|---|---|
+| `defaultdict(list)` | Missing key becomes `[]` |
+| `defaultdict(int)` | Missing key becomes `0` |
+| `defaultdict(set)` | Missing key becomes `set()` |
+| `defaultdict(lambda: 'x')` | Missing key becomes `'x'` |
+| `d[k].append(v)` | Works on a missing key, unlike `dict` |
+| `d.default_factory` | The factory, readable and writable |
+
+**Reading a missing key creates it.** Use `.get()` or `in` to look without inserting.
+</SyntaxCard>
+
+<SyntaxCard title="deque — double-ended queue">
+| Syntax | Does |
+|---|---|
+| `deque(iterable)` | Build from an iterable |
+| `deque(maxlen=n)` | Bounded; appending past `n` discards from the other end |
+| `d.append(x)` / `d.appendleft(x)` | Add to either end, O(1) |
+| `d.pop()` / `d.popleft()` | Remove from either end, O(1) |
+| `d.extend(it)` / `d.extendleft(it)` | `extendleft` reverses the order |
+| `d.rotate(n)` | Rotate right by `n`; negative rotates left |
+
+Indexing the middle is O(n). Use a `list` if you index randomly.
+</SyntaxCard>
+
+<SyntaxCard title="namedtuple — a tuple with field names">
+| Syntax | Does |
+|---|---|
+| `namedtuple('P', ['x', 'y'])` | Define a type |
+| `namedtuple('P', 'x y')` | Same, space-separated |
+| `P(1, 2)` / `P(x=1, y=2)` | Construct |
+| `p.x` | Access by name |
+| `p._replace(x=9)` | New instance with a field changed |
+| `p._asdict()` | As a `dict` |
+| `P._fields` | Field names |
+| `P._make(iterable)` | Build from an iterable |
+
+Immutable. For a mutable equivalent, use a `dataclass`.
+</SyntaxCard>
+
+<SyntaxCard title="OrderedDict and ChainMap">
+| Syntax | Does |
+|---|---|
+| `OrderedDict()` | Order-aware dict |
+| `od.move_to_end(k)` | Move `k` to the end |
+| `od.move_to_end(k, last=False)` | Move `k` to the front |
+| `od.popitem(last=False)` | Pop from the front |
+| `ChainMap(a, b)` | Search `a`, then `b` |
+| `cm.new_child(d)` | New map with `d` in front |
+| `cm.parents` | All maps except the first |
+| `cm.maps` | The underlying list of maps |
+
+Plain `dict` preserves insertion order from Python 3.7, so `OrderedDict` is now only for
+order-sensitive equality and the reordering methods.
+</SyntaxCard>

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability or dangerous content
+    url: https://github.com/wefik-international/dev-wefik-docs/security/advisories/new
+    about: >
+      Report privately. Do not open a public issue. This includes content that
+      recommends an insecure pattern — that is usually more serious than a site
+      vulnerability, because the damage lands in other people's production systems.
+  - name: Questions and ideas
+    url: https://github.com/wefik-international/dev-wefik-docs/discussions
+    about: For anything that is not a correction, a request or a bug.

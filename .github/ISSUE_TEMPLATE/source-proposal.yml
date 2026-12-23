@@ -1,0 +1,80 @@
+name: Propose a source
+description: Add an external source to the registry
+title: "[source] "
+labels: ["source-registry", "needs-licence-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every source must exist in `sources/registry.yaml` with its licence and
+        obligations **before** any content derived from it is committed.
+
+        **A human must verify the licence.** `licence_verified: true` is never set
+        by an agent and never inferred from a `LICENSE` file at a repository root —
+        that file frequently does not govern the documentation in `docs/`.
+
+        Read [`docs/03-ingestion/01-license-compliance.md`](https://github.com/wefik-international/dev-wefik-docs/blob/main/docs/03-ingestion/01-license-compliance.md) first.
+
+  - type: input
+    id: name
+    attributes:
+      label: Source name
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: URL
+    validations:
+      required: true
+
+  - type: input
+    id: licence_url
+    attributes:
+      label: Licence URL
+      description: The source's own licence page — not a third-party summary
+    validations:
+      required: true
+
+  - type: input
+    id: licence
+    attributes:
+      label: Licence (SPDX identifier)
+      placeholder: "CC-BY-4.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Proposed mode
+      options:
+        - "A — primary authoring (read it, write our own expression)"
+        - "B — licensed adaptation"
+        - "C — structured data import"
+        - "D — reference only, nothing reused"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Licence checks
+      options:
+        - label: "I opened the source's own licence page, not a summary"
+          required: true
+        - label: "The licence actually covers the material we intend to use, not just the code"
+          required: true
+        - label: "I checked whether it is share-alike (which blocks CC0 code samples)"
+          required: true
+        - label: "I checked whether attribution is required, and recorded the exact text"
+          required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: What this source is for
+      description: Which domains and topics, and roughly how many pages
+    validations:
+      required: true

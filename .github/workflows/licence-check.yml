@@ -1,0 +1,76 @@
+# Licence compliance.
+#
+# Exit code 3 — licence violations are never warnings, and they are never
+# merged. A violation in a corpus that is mirrored and downloaded in bulk
+# propagates into every copy and cannot be recalled.
+#
+# See docs/03-ingestion/01-license-compliance.md
+
+name: Licence compliance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly: upstream licences change, and a source that was open when we
+    # ingested it does not stay open by promise.
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  mode-d-guard:
+    name: Mode D guard — no proprietary source may be cited
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install --quiet pyyaml jsonschema
+
+      - name: Reject any page citing a reference-only source
+        run: |
+          # The prototype validator implements the Mode D guard and the
+          # licence gate. It is tested against deliberately broken input.
+          python3 -I tooling/prototype/validate.py
+
+      - name: Registry completeness
+        run: |
+          python3 -I - <<'PY'
+          import sys, yaml
+          reg = yaml.safe_load(open('sources/registry.yaml'))
+          bad = []
+          for key, src in reg['sources'].items():
+              if 'licence_claimed' not in src or not src['licence_claimed']:
+                  bad.append(f"{key}: no licence_claimed")
+              if 'licence_verified' not in src:
+                  bad.append(f"{key}: no licence_verified flag")
+              if 'mode' not in src:
+                  bad.append(f"{key}: no mode")
+              if src.get('attribution_required') and not src.get('attribution_text'):
+                  bad.append(f"{key}: attribution_required but no attribution_text")
+          if bad:
+              print("\n".join(f"::error::{b}" for b in bad))
+              sys.exit(3)
+          unverified = [k for k, v in reg['sources'].items() if not v['licence_verified']]
+          print(f"{len(reg['sources'])} sources; {len(unverified)} awaiting human licence review")
+          for k in unverified:
+              print(f"::notice::source '{k}' is licence_verified: false — citation blocked")
+          PY
+
+  # ── Requires the wefik CLI / a dependency manifest. Enable in Phase 0.
+  #
+  # dependency-licences:
+  #   - Blocked: GPL, AGPL, SSPL, BUSL, any non-commercial or source-available
+  #   - Review:  MPL-2.0, LGPL
+  #   - Allowed: MIT, BSD-2/3, Apache-2.0, ISC, CC0, Unlicense, Zlib
+  #
+  # attribution-presence:
+  #   - Every page citing an attribution-requiring source renders it
+  #   - Every bundle contains ATTRIBUTION.txt
+  #   - Every export manifest contains attribution.json

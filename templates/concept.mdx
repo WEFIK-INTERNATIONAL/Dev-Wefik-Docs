@@ -1,0 +1,82 @@
+---
+schema_version: "1.0.0"
+id: "concept/DOMAIN/TOPIC/SLUG"
+type: concept
+title: "The concept"
+summary: >
+  One sentence: what it is and why it exists.
+slug: "slug"
+
+domain: protocols
+topic: "topic/path"
+tags: []
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: rfc
+    id: "registry-id"
+    url: "https://..."
+    pinned_ref: "RFC NNNN §x.y"
+    accessed: "YYYY-MM-DD"
+
+# At least one is REQUIRED for concept pages. If nothing about this is
+# commonly misunderstood, the page is probably describing something trivial.
+misconceptions:
+  - "The thing people commonly believe that is wrong"
+
+related: []
+
+contributors:
+  - handle: "your-handle"
+    role: author
+created: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+---
+
+import { Diagram, Comparison, Example, Caveat } from '@/components';
+
+One paragraph: what this is, why it exists, and what problem it solves. The reader should be able
+to stop here and have a usable answer.
+
+## The mental model
+
+<Diagram src="./diagram.svg" alt="Short description">
+Full text description conveying the same information as the diagram. Required — a diagram is
+invisible to chunking and to assistive technology without it.
+</Diagram>
+
+## How it actually works
+
+The mechanism. Not a metaphor. If you use an analogy, label it as one and state where it breaks
+down.
+
+## Worked example
+
+<Example verify="run">
+```
+```
+</Example>
+
+## Compared with the alternatives
+
+<Comparison>
+| | This | Alternative |
+|---|---|---|
+| Trade-off | | |
+</Comparison>
+
+## Common misconceptions
+
+**"The wrong belief."** Why it is wrong, and what is actually true.
+
+## Where it breaks down
+
+The limits. The failure modes. The cases where this is the wrong tool.
