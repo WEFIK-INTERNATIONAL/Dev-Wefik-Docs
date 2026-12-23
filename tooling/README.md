@@ -125,18 +125,25 @@ tooling/
 
 ## `prototype/`
 
-[`prototype/validate.py`](prototype/validate.py) is a **working** validator covering the schema
-plus the cross-file rules that need corpus-wide context. It validates all six seed pages and is
-tested against deliberately broken input.
+Working reference implementations, so Phase 0 starts from tested logic instead of from prose.
+**Port these to TypeScript; do not extend them in Python.**
 
-It exists so Phase 0 starts from working, tested logic instead of from prose. Port it to
-TypeScript; do not extend it in Python.
+| Script | Implements | Status |
+|---|---|---|
+| [`validate.py`](prototype/validate.py) | Schema conformance, FM003/004/005/006/007/010, the Mode D guard and the licence gate | Working, runs in CI |
+| [`linkcheck.py`](prototype/linkcheck.py) | `wefik links --internal` | Working, runs in CI |
 
 ```bash
+pip install pyyaml jsonschema
 python3 -I tooling/prototype/validate.py
+python3 -I tooling/prototype/linkcheck.py
 ```
 
-Requires `pyyaml` and `jsonschema`.
+`validate.py` validates all six seed pages and has been tested against deliberately broken input:
+it correctly rejects a published page with null verification fields, an unknown tag, an unknown
+compat target, and a page citing a Mode D source. The W3Schools guard works.
+
+`linkcheck.py` currently passes across 319 relative links in this repository.
 
 ## Prompts
 

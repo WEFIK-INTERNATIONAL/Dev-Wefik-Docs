@@ -64,7 +64,7 @@ offline archive, a data API, and a retrieval surface built for AI systems.
 | [`content/`](content/) | Seed pages — one worked example of every page type |
 | [`adr/`](adr/) | Architecture Decision Records — decisions that are now binding |
 | [`rfcs/`](rfcs/) | Proposals under discussion |
-| [`tooling/`](tooling/) | Specifications for the build and validation tools |
+| [`tooling/`](tooling/) | `wefik` CLI specification, plus working prototype validators |
 
 ## Reading order
 
@@ -85,10 +85,34 @@ It is written for you and it tells you what to do, in what order, and what not t
 | | |
 |---|---|
 | **Phase** | Pre-Phase-0 — planning complete, implementation not started |
-| **Content pages published** | 0 (6 seed examples in `content/`) |
-| **Site** | Not yet deployed |
+| **Planning documents** | 58 across nine sections |
+| **Content pages published** | **0.** Six seed fixtures exist, all `status: draft`, all `confidence: unverified` |
+| **Sources licence-verified** | **0 of 14** — the registry is a seed template; citation is blocked until a human reviews it |
+| **Site** | Not deployed |
+| **Working tooling** | Prototype validator and link checker, both running in CI |
 | **Licence (code)** | Apache-2.0 — see [`LICENSE`](LICENSE) |
-| **Licence (content)** | CC BY-SA 4.0 — see [`LICENSE-CONTENT`](LICENSE-CONTENT) |
+| **Licence (content)** | CC BY-SA 4.0; code samples CC0 — see [`LICENSE-CONTENT`](LICENSE-CONTENT) |
+
+Those zeros are deliberate and are the point. Nothing here claims to be verified, because nothing
+here has been. The gates that will enforce verification already run — see below.
+
+## What already works
+
+Not everything in this repository is prose. Three things are live and tested:
+
+| | |
+|---|---|
+| **Schema enforcement** | All six seed pages validate against [`schemas/page.schema.json`](schemas/page.schema.json), including the per-type conditional requirements |
+| **The Mode D guard** | A page citing W3Schools, Stack Overflow or any `mode: D` source is **rejected by CI**. Tested against deliberately broken input |
+| **Link integrity** | 319 relative links across this repository resolve; checked on every push |
+
+Run them yourself:
+
+```bash
+pip install pyyaml jsonschema
+python3 -I tooling/prototype/validate.py
+python3 -I tooling/prototype/linkcheck.py
+```
 
 ## A warning worth reading before you contribute
 

@@ -45,6 +45,9 @@ jobs:
             echo "ok  $f"
           done
 
+      - name: Internal link integrity
+        run: python3 -I tooling/prototype/linkcheck.py
+
       - name: Validate taxonomy and registry parse
         run: |
           for f in taxonomy/*.yaml taxonomy/universes/*.yaml sources/registry.yaml content/_redirects.yaml; do
