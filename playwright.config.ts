@@ -13,10 +13,12 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
-    // Contributors use the Chrome they have. CI installs Playwright's own Chromium.
-    channel: process.env.CI ? undefined : 'chrome',
     serviceWorkers: 'block',
   },
+  // Contributors use the Chrome they have. CI runs the engines of Chrome, Firefox and Safari, one per job.
+  projects: process.env.CI
+    ? (['chromium', 'firefox', 'webkit'] as const).map((browserName) => ({ name: browserName, use: { browserName } }))
+    : [{ name: 'chrome', use: { channel: 'chrome' } }],
   webServer: {
     command: `pnpm wefik serve --port=${PORT}`,
     url: `http://127.0.0.1:${PORT}/`,

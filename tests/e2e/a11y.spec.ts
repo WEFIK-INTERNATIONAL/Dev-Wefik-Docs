@@ -15,7 +15,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
   }
 }
 
-test('a diagram is one image, and every stop has a name', async ({ page }) => {
+test('a diagram is one image, and every stop has a name', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium shows its accessibility tree');
   const exposed = async (path: string) => {
     await page.goto(path);
     const { nodes } = await (await page.context().newCDPSession(page)).send('Accessibility.getFullAXTree');
