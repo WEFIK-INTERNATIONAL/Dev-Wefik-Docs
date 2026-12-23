@@ -1,0 +1,107 @@
+---
+schema_version: "1.0.0"
+id: "tutorial/DOMAIN/TOPIC/SLUG"
+type: tutorial
+title: "Build a thing"
+summary: >
+  One sentence: what the reader will have built by the end.
+slug: "slug"
+
+domain: languages
+topic: "topic/path"
+tags: ["audience:beginner"]
+difficulty: foundational
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources: []
+
+prerequisites:
+  - "What they need, with versions. Be strict: a missing prerequisite is where tutorials fail"
+outcomes:
+  - "What they will be able to do afterwards"
+estimated_minutes: 30
+
+related: []
+
+contributors:
+  - handle: "your-handle"
+    role: author
+created: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+---
+
+import { Steps, Checkpoint, Example, Caveat } from '@/components';
+
+## What you will build
+
+Show it first — output, a screenshot, or the finished snippet. A reader who cannot see where they
+are going will not start.
+
+## What you need
+
+- Prerequisite, with an exact version
+- How to check: `command --version`
+
+## Step 1 — the first thing
+
+Explanation interleaved with the work, not front-loaded.
+
+```js
+// code
+```
+
+<Checkpoint>
+Your file should now look like this, and running `command` should print:
+
+```
+expected output
+```
+
+If it does not, check X.
+</Checkpoint>
+
+## Step 2 — the next thing
+
+Build on the previous step. **Do not rewrite the same file three different ways** without saying
+why — the reader cannot tell which version is current.
+
+<Checkpoint>
+Verifiable state. No judgement required from the reader.
+</Checkpoint>
+
+## The finished thing
+
+<Example verify="run">
+```js
+// the complete artefact, runnable as given
+```
+</Example>
+
+## Exercises
+
+1. A change the reader can make themselves.
+
+<details>
+<summary>Answer</summary>
+
+```js
+```
+
+</details>
+
+## What to learn next
+
+Links, with one line each on why.
+
+{/*
+  REVIEWER: the highest-risk failure in a tutorial is teaching a pattern
+  that is easier to explain but outdated or insecure. Check what the
+  reader will learn as HABIT, not only whether the code runs.
+*/}

@@ -1,0 +1,58 @@
+---
+schema_version: "1.0.0"
+id: "recipe/DOMAIN/TOPIC/SLUG"
+type: recipe
+title: "Do the specific thing"
+summary: >
+  One sentence answering the question.
+slug: "slug"
+
+domain: languages
+topic: "topic/path"
+tags: []
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources: []
+
+question: "How do I ...?"             # phrased as a reader would search it
+
+related: []
+
+contributors:
+  - handle: "your-handle"
+    role: author
+created: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+---
+
+import { Example, Caveat, EntityLink } from '@/components';
+
+<Example verify="run" target="node@22">
+```js
+// The answer. Code first, within the first screen. Complete — imports
+// included, no elisions. The reader came for this.
+```
+</Example>
+
+## Why this works
+
+Two or three sentences. Not a tutorial.
+
+## Caveats
+
+<Caveat>
+When this is the wrong approach, and what to use instead. A recipe with no
+caveats is usually hiding one.
+</Caveat>
+
+## Reference
+
+- <EntityLink id="domain/topic#Entity" />

@@ -1,0 +1,118 @@
+---
+# ─── Identity ──────────────────────────────────────────────────────────
+schema_version: "1.0.0"
+id: "reference/DOMAIN/TOPIC/SLUG"
+type: reference
+title: "ExactUpstreamName()"            # upstream spelling, exactly
+summary: >
+  One sentence stating what it does. This is the answer, not a hook.
+  10-240 characters. Appears in search, the API and chunk headers.
+slug: "slug"
+
+# ─── Taxonomy ──────────────────────────────────────────────────────────
+domain: languages
+topic: "topic/path"
+entities:
+  - "domain/topic/path#EntityName"
+tags: []
+difficulty: working
+
+# ─── Lifecycle & status ────────────────────────────────────────────────
+lifecycle: current
+status: draft                           # draft until verified and reviewed
+
+# ─── Verification — a verifier fills these, not the author ─────────────
+last_verified: null
+verified_against: []                    # ["node@22.9.0", "ecma262@15"]
+verified_by: null
+confidence: unverified
+
+# ─── Provenance — gather these BEFORE writing ──────────────────────────
+sources:
+  - type: spec                          # spec|rfc|source-code|release-notes|vendor-doc|openly-licensed-corpus|standard
+    id: "registry-id"                   # must resolve in sources/registry.yaml
+    url: "https://..."
+    pinned_ref: "Section §x.y.z"        # REQUIRED. A URL alone is not provenance
+    accessed: "YYYY-MM-DD"
+
+# ─── Compatibility — data, never prose ─────────────────────────────────
+compat:
+  targets:
+    - target: node
+      since: "18.0.0"
+
+# ─── Relationships ─────────────────────────────────────────────────────
+related: []
+
+# ─── Authorship ────────────────────────────────────────────────────────
+contributors:
+  - handle: "your-handle"
+    role: author
+created: "YYYY-MM-DD"
+updated: "YYYY-MM-DD"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat } from '@/components';
+
+One sentence restating what this does, in the present tense. The reader is here because they
+already decided to use it — do not explain why they would want to.
+
+<Signature lang="js">
+{`functionName(required, optional?) → ReturnType`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: required
+    type: Type
+    required: true
+    description: What it is and what values are valid.
+  - name: optional
+    type: Type
+    required: false
+    default: defaultValue
+    description: What it is, and what happens when it is omitted.
+</Params>
+
+## Return value
+
+<Returns type="ReturnType">
+What it returns, and what it means. State the case where the return is empty or null.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: What the caller did wrong
+    throws: ErrorType
+    note: Why
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Minimal">
+```js
+// complete and runnable — imports included, no elisions
+```
+```
+expected output
+```
+</Example>
+
+<Example verify="run" target="node@22" title="Realistic">
+```js
+// how it is actually used
+```
+</Example>
+
+## Caveats
+
+<Caveat>
+Surprising behaviour a reader will otherwise discover in production.
+Delete this block if there genuinely is none — do not invent one.
+</Caveat>
+
+## Compatibility
+
+<Compat entity="domain/topic/path#EntityName" />

@@ -1,0 +1,141 @@
+---
+# SEED FIXTURE — NOT VERIFIED. Exercises the schema and ConceptLayout.
+# A human verifier must check every claim against RFC 9111 and set the
+# verification fields before this may be published.
+
+schema_version: "1.0.0"
+id: "concept/protocols/http/caching/cache-control-semantics"
+type: concept
+title: "What Cache-Control actually controls"
+summary: >
+  Cache-Control directives govern storage, reuse and revalidation
+  separately, which is why several of them do not mean what their names
+  suggest.
+slug: "cache-control-semantics"
+
+domain: protocols
+topic: "http/caching"
+tags:
+  - "concern:performance"
+  - "task:caching"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: rfc
+    id: "rfc"
+    url: "https://www.rfc-editor.org/rfc/rfc9111.html"
+    pinned_ref: "RFC 9111 (HTTP Caching), §5.2"
+    accessed: "2026-12-23"
+
+misconceptions:
+  - "no-cache prevents caching"
+  - "private means the response is confidential"
+  - "A response with no Cache-Control is not cached"
+
+related:
+  - relation: see_also
+    target: "protocols/http/headers#Cache-Control"
+  - relation: see_also
+    target: "protocols/http/headers#ETag"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-23"
+updated: "2026-12-23"
+---
+
+import { Diagram, Comparison, Example, Caveat } from '@/components';
+
+`Cache-Control` is not one setting. It is a set of directives that answer three separate
+questions — **may this be stored, may a stored copy be reused, and must it be checked first** —
+and most confusion about HTTP caching comes from treating them as one.
+
+## The three questions
+
+<Diagram src="./cache-decision.svg" alt="A three-stage decision: may it be stored, is it fresh, may a stale copy be served.">
+A cache makes three decisions in sequence. First, may this response be stored at all —
+`no-store` says no, everything else permits storage. Second, is a stored copy still fresh —
+determined by `max-age` or `Expires`. Third, if it is not fresh, may it be served anyway while
+being revalidated, or must the cache revalidate before serving — governed by `must-revalidate`,
+`no-cache` and `stale-while-revalidate`.
+</Diagram>
+
+## Directive by question
+
+| Question | Directives |
+|---|---|
+| May it be stored? | `no-store` · `private` · `public` |
+| How long is it fresh? | `max-age` · `s-maxage` · `Expires` |
+| What happens when it is stale? | `no-cache` · `must-revalidate` · `stale-while-revalidate` · `immutable` |
+
+## Common misconceptions
+
+### "`no-cache` prevents caching"
+
+It does not. `no-cache` permits a cache to **store** the response, and requires it to
+**revalidate** with the origin before serving it. A response marked `no-cache` and backed by an
+`ETag` can still be served from cache after a `304 Not Modified`, which transfers no body.
+
+The directive that prevents storage is **`no-store`**.
+
+This single naming choice is probably responsible for more unnecessary bandwidth than any other
+line in HTTP. `no-cache` gives you revalidated caching; `no-store` gives you none.
+
+### "`private` means the response is confidential"
+
+`private` means *do not store this in a shared cache* — a CDN or a proxy. It is about **who may
+hold the copy**, not about secrecy. The response still travels in plaintext unless TLS is in use,
+and a browser will happily write it to disk.
+
+`private` is a caching instruction. It is not a security control, and treating it as one is how
+sensitive data ends up on disk in a browser profile.
+
+### "A response with no `Cache-Control` is not cached"
+
+A response with no explicit freshness information may still be cached, using a **heuristic**
+freshness lifetime that the cache computes itself — commonly from `Last-Modified`. Omitting
+`Cache-Control` does not mean "do not cache"; it means "decide for me", and different caches
+decide differently.
+
+If you need a specific behaviour, state it.
+
+## Worked example
+
+<Example verify="none" title="A hashed static asset">
+```http
+Cache-Control: public, max-age=31536000, immutable
+```
+
+```
+reason: an HTTP response header, not executable code
+```
+</Example>
+
+This says: any cache may store it, it is fresh for a year, and — because `immutable` is present —
+a client should not revalidate it even on a reload. That combination is only safe when the URL
+contains a content hash, so that changed content arrives at a different URL.
+
+<Caveat title="immutable plus an unhashed URL is a trap">
+`immutable` on a URL whose content can change means readers keep a stale copy for the full
+`max-age`, with no supported way to invalidate it short of changing the URL. A year is a long time
+to serve the wrong file.
+</Caveat>
+
+## Where this model breaks down
+
+- **`s-maxage` overrides `max-age` for shared caches only**, which means a CDN and a browser can
+  legitimately hold copies with different freshness lifetimes at the same time.
+- **Caches are permitted to be more conservative than you asked.** A directive is an upper bound
+  on reuse, not a guarantee of it.
+- **Request-side directives exist too.** `Cache-Control` on a *request* has a different directive
+  set from `Cache-Control` on a *response*, and the two are frequently conflated.
+- **Intermediaries may rewrite headers.** What a CDN stores is not always what the origin sent.

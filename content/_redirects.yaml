@@ -1,0 +1,18 @@
+# Permanent redirects.
+#
+# URLs are a public interface. Someone has bookmarked or cited every page
+# we publish, and a 404 on a cited reference is exactly the decay this
+# project exists to fight.
+#
+# Every rename, move or merge adds an entry here. Entries are never
+# removed. 308 Permanent Redirect.
+
+schema_version: "1.0.0"
+
+redirects: []
+
+# Format:
+#   - from: "/old/path/"
+#     to: "/new/path/"
+#     reason: "Topic renamed per ADR-00NN"
+#     added: "YYYY-MM-DD"
