@@ -15,8 +15,8 @@ record it, the next person will re-litigate it and may reverse it without knowin
 | [0006](0006-generalised-compat-model.md) | Generalised compatibility model | accepted |
 | [0007](0007-deterministic-chunking.md) | Deterministic chunking with block-level hashing | accepted |
 | [0008](0008-cloudflare-platform.md) | Cloudflare as the hosting platform | accepted |
-| [0009](0009-one-validation-engine.md) | One validation engine, and YAML bodies converted before MDX | proposed |
-| [0010](0010-network-first-pages.md) | Pages come from the network first, and the service worker carries the theme | proposed |
+| [0010](0010-one-validation-engine.md) | One validation engine, and YAML bodies converted before MDX | proposed |
+| [0011](0011-network-first-pages.md) | Pages come from the network first, and the service worker carries the theme | proposed |
 
 ## When an ADR is required
 

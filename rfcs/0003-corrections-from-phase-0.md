@@ -1,4 +1,4 @@
-# RFC-0001: Corrections to the plan found while building Phase 0
+# RFC-0003: Corrections to the plan found while building Phase 0
 
 - **Status:** draft
 - **Author:** drafted by an AI agent, for the maintainers
@@ -33,8 +33,8 @@ published, because they are part of public addresses or of the schema.
 
 | # | Conflict | What Phase 0 does | Proposed decision |
 |---|---|---|---|
-| 5 | Reference pages ship 0 KB of JavaScript (gate, budget, ADR-0004). The component inventory gives them a copy button, a scroll-following table of contents, a theme switch and a search dialog, all scripted | No script on content pages, except copy buttons on tutorials. The contents list follows the scroll in CSS. The theme goes through the service worker ([ADR-0010](../adr/0010-network-first-pages.md)). The header search box submits a form, and the dialog exists on the home and index pages | Confirm that 0 KB wins, and correct the inventory |
-| 6 | Visited pages are cache-first. S1 content must be gone within an hour | Network first ([ADR-0010](../adr/0010-network-first-pages.md)) | Accept the ADR and correct `08-offline-and-pwa.md` |
+| 5 | Reference pages ship 0 KB of JavaScript (gate, budget, ADR-0004). The component inventory gives them a copy button, a scroll-following table of contents, a theme switch and a search dialog, all scripted | No script on content pages, except copy buttons on tutorials. The contents list follows the scroll in CSS. The theme goes through the service worker ([ADR-0011](../adr/0011-network-first-pages.md)). The header search box submits a form, and the dialog exists on the home and index pages | Confirm that 0 KB wins, and correct the inventory |
+| 6 | Visited pages are cache-first. S1 content must be gone within an hour | Network first ([ADR-0011](../adr/0011-network-first-pages.md)) | Accept the ADR and correct `08-offline-and-pwa.md` |
 | 7 | `START-HERE.md` R2 ships drafts with a banner. The data model says drafts are not visible | Drafts appear in preview builds only, with a banner. Production leaves them out | Correct R2 |
 | 8 | A licence violation is unpublished with `status: archived`. The data model keeps archived pages readable | The S1 runbook uses `status: draft` | Correct `01-license-compliance.md` |
 | 9 | `FM013` applies "where contributors > 1", which would let a lone author verify their own page. The quality bar forbids it | Never lets the only author verify | Drop the exception |

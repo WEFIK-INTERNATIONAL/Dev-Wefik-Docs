@@ -21,7 +21,7 @@ The conditions are the ones in [Phase 0](01-phase-0-foundation.md#exit-gate). Th
 | 10 | Keyboard-only walkthrough | Met by script | `tests/e2e/keyboard.spec.ts`. No person has done one |
 | 11 | Screen-reader walkthrough, NVDA and VoiceOver | **Not met** | Needs a person with both |
 | 12 | 400% zoom reflow | Met | 16 pages at 320 CSS pixels, also with the wider text spacing of WCAG 1.4.12 |
-| 13 | Contrast from the token values, both themes | Met | `tests/unit/tokens.test.ts`. Two tokens had to change, see [RFC-0001](../../rfcs/0001-corrections-from-phase-0.md), item 15 |
+| 13 | Contrast from the token values, both themes | Met | `tests/unit/tokens.test.ts`. Two tokens had to change, see [RFC-0003](../../rfcs/0003-corrections-from-phase-0.md), item 15 |
 | 14 | Offline: seed pages and search work with the network off | Met | `tests/e2e/offline.spec.ts` |
 | 15 | `/{path}.md` with canonical and verification headers | Met | Browser test, and checked once in Cloudflare's local Pages runtime |
 | 16 | Rollback rehearsed, under 5 minutes | **Not met** | [Runbook](../../tooling/runbooks/rollback.md) written. Nothing is deployed, so nothing can be rolled back |

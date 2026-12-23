@@ -61,6 +61,10 @@ tested produces ten thousand pages that must be re-cut.
 - [ ] Verified coverage ≥ 95% of published pages
 - [ ] Staleness rate < 10%
 - [ ] Zero unsourced normative claims (hard gate, already enforced)
+- [ ] **`sources/registry.yaml`: `licence_review_complete: true`, and every *cited* source
+      `licence_verified` by a named human.** The registry calls this a blocking prerequisite for
+      Phase 1 and nothing enforced it — R3 is rated S1 and "propagates into every mirror and
+      download; cannot be recalled", so it belongs in a gate, not in a note
 - [ ] Correction latency measured; median < 72h on real corrections
 - [ ] Re-verification loop has processed at least one full cycle
 - [ ] Zero anti-metric breaches — in particular, stub-to-reference ratio < 0.3

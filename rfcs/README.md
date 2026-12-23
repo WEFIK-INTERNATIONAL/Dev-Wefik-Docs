@@ -7,10 +7,14 @@ Proposals that are **not yet decided**. An accepted RFC produces an
 
 | RFC | Proposal | Status |
 |---|---|---|
-| [0001](0001-corrections-from-phase-0.md) | Corrections to the plan found while building Phase 0 | draft |
+| RFC | Proposal | Status |
+|---|---|---|
+| [0001](0001-stable-identifiers.md) | Stable identifiers for pages and chunks | draft |
+| [0002](0002-block-level-schema.md) | A block-level schema, so the Tier 1 gates can be computed | draft |
+| [0003](0003-corrections-from-phase-0.md) | Corrections to the plan found while building Phase 0 | draft |
 
-The decisions made during planning are recorded directly as [ADRs](../adr/README.md), since there was
-nothing to discuss them against.
+The first two came out of an adversarial review of the plan and are **Phase 0 decisions**: each is a
+breaking schema change that costs six fixtures today and every page in the corpus later.
 
 ## When an RFC is required
 

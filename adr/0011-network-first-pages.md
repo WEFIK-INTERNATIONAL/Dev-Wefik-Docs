@@ -1,4 +1,4 @@
-# ADR-0010: The service worker fetches pages from the network first, and carries the theme
+# ADR-0011: The service worker fetches pages from the network first, and carries the theme
 
 - **Status:** proposed
 - **Date:** 2026-12-23

@@ -20,7 +20,7 @@ and third-party AI systems depend on them. Changes require an ADR.
 
 The Zod schema does not restate the JSON Schema. It runs it, through the same function as
 `wefik validate`. A second copy of a contract diverges; the only question is when. See
-[ADR-0009](../adr/0009-one-validation-engine.md).
+[ADR-0010](../adr/0010-one-validation-engine.md).
 
 ## Rules not expressible in JSON Schema
 

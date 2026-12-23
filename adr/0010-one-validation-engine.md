@@ -1,4 +1,4 @@
-# ADR-0009: One validation engine, and YAML bodies converted before MDX
+# ADR-0010: One validation engine, and YAML bodies converted before MDX
 
 - **Status:** proposed
 - **Date:** 2026-12-23

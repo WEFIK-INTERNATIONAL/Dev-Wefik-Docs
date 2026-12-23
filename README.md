@@ -90,7 +90,7 @@ It is written for you and it tells you what to do, in what order, and what not t
 | **Content pages published** | **0.** Six seed fixtures exist, all `status: draft`, all `confidence: unverified` |
 | **Sources licence-verified** | **0 of 14** — the registry is a seed template; citation is blocked until a human reviews it |
 | **Site** | Builds and runs locally. Not deployed |
-| **Open decisions** | [RFC-0001](rfcs/0001-corrections-from-phase-0.md), 17 corrections to the plan |
+| **Open decisions** | [RFC-0003](rfcs/0003-corrections-from-phase-0.md), 17 corrections to the plan |
 | **Licence (code)** | Apache-2.0 — see [`LICENSE`](LICENSE) |
 | **Licence (content)** | CC BY-SA 4.0; code samples CC0 — see [`LICENSE-CONTENT`](LICENSE-CONTENT) |
 
@@ -120,6 +120,16 @@ pnpm dev
 | `pnpm verify:examples` | Runs or parses every code sample |
 
 All commands are in [`tooling/README.md`](tooling/README.md).
+
+A validator is only trustworthy once it has been shown to **fail**. Running one against good content
+proves nothing: a validator that returns success unconditionally passes that test. So every rule has
+a page that breaks it, in [`tests/unit/rules.test.ts`](tests/unit/rules.test.ts) and in the six
+fixtures under [`tooling/prototype/fixtures/invalid/`](tooling/prototype/fixtures/invalid/), and CI
+checks that each is rejected for its own rule.
+
+What the Mode D guard does **not** do: it blocks *citation* of a proprietary source, in `sources[]`
+and in `compat.targets[].source`. The real W3Schools risk is uncited close paraphrase, which by
+construction leaves no registry entry to catch. That remains a human review responsibility, not a gate.
 
 ## A warning worth reading before you contribute
 

@@ -31,16 +31,26 @@ Order-of-magnitude, monthly, USD. Actual figures depend on provider pricing at t
 | **3** — breadth | ~50,000 | ~$20 | ~$15 | ~$120 | ~$150 | ~$50 | **~$355** |
 | **4** — scale | ~150,000 | ~$20 | ~$40 | ~$300 | ~$400 | ~$100 | **~$860** |
 
-Infrastructure is **not** the constraint on this project. At 150,000 pages and meaningful traffic,
+Infrastructure is **not** the *cost* constraint on this project — though it does impose structural ceilings that force sharded deployment; see below. At 150,000 pages and meaningful traffic,
 serving costs are roughly one engineer-day per month. Anyone who tells you the hosting is the hard
 part has not costed the verification.
 
-### Why hosting stays near zero
+### Why hosting stays near zero in money
 
 - Cloudflare Pages: unmetered bandwidth on static assets
 - R2: zero egress — bulk downloads cost storage only
 - D1 and Workers: generous free tiers at our query volumes
 - No origin servers, no containers, no databases on the read path
+
+> **Cheap is not the same as sufficient.** Hosting stays near zero in *money* and still binds in
+> *structure*: a Pages site holds 20,000 files on Free and 100,000 on paid, and this corpus emits
+> at least three files per page. The Free plan is exhausted at ~6,600 pages and the paid ceiling at
+> ~33,000 — both below the Phase 3 target. Sharded deployment is required, and the monthly figures
+> below assume it. The limits are tabulated, with sources, in
+> [`../01-architecture/06-infrastructure.md`](../01-architecture/06-infrastructure.md#platform-ceilings--verified-and-they-bind-before-performance-does).
+>
+> The 500-builds/month Free limit is also below this document's own assumption of 20 commits a
+> day. Pro is needed from the moment CI is real, not when traffic arrives.
 
 ### Build minutes — the first real cost
 
