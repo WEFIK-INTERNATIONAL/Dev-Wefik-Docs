@@ -9,9 +9,9 @@ import { CONTENT } from './pages.ts';
 
 test.use({ serviceWorkers: 'allow' });
 
-/** Opens the home page and waits until the service worker is in charge. */
-async function install(page: Page, base = '') {
-  await page.goto(`${base}/`);
+/** Opens a page and waits until the service worker is in charge. */
+async function install(page: Page, base = '', path = '/') {
+  await page.goto(base + path);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
@@ -40,6 +40,25 @@ test('visited pages and search work with the network off, and say how old they a
   await expect(page.locator('#offline-pages')).toContainText(CONTENT.reference);
 });
 
+test('a reader who arrives on a content page can reopen it, and search, with the network off', async ({ page, context }) => {
+  await install(page, '', CONTENT.guide);
+  await context.setOffline(true);
+  await page.goto(CONTENT.guide);
+  await expect(page.locator('main h1')).toContainText('cache headers');
+  await expect(page.locator('#offline-notice')).toContainText('saved on');
+  await page.keyboard.press('/');
+  await page.keyboard.type('reduce');
+  await expect(page.locator('#search-dialog a[data-result]').first()).toHaveAttribute('href', CONTENT.reference);
+});
+
+test('a full disk stops the saving, not the page', async ({ page, context }) => {
+  await install(page);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(page.url()).origin, quotaSize: 1 });
+  await page.goto(CONTENT.guide);
+  await expect(page.locator('main h1')).toContainText('cache headers');
+});
+
 test('a page online carries no offline notice', async ({ page }) => {
   await install(page);
   await page.goto(CONTENT.reference);
@@ -47,7 +66,7 @@ test('a page online carries no offline notice', async ({ page }) => {
   await expect(page.locator('#offline-notice')).toBeEmpty();
 });
 
-test('the theme choice holds on pages that carry no script', async ({ page }) => {
+test('the theme choice holds from page to page', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await install(page);
   await page.goto(CONTENT.reference);

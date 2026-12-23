@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
-import { BY_TYPE } from '../../tooling/src/budget.ts';
+import { COMMON } from '../../tooling/src/budget.ts';
 import { CONTENT } from './pages.ts';
 
 /** The lookup task set. Each query must put this page first. */
@@ -62,7 +62,7 @@ test('filters narrow the results', async ({ page }) => {
   await expect(page.locator('a[data-result]')).toHaveCount(1);
 });
 
-test('the header box works without scripts on the page it is on', async ({ page }) => {
+test('a query typed in the header box leads to the results page', async ({ page }) => {
   await page.goto(CONTENT.concept);
   await page.locator('#site-search').fill('reduce');
   await page.keyboard.press('Enter');
@@ -83,5 +83,5 @@ test('all the script a search really loads fits the budget', async ({ page }) =>
   const inline = await page.locator('script:not([src])').allTextContents();
   bytes += gzipSync(inline.join('')).length;
   expect(bytes).toBeGreaterThan(5000);
-  expect(bytes).toBeLessThanOrEqual(BY_TYPE.site!.js);
+  expect(bytes).toBeLessThanOrEqual(COMMON.allJs);
 });

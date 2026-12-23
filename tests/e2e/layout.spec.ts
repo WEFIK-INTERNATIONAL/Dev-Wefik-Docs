@@ -31,13 +31,17 @@ for (const [type, path] of Object.entries(CONTENT)) {
 }
 
 for (const [type, path] of Object.entries(CONTENT)) {
-  if (type === 'tutorial') continue;
-  test(`a ${type} page ships no JavaScript`, async ({ page }) => {
-    const scripts: string[] = [];
-    page.on('request', (request) => request.resourceType() === 'script' && scripts.push(request.url()));
+  test(`a ${type} page loads no script file until the reader opens search`, async ({ page }) => {
+    const files: string[] = [];
+    page.on('request', (request) => request.resourceType() === 'script' && files.push(request.url()));
     await page.goto(path);
-    expect(scripts).toEqual([]);
-    expect(await page.locator('script:not([type="application/ld+json"])').count()).toBe(0);
+    await page.waitForLoadState('networkidle');
+    expect(files).toEqual([]);
+    // Typed at once, before the code can have arrived.
+    await page.keyboard.press('/');
+    await page.keyboard.type('reduce');
+    await expect(page.locator('#search-dialog a[data-result]').first()).toHaveAttribute('href', CONTENT.reference);
+    expect(files.length).toBeGreaterThan(0);
   });
 }
 

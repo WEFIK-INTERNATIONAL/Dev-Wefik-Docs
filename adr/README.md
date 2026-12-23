@@ -18,6 +18,7 @@ record it, the next person will re-litigate it and may reverse it without knowin
 | [0009](0009-visual-identity.md) | A wordmark-led identity, with a glyph where a wordmark cannot go | proposed |
 | [0010](0010-one-validation-engine.md) | One validation engine, and YAML bodies converted before MDX | proposed |
 | [0011](0011-network-first-pages.md) | Pages come from the network first, and the service worker carries the theme | proposed |
+| [0012](0012-content-page-script.md) | A content page may run one script of 2 KB, for offline support and search (until 2027-06-30) | proposed |
 
 ## When an ADR is required
 

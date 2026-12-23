@@ -142,9 +142,9 @@ async function main(): Promise<number> {
       needDist();
       const { weights, found } = checkBudget(dist);
       const kb = (n: number) => (n / 1024).toFixed(1).padStart(6);
-      console.log(`${'KB gzipped'.padEnd(66)} html    css     js  fonts images  total  reqs`);
+      console.log(`${'KB gzipped'.padEnd(66)} html    css     js  allJs  fonts images  total  reqs`);
       for (const w of weights) {
-        console.log(`${`${w.type}  ${w.page}`.slice(0, 64).padEnd(64)}${[w.html, w.css, w.js, w.fonts, w.images, w.total].map(kb).join(' ')} ${String(w.requests).padStart(5)}`);
+        console.log(`${`${w.type}  ${w.page}`.slice(0, 64).padEnd(64)}${[w.html, w.css, w.js, w.allJs, w.fonts, w.images, w.total].map(kb).join(' ')} ${String(w.requests).padStart(5)}`);
       }
       const files = countFiles(dist, [...loadCorpus(root).vocab.domains.keys()]);
       console.log(`\n${files.total} files, of the ${FILES_PER_PROJECT} one Cloudflare project can hold: ${files.parts.map(([part, n]) => `${part} ${n}`).join(', ')}`);

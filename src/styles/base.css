@@ -193,6 +193,7 @@ main:focus {
 
 .theme-switch {
   display: flex;
+  margin-inline-start: auto;
 }
 
 /* One button shows: the one that would change something. */

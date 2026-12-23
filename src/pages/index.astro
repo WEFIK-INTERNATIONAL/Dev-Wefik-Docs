@@ -5,7 +5,7 @@ import { corpus, pagesUnder } from '@/lib/data.ts';
 const domains = [...corpus().vocab.domains.values()];
 ---
 
-<BaseLayout title={t.siteName} description={t.homeDescription} url="/" search="dialog">
+<BaseLayout title={t.siteName} description={t.homeDescription} url="/">
   <main id="content" class="narrow" tabindex="-1">
     <h1>{t.siteName}</h1>
     <p class="summary">{t.homeDescription}</p>

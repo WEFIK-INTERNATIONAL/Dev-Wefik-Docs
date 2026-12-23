@@ -1,6 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { REPO } from '@/lib/site.ts';
+const shortcuts = [
+  [['/', 'k'], 'Open search'],
+  [['↑', '↓'], 'Move through the results'],
+  [['Enter'], 'Open the result you are on, or the first one'],
+  [['Esc'], 'Close search'],
+  [['g', 'd'], 'One after the other: go to the start of the domain you are in'],
+] as const;
 ---
 
 <BaseLayout title="Accessibility" description="How accessible this site aims to be, how that is tested, and what is known not to work." url="/accessibility/">
@@ -9,17 +16,32 @@ import { REPO } from '@/lib/site.ts';
     <p>This site aims to meet WCAG 2.2 at level AA, with AAA contrast for body text. It has not been audited by an outside party.</p>
     <h2>How it is tested</h2>
     <ul>
-      <li>Every build runs axe-core on each kind of page, in the light and the dark theme. A serious or critical finding stops the build.</li>
+      <li>Every build runs axe-core on each kind of page, in the light and the dark theme. Any finding stops the build.</li>
       <li>Colour contrast is computed from the design tokens in both themes.</li>
       <li>Scripts check keyboard use, and that pages reflow at a width of 320 pixels.</li>
     </ul>
+    <h2 id="shortcuts">Keyboard shortcuts</h2>
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        {shortcuts.map(([keys, action]) => <tr><th scope="row">{keys.map((key, i) => <Fragment>{i > 0 && ' '}<kbd>{key}</kbd></Fragment>)}</th><td>{action}</td></tr>)}
+      </tbody>
+    </table>
+    <p>Letters and <kbd>/</kbd> do nothing while you type in a box. If you use speech input, or press keys by accident, turn them off for this browser:</p>
+    <p><label><input id="single-keys" type="checkbox" checked disabled /> Use <kbd>/</kbd>, <kbd>k</kbd> and <kbd>g</kbd> <kbd>d</kbd></label></p>
     <h2>Known issues</h2>
     <ul>
       <li>Nobody has tested the site with a screen reader yet. Automated checks find fewer than half of real problems.</li>
-      <li>Every code block and wide table is a stop when you move with the Tab key, including the ones short enough not to scroll. Content pages carry no script that could tell them apart.</li>
-      <li>Copy buttons appear on tutorials only, because the other page types carry no script.</li>
+      <li>Every code block and wide table is a stop when you move with the Tab key, including the ones short enough not to scroll.</li>
+      <li>Copy buttons appear on tutorials only. The other page types run one small script, and copying is not part of it.</li>
     </ul>
     <h2>Report a barrier</h2>
     <p><a href={`${REPO}/issues/new?title=${encodeURIComponent('[accessibility] ')}`}>Open an issue</a> and say which page it is on and what you use to read it.</p>
   </main>
 </BaseLayout>
+<script>
+  const box = document.querySelector<HTMLInputElement>('#single-keys')!;
+  box.checked = localStorage.getItem('single-keys') !== 'off';
+  box.disabled = false;
+  box.addEventListener('change', () => localStorage.setItem('single-keys', box.checked ? 'on' : 'off'));
+</script>

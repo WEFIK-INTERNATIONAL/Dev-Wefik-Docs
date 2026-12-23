@@ -72,6 +72,31 @@ test('closing the dialog returns the focus to what opened it', async ({ page }) 
   await expect(button).toBeFocused();
 });
 
+test('single-key shortcuts can be turned off, and on again', async ({ page }) => {
+  const press = async () => {
+    await page.goto(CONTENT.reference);
+    for (const key of ['/', 'k', 'g', 'd']) await page.keyboard.press(key);
+  };
+  await page.goto('/accessibility/');
+  await page.getByRole('checkbox', { name: 'Use /, k and g d' }).uncheck();
+  await press();
+  await expect(page.locator('#search-dialog')).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`${CONTENT.reference}$`));
+  await page.goto('/accessibility/');
+  await page.getByRole('checkbox').check();
+  await page.goto(CONTENT.reference);
+  await page.keyboard.press('g');
+  await page.keyboard.press('d');
+  await expect(page).toHaveURL(/\/languages\/$/);
+});
+
+test('search still opens somewhere when its code cannot be loaded', async ({ page }) => {
+  await page.route('**/_astro/StartSearch*', (route) => route.abort());
+  await page.goto(CONTENT.reference);
+  await page.keyboard.press('/');
+  await expect(page).toHaveURL(/\/search\/$/);
+});
+
 test('shortcuts stay out of the way while typing', async ({ page }) => {
   await page.goto('/');
   await page.locator('#site-search').focus();

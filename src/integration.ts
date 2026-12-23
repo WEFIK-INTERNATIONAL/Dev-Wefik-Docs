@@ -8,6 +8,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { close, createIndex } from 'pagefind';
+import { weigh } from '../tooling/src/budget.ts';
 import { isPublic, loadCorpus } from '../tooling/src/lib/corpus.ts';
 import { toStandardMdx } from '../tooling/src/lib/mdx.ts';
 import { findRoot } from '../tooling/src/lib/root.ts';
@@ -132,7 +133,8 @@ function headerRules(pages: ReturnType<typeof loadCorpus>['pages']): string {
 function writeServiceWorker(dist: string): number {
   const shell = ['index.html', 'search/index.html', 'offline/index.html', 'theme/index.html', 'search/symbols.json', 'manifest.webmanifest'];
   // ponytail: saves the entire index. Under 1 MB until a few thousand pages; then save on demand.
-  const files = [...shell, ...globSync(['_astro/**/*.{js,css,woff2}', '_astro/favicon*', 'pagefind/**/*.*'], { cwd: dist })].sort();
+  const { files: searchScripts } = weigh(dist, 'search/index.html').scripts;
+  const files = [...shell, ...searchScripts, ...globSync(['_astro/*.woff2', '_astro/favicon*', 'pagefind/**/*.*'], { cwd: dist })].sort();
   const hash = createHash('sha256');
   for (const file of files) hash.update(file).update(readFileSync(join(dist, file)));
   const urls = files.map((file) => `/${file.replace(/(^|\/)index\.html$/, '$1')}`);

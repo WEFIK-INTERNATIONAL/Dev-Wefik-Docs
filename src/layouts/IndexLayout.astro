@@ -27,7 +27,7 @@ const request = `${REPO}/issues/new?template=content-request.yml&subject=${encod
 const byType = (pages: Page[]) => Object.keys(t.types).flatMap((type) => pages.filter((page) => page.data.type === type));
 ---
 
-<BaseLayout title={name} description={description} url={url} search="dialog" hasMenu>
+<BaseLayout title={name} description={description} url={url} hasMenu>
   <div class="page page-full">
     <div id="site-menu" class="menu" popover>
       <nav aria-label={t.topics}>

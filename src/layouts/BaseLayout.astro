@@ -20,16 +20,16 @@ interface Props {
   description: string;
   /** Path of this page, with both slashes. */
   url: string;
-  /** Page type, which sets the payload budget. `site` pages may carry scripts; most others may not. */
+  /** Page type, which sets the payload budget. `site` pages may carry more script than the others. */
   type?: string;
   noindex?: boolean;
   /** Structured data. Pages that say nothing more are described as part of the site. */
   jsonLd?: Record<string, unknown>;
-  /** `inline` puts the search box in the page itself instead of a dialog. */
-  search?: 'dialog' | 'inline' | 'none';
+  /** The search page has the box in its content, so its header and dialog leave it out. */
+  search?: 'dialog' | 'inline';
   hasMenu?: boolean;
 }
-const { title, description, url, type = 'site', noindex = PREVIEW, search = 'none', hasMenu = false } = Astro.props;
+const { title, description, url, type = 'site', noindex = PREVIEW, search = 'dialog', hasMenu = false } = Astro.props;
 const { jsonLd = { '@type': 'WebSite', name: t.siteName, url: `${SITE}/` } } = Astro.props;
 const publisher = { '@type': 'Organization', name: 'WEFIK', url: WEFIK };
 ---
@@ -64,11 +64,11 @@ const publisher = { '@type': 'Organization', name: 'WEFIK', url: WEFIK };
   <!-- Without the ignore, a site with no published page yet would have its indexes and this shell searched. -->
   <body data-type={type} data-pagefind-ignore={type === 'site' ? 'all' : undefined}>
     <a class="skip-link" href="#content">{t.skip}</a>
-    <SiteHeader url={url} hasMenu={hasMenu} />
+    <SiteHeader url={url} hasMenu={hasMenu} hasSearch={search === 'dialog'} />
     <div id="offline-notice"></div>
     {PREVIEW && <aside class="preview-note" aria-label={t.preview}>{t.previewBuild}</aside>}
     <slot />
     <SiteFooter />
-    {search !== 'none' && <Interactive dialog={search === 'dialog'} />}
+    <Interactive dialog={search === 'dialog'} />
   </body>
 </html>

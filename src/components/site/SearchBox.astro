@@ -1,0 +1,12 @@
+---
+/** The search box as plain HTML. StartSearch.astro makes it work, with the same properties. */
+import { searchProps } from '@/lib/search-props.ts';
+import Search from './Search.tsx';
+interface Props {
+  /** On the search page: read the query from the address bar and keep it there. */
+  page?: boolean;
+}
+const props = { ...searchProps(), page: Astro.props.page ?? false };
+---
+
+<div id="search-box" data-props={JSON.stringify(props)}><Search {...props} /></div>

@@ -5,8 +5,8 @@
  * not show an old page while a corrected one is available, and a withdrawn page must disappear from
  * readers' devices, so a 404 or 410 also deletes the saved copy.
  *
- * Content pages carry no JavaScript. The two things they still need, the chosen theme and the
- * "you are offline" notice, are written into the HTML here on its way to the browser.
+ * The chosen theme and the "you are offline" notice are written into the HTML here on its way to the
+ * browser, so pages need no script for either and never flash the wrong theme.
  */
 const SHELL = 'shell-__VERSION__';
 const PAGES = 'pages';
@@ -19,10 +19,15 @@ const PATIENCE_MS = 4000;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(SHELL)
-      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      const shell = await caches.open(SHELL);
+      await shell.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' })));
+      // The page the reader arrived on was loaded without this worker, so it is not saved yet.
+      for (const { url } of await self.clients.matchAll({ includeUncontrolled: true })) {
+        await fetch(url).then((response) => remember(new URL(url).pathname, response)).catch(() => {});
+      }
+      await self.skipWaiting();
+    })(),
   );
 });
 
@@ -43,31 +48,28 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   if (request.mode === 'navigate') event.respondWith(servePage(event, url));
   else if (PRECACHE.includes(url.pathname) || url.pathname.startsWith('/_astro/')) {
-    event.respondWith(serveAsset(request));
+    event.respondWith(serveAsset(event));
   }
 });
 
 /** Files in the shell belong to one build, and /_astro/ names contain a hash, so neither can go stale. */
-async function serveAsset(request) {
+async function serveAsset(event) {
+  const { request } = event;
   const shell = await caches.open(SHELL);
   const saved = await shell.match(request, { ignoreSearch: true });
   if (saved) return saved;
   const response = await fetch(request);
-  if (response.ok) await shell.put(request, response.clone());
+  if (response.ok) event.waitUntil(shell.put(request, response.clone()).catch(() => {}));
   return response;
 }
 
 async function servePage(event, url) {
-  const pages = await caches.open(PAGES);
   const key = url.pathname;
-  const network = fetch(event.request).then(async (response) => {
-    if (response.status === 404 || response.status === 410) await pages.delete(key);
-    else if (response.ok && isHtml(response)) await savePage(pages, key, response.clone());
-    return response;
-  });
-  event.waitUntil(network.catch(() => {}));
+  const network = fetch(event.request);
+  // On its own, as for assets above, so that a full disk stops the saving and not the page.
+  event.waitUntil(network.then((response) => remember(key, response.clone())).catch(() => {}));
 
-  const saved = (await pages.match(key)) ?? (await caches.match(key));
+  const saved = (await (await caches.open(PAGES)).match(key)) ?? (await caches.match(key));
   try {
     return await dress(await (saved ? Promise.race([network, giveUp()]) : network));
   } catch {
@@ -79,7 +81,11 @@ async function servePage(event, url) {
 const isHtml = (response) => /^text\/html/.test(response.headers.get('content-type') ?? '');
 const giveUp = () => new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), PATIENCE_MS));
 
-async function savePage(pages, key, response) {
+/** Saves a page that arrived, and forgets one that is gone. */
+async function remember(key, response) {
+  const pages = await caches.open(PAGES);
+  if (response.status === 404 || response.status === 410) return pages.delete(key);
+  if (!response.ok || !isHtml(response)) return;
   const headers = new Headers(response.headers);
   headers.set(SAVED_ON, new Date().toISOString().slice(0, 10));
   // Deleting first moves the page to the end, which makes the oldest entry the least recently read.
