@@ -39,29 +39,8 @@ jobs:
           # licence gate. It is tested against deliberately broken input.
           python3 -I tooling/prototype/validate.py
 
-      - name: Registry completeness
-        run: |
-          python3 -I - <<'PY'
-          import sys, yaml
-          reg = yaml.safe_load(open('sources/registry.yaml'))
-          bad = []
-          for key, src in reg['sources'].items():
-              if 'licence_claimed' not in src or not src['licence_claimed']:
-                  bad.append(f"{key}: no licence_claimed")
-              if 'licence_verified' not in src:
-                  bad.append(f"{key}: no licence_verified flag")
-              if 'mode' not in src:
-                  bad.append(f"{key}: no mode")
-              if src.get('attribution_required') and not src.get('attribution_text'):
-                  bad.append(f"{key}: attribution_required but no attribution_text")
-          if bad:
-              print("\n".join(f"::error::{b}" for b in bad))
-              sys.exit(3)
-          unverified = [k for k, v in reg['sources'].items() if not v['licence_verified']]
-          print(f"{len(reg['sources'])} sources; {len(unverified)} awaiting human licence review")
-          for k in unverified:
-              print(f"::notice::source '{k}' is licence_verified: false — citation blocked")
-          PY
+      - name: Registry structural check
+        run: python3 -I tooling/prototype/registry_check.py
 
   # ── Requires the wefik CLI / a dependency manifest. Enable in Phase 0.
   #
