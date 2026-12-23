@@ -6,7 +6,7 @@ import test from 'node:test';
 import { findSymbols, rank, type Hit } from '../../src/lib/rank.ts';
 import { generateTypes, OUTPUT } from '../../tooling/src/generate-types.ts';
 import { gradePage } from '../../tooling/src/grade/grade.ts';
-import { loadCorpus } from '../../tooling/src/lib/corpus.ts';
+import { loadCorpus, parsePage } from '../../tooling/src/lib/corpus.ts';
 import { ConfigError, findRoot } from '../../tooling/src/lib/root.ts';
 import { checkMarkdownLinks } from '../../tooling/src/links.ts';
 import { scaffold } from '../../tooling/src/new.ts';
@@ -33,6 +33,9 @@ test('a question prefers a guide, a bare name prefers a reference, history comes
   const [guide, reference] = [hit('guide', { type: 'guide' }), hit('reference', { type: 'reference' })];
   assert.deepEqual(order('how to cache files', reference, guide), ['guide', 'reference']);
   assert.deepEqual(order('caching', guide, reference), ['reference', 'guide']);
+  // Without a reference page, a lone term leads to the page that explains it, not to one that uses it more often.
+  const concept = hit('concept', { score: 1 });
+  assert.deepEqual(order('no-cache', hit('how-to', { type: 'guide', score: 1.1 }), concept, reference), ['reference', 'concept', 'how-to']);
   assert.deepEqual(order('caching', hit('old', { lifecycle: 'historical', score: 2 }), hit('now')), ['now', 'old']);
 });
 
@@ -70,7 +73,9 @@ test('wefik new writes a page of each type that passes every rule', () => {
 
 test('grading names what a draft still needs', () => {
   const corpus = loadCorpus();
-  const page = corpus.pages.find((p) => p.data.type === 'tutorial')!;
+  // The first half of a real page, so that this keeps working when the page itself is finished.
+  const { file, source } = corpus.pages.find((p) => p.data.type === 'tutorial')!;
+  const page = parsePage(file, source.slice(0, source.indexOf('## Step 3')));
   const { level, missing, judgement } = gradePage(corpus, page);
   assert.equal(level, 'draft');
   assert.ok(missing.some((task) => /words, and a tutorial page needs at least 1000/.test(task)));

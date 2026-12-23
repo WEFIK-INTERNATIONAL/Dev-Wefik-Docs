@@ -54,7 +54,8 @@ experience on the first query an expert tries.
 Ranking signals, in order of weight:
 
 1. **Exact name match** on entity — dominant
-2. **Page type match to inferred intent** — "how to" → guide/recipe; bare symbol → reference
+2. **Page type match to inferred intent** — "how to" → guide/recipe; bare symbol → reference, and
+   the concept that explains it when there is no reference
 3. **Verification status** — `verified` outranks `inferred` outranks `unverified`
 4. **Currency** — fresher `last_verified` ranks higher, same everything else
 5. **Lifecycle** — `current` > `maintenance` > `legacy` > `historical`

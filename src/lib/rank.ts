@@ -23,16 +23,16 @@ export interface SymbolHit {
 const normalise = (text: string) => text.trim().toLowerCase().replace(/\(\)$/, '');
 const LIFECYCLE: Record<string, number> = { current: 1, maintenance: 0.9, experimental: 0.8, legacy: 0.6, historical: 0.3 };
 const QUESTION = /^(how|what|why|when|which|can|should|do|does|is|are)\b/i;
+/** What a question wants, and what a lone term wants: its reference, or else the page that explains it. */
+const FOR_QUESTION: Record<string, number> = { guide: 1.5, recipe: 1.5, tutorial: 1.5, concept: 1.5 };
+const FOR_TERM: Record<string, number> = { reference: 1.5, concept: 1.3 };
 
 function weight(query: string, hit: Hit): number {
-  const wanted = QUESTION.test(query.trim())
-    ? ['guide', 'recipe', 'tutorial', 'concept']
-    : /\s/.test(query.trim())
-      ? []
-      : ['reference'];
+  const text = query.trim();
+  const byType = QUESTION.test(text) ? FOR_QUESTION : /\s/.test(text) ? {} : FOR_TERM;
   return (
     hit.score *
-    (wanted.includes(hit.type) ? 1.5 : 1) *
+    (byType[hit.type] ?? 1) *
     (hit.confidence === 'verified' ? 1 : 0.8) *
     (LIFECYCLE[hit.lifecycle] ?? 1)
   );
