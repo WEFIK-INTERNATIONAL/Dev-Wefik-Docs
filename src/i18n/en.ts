@@ -1,6 +1,7 @@
 /** Every string the site chrome shows. One catalogue from the start, so translating it stays possible. */
 export const t = {
   siteName: 'WEFIK Dev Docs',
+  shortName: 'Dev Docs',
   tagline: 'The knowledge layer for software.',
   homeDescription: 'Structured, sourced and dated technical reference for software, readable by people and by machines.',
   homeTrust: 'Every page says when it was last checked, against which version, and where its claims come from. A page nobody has checked says that too.',
@@ -181,6 +182,7 @@ export const t = {
   notFoundBody: 'Nothing is published at this address. Search for it, or browse by domain.',
   reportBroken: 'Report a broken link',
 
+  footerProject: 'A WEFIK project —',
   footerLicence: 'Text under CC BY-SA 4.0. Code samples and compatibility data under CC0 1.0.',
   attribution: 'Attribution',
   accessibility: 'Accessibility',

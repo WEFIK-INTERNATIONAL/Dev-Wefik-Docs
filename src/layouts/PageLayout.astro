@@ -32,7 +32,6 @@ const sections = headings.filter((heading) => heading.depth === 2 || heading.dep
 const names = (ids: string[] = []) => ids.map((id) => splitEntity(id).name).join(' ');
 
 const jsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'TechArticle',
   headline: data.title,
   description: data.summary,
@@ -47,10 +46,9 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={data.title} description={data.summary.trim()} url={url} type={data.type} noindex={PREVIEW || data.status === 'archived'} hasMenu>
+<BaseLayout title={data.title} description={data.summary.trim()} url={url} type={data.type} noindex={PREVIEW || data.status === 'archived'} jsonLd={jsonLd} hasMenu>
   <Fragment slot="head">
     <link rel="alternate" type="text/markdown" href={`${url.slice(0, -1)}.md`} />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   </Fragment>
   <div class:list={['page', !toc && 'page-full']}>
     <div id="site-menu" class="menu" popover>

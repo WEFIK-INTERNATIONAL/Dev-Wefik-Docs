@@ -1,5 +1,9 @@
 ---
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import touchIcon from '../../assets/brand/apple-touch-icon-180.png';
+import faviconPng from '../../assets/brand/favicon-32.png';
+import favicon from '../../assets/brand/favicon.svg?url&no-inline';
+import card from '../../assets/brand/og-default.png';
 import '@/styles/tokens.css';
 import '@/styles/fonts.css';
 import '@/styles/base.css';
@@ -9,7 +13,7 @@ import Interactive from '@/components/site/Interactive.astro';
 import SiteFooter from '@/components/site/SiteFooter.astro';
 import SiteHeader from '@/components/site/SiteHeader.astro';
 import { t } from '@/i18n/en.ts';
-import { PREVIEW, SITE } from '@/lib/site.ts';
+import { PREVIEW, SITE, WEFIK } from '@/lib/site.ts';
 
 interface Props {
   title: string;
@@ -19,11 +23,15 @@ interface Props {
   /** Page type, which sets the payload budget. `site` pages may carry scripts; most others may not. */
   type?: string;
   noindex?: boolean;
+  /** Structured data. Pages that say nothing more are described as part of the site. */
+  jsonLd?: Record<string, unknown>;
   /** `inline` puts the search box in the page itself instead of a dialog. */
   search?: 'dialog' | 'inline' | 'none';
   hasMenu?: boolean;
 }
 const { title, description, url, type = 'site', noindex = PREVIEW, search = 'none', hasMenu = false } = Astro.props;
+const { jsonLd = { '@type': 'WebSite', name: t.siteName, url: `${SITE}/` } } = Astro.props;
+const publisher = { '@type': 'Organization', name: 'WEFIK', url: WEFIK };
 ---
 
 <!doctype html>
@@ -36,8 +44,21 @@ const { title, description, url, type = 'site', noindex = PREVIEW, search = 'non
     <link rel="canonical" href={`${SITE}${url}`} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href={faviconPng.src} sizes="32x32" type="image/png" />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={touchIcon.src} />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:site_name" content={t.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type === 'site' ? 'website' : 'article'} />
+    <meta property="og:url" content={`${SITE}${url}`} />
+    <meta property="og:image" content={`${SITE}${card.src}`} />
+    <meta property="og:image:width" content={String(card.width)} />
+    <meta property="og:image:height" content={String(card.height)} />
+    <meta property="og:image:alt" content={t.siteName} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonLd, publisher }).replace(/</g, '\\u003c')} />
     <slot name="head" />
   </head>
   <!-- Without the ignore, a site with no published page yet would have its indexes and this shell searched. -->

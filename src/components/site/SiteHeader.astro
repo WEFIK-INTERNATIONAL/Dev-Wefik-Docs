@@ -3,7 +3,9 @@
  * Works without scripts: search submits to /search/, the menu is a native popover, and the theme
  * buttons go through /theme/, which stores the choice for the service worker to apply.
  */
+import Wordmark from '../../../assets/brand/wordmark.svg';
 import { t } from '@/i18n/en.ts';
+
 interface Props {
   url: string;
   hasMenu: boolean;
@@ -13,7 +15,7 @@ const { url, hasMenu } = Astro.props;
 
 <header class="site-header">
   {hasMenu && <button class="menu-button" type="button" popovertarget="site-menu">{t.menu}</button>}
-  <a class="wordmark" href="/" aria-label={t.siteName}><span class="wide">WEFIK&nbsp;</span>Dev Docs</a>
+  <a class="wordmark" href="/" aria-label={t.siteName}><Wordmark aria-hidden="true" /></a>
   <form class="site-search" action="/search/" role="search">
     <label class="visually-hidden" for="site-search">{t.searchDocs}</label>
     <input id="site-search" type="search" name="q" accesskey="k" autocomplete="off" autocapitalize="off" spellcheck="false" />

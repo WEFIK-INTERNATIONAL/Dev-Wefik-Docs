@@ -1,9 +1,0 @@
-{
-  "name": "WEFIK Dev Docs",
-  "short_name": "Dev Docs",
-  "description": "Structured, sourced and dated technical reference for software.",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
-}

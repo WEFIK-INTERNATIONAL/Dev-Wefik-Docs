@@ -54,6 +54,16 @@ WEFIK already has a mark of its own on `wefik.in`, a folded W in lime green. It 
 used: it is shaded with gradients, which the brand rules forbid, and it belongs to the whole company.
 Whether the two should be related is for the owner to decide.
 
+## Measured
+
+| Test | Result |
+|---|---|
+| Readable at 16px | A W, on white, grey and dark tab strips, as SVG and as PNG |
+| One colour | It never has more than one. Still distinct in greyscale at 60% contrast |
+| Contrast, at least 4.5:1 | 17.63:1 on the light surface, 15.53:1 on the dark one |
+| Wordmark under 4 KB | 1,077 bytes. It adds 458 bytes to a compressed page |
+| Safe area of the maskable icon | The corners of the W are 181px from the centre. Launchers keep 204px |
+
 ## Consequences
 
 ### Positive

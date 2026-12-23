@@ -1,4 +1,6 @@
 export const SITE = 'https://dev.wefik.in';
+/** The organisation that publishes the site. */
+export const WEFIK = 'https://www.wefik.in/';
 export const REPO = 'https://github.com/WEFIK-INTERNATIONAL/Dev-Wefik-Docs';
 
 /**

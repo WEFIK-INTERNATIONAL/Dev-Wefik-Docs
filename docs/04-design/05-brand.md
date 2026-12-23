@@ -34,7 +34,8 @@ badge, a coverage figure of 12% shown plainly. That is the brand — not a sloga
 
 ## Visual identity
 
-Amended by [ADR-0009](../../adr/0009-visual-identity.md).
+Amended by [ADR-0009](../../adr/0009-visual-identity.md). The files and the rules for using them are in
+[`assets/brand/`](../../assets/brand/README.md).
 
 - **Wordmark first.** "WEFIK **Dev Docs**", drawn for this project. Weight tells the two parts apart,
   never colour

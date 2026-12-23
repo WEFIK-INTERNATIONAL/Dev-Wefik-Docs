@@ -1,12 +1,10 @@
 <div align="center">
 
-# WEFIK Dev Docs
+<h1><img src="assets/brand/wordmark-lockup.svg" alt="WEFIK Dev Docs, dev.wefik.in" width="420"></h1>
 
 **The knowledge layer for software.**
 A single, versioned, machine-readable reference for everything developers need to know —
 from the ancient to the bleeding edge.
-
-`dev.wefik.in`
 
 [Vision](docs/00-vision/00-manifesto.md) ·
 [Architecture](docs/01-architecture/00-overview.md) ·
@@ -65,6 +63,7 @@ offline archive, a data API, and a retrieval surface built for AI systems.
 | [`adr/`](adr/) | Architecture Decision Records — decisions that are now binding |
 | [`rfcs/`](rfcs/) | Proposals under discussion |
 | [`src/`](src/) | The site: Astro layouts, components, styles, search and offline support |
+| [`assets/brand/`](assets/brand/README.md) | The wordmark, glyph and icons, with the rules for using them |
 | [`tooling/`](tooling/) | The `wefik` command: validation, example runner, budgets, grading, scaffolding |
 | [`tests/`](tests/) | Unit tests, builds of deliberately broken pages, and browser tests |
 

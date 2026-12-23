@@ -112,9 +112,9 @@ function headerRules(pages: ReturnType<typeof loadCorpus>['pages']): string {
 
 /** Saves the shell and the whole search index, so search works offline from the first visit. */
 function writeServiceWorker(dist: string): number {
-  const shell = ['index.html', 'search/index.html', 'offline/index.html', 'theme/index.html', 'search/symbols.json', 'manifest.webmanifest', 'icon.svg'];
+  const shell = ['index.html', 'search/index.html', 'offline/index.html', 'theme/index.html', 'search/symbols.json', 'manifest.webmanifest'];
   // ponytail: saves the entire index. Under 1 MB until a few thousand pages; then save on demand.
-  const files = [...shell, ...globSync(['_astro/**/*.{js,css,woff2}', 'pagefind/**/*.*'], { cwd: dist })].sort();
+  const files = [...shell, ...globSync(['_astro/**/*.{js,css,woff2}', '_astro/favicon*', 'pagefind/**/*.*'], { cwd: dist })].sort();
   const hash = createHash('sha256');
   for (const file of files) hash.update(file).update(readFileSync(join(dist, file)));
   const urls = files.map((file) => `/${file.replace(/(^|\/)index\.html$/, '$1')}`);
