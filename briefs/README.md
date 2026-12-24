@@ -6,7 +6,7 @@ whoever builds it.
 
 | Brief | Status |
 |---|---|
-| [01 — code execution platform](01-code-execution-platform.md) | Awaiting RFC-0003 |
+| [01 — code execution platform](01-code-execution-platform.md) | [RFC-0004](../rfcs/0004-code-execution.md) is open for discussion |
 
 ## What a brief is for
 

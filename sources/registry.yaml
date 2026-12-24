@@ -343,6 +343,95 @@ sources:
       DevDocs. Never a source. Go to the upstream directly, and record
       that upstream here as its own entry.
 
+  # ── Software proposed by RFC-0004 ──────────────────────────────────
+  #
+  # Not sources of text: no page quotes or adapts them. They are here so
+  # that a person reads each licence before anything ships. Mode A is the
+  # closest fit this file has. If RFC-0004 is refused, remove them.
+
+  pyodide:
+    name: "Pyodide"
+    publisher: "Pyodide contributors"
+    url: "https://github.com/pyodide/pyodide"
+    licence_url: "https://github.com/pyodide/pyodide/blob/314.0.8/LICENSE"
+    type: software
+    licence_claimed: "MPL-2.0"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [redistribute]
+    attribution_required: null
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: tag, current: "314.0.8" }
+    notes: >
+      CPython compiled to WebAssembly. REVIEWER: confirm what serving the
+      unmodified builds requires (MPL-2.0 section 3.2, telling users where
+      the source is), and read the notices of what is bundled, CPython
+      (PSF-2.0) and the libraries that Emscripten adds among them.
+
+  sqlite-wasm:
+    name: "SQLite, WebAssembly build"
+    publisher: "SQLite project"
+    url: "https://github.com/sqlite/sqlite-wasm"
+    licence_url: "https://sqlite.org/copyright.html"
+    type: software
+    licence_claimed: "Public domain (SQLite), Apache-2.0 (package)"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [redistribute]
+    attribution_required: null
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: tag, current: "3.55.0-build1" }
+    notes: >
+      REVIEWER: the package's LICENSE.md also mentions third-party notices
+      in the generated bindings. Confirm which apply.
+
+  codemirror:
+    name: "CodeMirror"
+    publisher: "Marijn Haverbeke and others"
+    url: "https://codemirror.net/"
+    licence_url: "https://github.com/codemirror/view/blob/main/LICENSE"
+    type: software
+    licence_claimed: "MIT"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [redistribute]
+    attribution_required: null
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: tag }
+    notes: >
+      The editor. It is spread over several packages, each with a licence
+      file of its own. REVIEWER: confirm all of them, not only this one.
+
+  jetbrains-mono:
+    name: "JetBrains Mono"
+    publisher: "The JetBrains Mono Project Authors"
+    url: "https://github.com/JetBrains/JetBrainsMono"
+    licence_url: "https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt"
+    type: software
+    licence_claimed: "OFL-1.1"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [redistribute]
+    attribution_required: null
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: tag }
+    notes: >
+      A font. The copyright line names no reserved font name. REVIEWER:
+      confirm that, and that the licence text is served with the files, as
+      public/licences/ does for Inter.
+
 # ── Review ───────────────────────────────────────────────────────────
 # Once an entry reaches licence_verified: true it is re-verified annually
 # and verified_on is refreshed. Upstream licences do change; a source that
