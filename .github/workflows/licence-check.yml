@@ -1,8 +1,8 @@
 # Licence compliance.
 #
-# Exit code 3 — licence violations are never warnings, and they are never
-# merged. A violation in a corpus that is mirrored and downloaded in bulk
-# propagates into every copy and cannot be recalled.
+# `wefik licence check` exits 3 on a violation. Violations are never warnings
+# and are never merged: in a corpus that is mirrored and downloaded in bulk,
+# one propagates into every copy and cannot be recalled.
 #
 # See docs/03-ingestion/01-license-compliance.md
 
@@ -21,35 +21,16 @@ permissions:
   contents: read
 
 jobs:
-  mode-d-guard:
-    name: Mode D guard — no proprietary source may be cited
+  licences:
+    name: Mode D guard, attribution, dependency licences
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm wefik licence check
+      - run: pnpm wefik sources check
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - run: pip install --quiet pyyaml jsonschema
-
-      - name: Reject any page citing a reference-only source
-        run: |
-          # The prototype validator implements the Mode D guard and the
-          # licence gate. It is tested against deliberately broken input.
-          python3 -I tooling/prototype/validate.py
-
-      - name: Registry structural check
-        run: python3 -I tooling/prototype/registry_check.py
-
-  # ── Requires the wefik CLI / a dependency manifest. Enable in Phase 0.
-  #
-  # dependency-licences:
-  #   - Blocked: GPL, AGPL, SSPL, BUSL, any non-commercial or source-available
-  #   - Review:  MPL-2.0, LGPL
-  #   - Allowed: MIT, BSD-2/3, Apache-2.0, ISC, CC0, Unlicense, Zlib
-  #
-  # attribution-presence:
-  #   - Every page citing an attribution-requiring source renders it
-  #   - Every bundle contains ATTRIBUTION.txt
-  #   - Every export manifest contains attribution.json
+  # Still to come with the surfaces they guard, in Phase 2: every bundle
+  # contains ATTRIBUTION.txt, and every export manifest contains
+  # attribution.json.

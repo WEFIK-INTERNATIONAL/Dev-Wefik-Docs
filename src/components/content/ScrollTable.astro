@@ -1,0 +1,14 @@
+---
+/** A table that scrolls sideways instead of hiding data. Focusable, so the keyboard can scroll it. */
+import { t } from '@/i18n/en.ts';
+interface Props {
+  class?: string;
+  label?: string;
+}
+const regions = (Astro.locals.regions ??= { code: 0, table: 0 });
+const { class: name, label = t.tableRegion(++regions.table) } = Astro.props;
+---
+
+<div class="table-scroll" role="region" aria-label={label} tabindex="0">
+  <table class={name}><slot /></table>
+</div>

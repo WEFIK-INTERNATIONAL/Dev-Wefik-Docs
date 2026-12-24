@@ -31,8 +31,18 @@ confidence: unverified
 sources:
   - type: source-code
     id: "cpython"
-    url: "https://github.com/python/cpython/blob/main/Lib/collections/__init__.py"
-    pinned_ref: "Lib/collections/__init__.py — Counter"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/collections/__init__.py"
+    pinned_ref: "v3.14.0, Lib/collections/__init__.py, class Counter"
+    accessed: "2026-12-23"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/collections.rst"
+    pinned_ref: "v3.14.0, Doc/library/collections.rst, Counter and defaultdict"
+    accessed: "2026-12-23"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/tree/v3.14.0/Doc/library"
+    pinned_ref: "v3.14.0, Doc/library: functions.rst (open), stdtypes.rst (str.split), re.rst (word characters), sys.rst (argv), __main__.rst"
     accessed: "2026-12-23"
 
 prerequisites:
@@ -55,20 +65,23 @@ contributors:
     role: author
 created: "2026-12-23"
 updated: "2026-12-23"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-23"
 ---
 
 import { Steps, Checkpoint, Example, Caveat } from '@/components';
 
 ## What you will build
 
-A script that reads a text file and prints the five most common words:
+A script that reads a text file and prints its five most common words, with their counts:
 
 ```
-the      142
-of        97
-and       81
-to        74
-a         68
+the         5
+cat         2
+sat         2
+on          2
+mat         2
 ```
 
 ## What you need
@@ -80,33 +93,38 @@ a         68
   ```
 
   ```
-  Python 3.12.0
+  Python 3.14.0
   ```
 
+  On Windows, type `py` instead of `python3`, here and in every command below.
+
 - A terminal and a text editor.
+- An empty folder to work in.
 
 ## Step 1 — get some text to count
 
-Create a file called `sample.txt` with a few lines in it. Any text works.
-
-```bash
-printf 'the cat sat on the mat\nthe mat was flat\n' > sample.txt
-```
-
-<Checkpoint>
-`cat sample.txt` should print:
+Create a file called `sample.txt` with these two lines in it:
 
 ```
 the cat sat on the mat
 the mat was flat
 ```
+
+Type them in your editor, or let this command write them on Linux and macOS:
+
+```bash
+printf 'the cat sat on the mat\nthe mat was flat\n' > sample.txt
+```
+
+The text is short on purpose. You can count its words yourself, and check every answer the script gives.
+
+<Checkpoint>
+`cat sample.txt` should print the two lines. On Windows, use `type sample.txt`.
 </Checkpoint>
 
 ## Step 2 — count without Counter, once
 
-It is worth seeing the manual version once, so you know what `Counter` replaces.
-
-Create `count.py`:
+Counting by hand shows what `Counter` replaces. Create `count.py`:
 
 ```python
 counts = {}
@@ -121,18 +139,33 @@ with open("sample.txt", encoding="utf-8") as f:
 print(counts)
 ```
 
+Four things happen here:
+
+- The `with` block closes the file when the block ends, even after an error.
+- `encoding="utf-8"` names the encoding of the file. Without it, Python 3.14 uses a default that depends
+  on the platform, so the same script can read the same file differently on another computer.
+- `split()` without an argument cuts the text at every run of whitespace: spaces, tabs and line breaks.
+- The `if` handles the first time a word appears. It is not in the dictionary yet, so its count starts
+  at 1.
+
+Run it:
+
 ```bash
 python3 count.py
 ```
 
 <Checkpoint>
-You should see a dictionary with `'the': 3` among the entries. The `if`/`else` is the part
-`Counter` exists to remove.
+```
+{'the': 3, 'cat': 1, 'sat': 1, 'on': 1, 'mat': 2, 'was': 1, 'flat': 1}
+```
+
+The `if` and `else` are the part `Counter` exists to remove.
 </Checkpoint>
 
 ## Step 3 — replace it with Counter
 
-`Counter` is a `dict` subclass that counts hashable items. Replace the whole body of `count.py`:
+`Counter` is a `dict` subclass that counts hashable items. Give it anything you can loop over, and it
+does the loop and the `if` for you. Replace the whole body of `count.py`:
 
 ```python
 from collections import Counter
@@ -143,18 +176,22 @@ with open("sample.txt", encoding="utf-8") as f:
 print(counts)
 ```
 
-```bash
-python3 count.py
+<Checkpoint>
+Run `python3 count.py` again:
+
+```
+Counter({'the': 3, 'mat': 2, 'cat': 1, 'sat': 1, 'on': 1, 'was': 1, 'flat': 1})
 ```
 
-<Checkpoint>
-Output should start with `Counter({'the': 3, 'mat': 2, ...})`. Same result, no branching.
-
-Note that `Counter` printed itself sorted by count. That ordering is for display — do not rely on
-iteration order; use `most_common()` when you need a ranking.
+The counts are the same as in step 2, and `mat` has moved forward. A `Counter` prints itself with the
+highest count first. Looping over it still gives the words in the order they first appeared, so use
+`most_common()` when you need a ranking.
 </Checkpoint>
 
 ## Step 4 — take the top five
+
+`most_common(n)` returns a list of `(item, count)` tuples, highest count first. Items with the same count
+come in the order they were first seen. Print one line for each tuple:
 
 ```python
 from collections import Counter
@@ -166,6 +203,9 @@ for word, count in counts.most_common(5):
     print(f"{word:<8} {count:>4}")
 ```
 
+`{word:<8}` fills the word up to 8 characters, starting from the left. `{count:>4}` fills the number up
+to 4, starting from the right. That lines up the columns.
+
 <Checkpoint>
 ```
 the         3
@@ -174,20 +214,35 @@ cat         1
 sat         1
 on          1
 ```
-
-`most_common(n)` returns a list of `(item, count)` tuples, highest first.
 </Checkpoint>
 
-## Step 5 — normalise the words
+## Step 5 — treat `The`, `the` and `the.` as one word
 
-Right now `The` and `the` count separately, and `mat.` counts separately from `mat`. Lowercase the
-text and strip punctuation.
+Real text has capitals and punctuation. Add a third line to the end of `sample.txt`:
+
+```
+The dog sat on the cat.
+```
+
+Run the script from step 4 again. The text now contains `the` five times and `cat` twice, but the script
+finds one fewer of each:
+
+```
+the         4
+sat         2
+on          2
+mat         2
+cat         1
+```
+
+It counted `The` and `cat.` as words of their own. The fix has two parts. Turn the text into lowercase,
+and pick out the words with a regular expression instead of cutting at the spaces:
 
 ```python
 import re
 from collections import Counter
 
-WORD = re.compile(r"[a-z']+")
+WORD = re.compile(r"[\w']+")
 
 with open("sample.txt", encoding="utf-8") as f:
     words = WORD.findall(f.read().lower())
@@ -198,21 +253,60 @@ for word, count in counts.most_common(5):
     print(f"{word:<8} {count:>4}")
 ```
 
+`[\w']+` matches a run of letters, digits, underscores and apostrophes, so `don't` stays one word. `\w`
+includes accented letters. The narrower `[a-z']+` would cut `café` down to `caf`.
+
 <Checkpoint>
-Add a line with different capitalisation to `sample.txt` and confirm it merges into the existing
-count rather than creating a second entry.
+```
+the         5
+cat         2
+sat         2
+on          2
+mat         2
+```
+</Checkpoint>
+
+## Step 6 — make it a script for any file
+
+The script still reads one fixed file. Two changes let you use it on any text, and from other scripts:
+
+- **Take the filename from the command line.** `sys.argv` is the list of arguments that Python passes to
+  a script. `sys.argv[0]` is the name of the script, and `sys.argv[1]` is the first word you type after
+  it, when there is one.
+- **Put the work in a function.** `most_common_words()` returns its result instead of printing it, so
+  another script can import it. The lines under `if __name__ == "__main__":` run only when you start the
+  file yourself, and not when it is imported.
+
+Replace `count.py` with the finished script below, then run it with a filename:
+
+```bash
+python3 count.py sample.txt
+```
+
+<Checkpoint>
+You should see the same five lines as in step 5. Now ask for a file that does not exist, with
+`python3 count.py missing.txt`. The last line of the output says what went wrong:
+
+```
+FileNotFoundError: [Errno 2] No such file or directory: 'missing.txt'
+```
+
+When you see this for a file you do have, you are in a different folder from the file.
 </Checkpoint>
 
 ## The finished script
 
-<Example verify="run" target="python@3.12" title="count.py">
+With the three lines from steps 1 and 5 in `sample.txt`, the finished script prints the output shown
+below it.
+
+<Example verify="run" target="python@3.12" title="count.py" requires="sample.txt">
 ```python
 """Print the most common words in a text file."""
 import re
 import sys
 from collections import Counter
 
-WORD = re.compile(r"[a-z']+")
+WORD = re.compile(r"[\w']+")
 
 
 def most_common_words(path: str, limit: int = 5) -> list[tuple[str, int]]:
@@ -226,7 +320,31 @@ if __name__ == "__main__":
     for word, count in most_common_words(path):
         print(f"{word:<8} {count:>4}")
 ```
+
+```
+the         5
+cat         2
+sat         2
+on          2
+mat         2
+```
 </Example>
+
+## When Counter is the wrong tool
+
+`Counter` answers one question: how many times does each item occur? For a different question, use a
+different tool:
+
+| You want | Use |
+|---|---|
+| Which items occur, and not how often | `set(words)` |
+| To add up numbers per name, such as points scored | `defaultdict(int)` |
+| To collect the items that belong to each group | `defaultdict(list)` |
+| Counts for rows that are already in a database | `GROUP BY` in the query |
+
+Memory is the other limit. `Counter` keeps one entry for every *different* item. A text of a million
+words with 20,000 different ones needs 20,000 entries. A stream in which nearly every item is new needs
+nearly as many entries as there are items.
 
 ## Caveats
 
@@ -237,13 +355,21 @@ silently reports zero instead of failing. Use `in` when you need to distinguish 
 </Caveat>
 
 <Caveat title="Counter needs hashable items">
-You can count strings, numbers and tuples. You cannot count lists or dicts directly — convert them
-to tuples first.
+You can count strings, numbers and tuples of them. You cannot count lists or dicts: `Counter([[1], [2]])`
+fails with `TypeError: unhashable type: 'list'`. Convert them to tuples first.
+</Caveat>
+
+<Caveat title="This pattern does not find the words of every script">
+`\w` matches letters, and not the combining marks that Hindi, Bengali and other scripts write vowels
+with. The Hindi word `किताब` comes out as three pieces. For such text, use a library that follows
+Unicode's rules for word boundaries, UAX #29.
 </Caveat>
 
 ## Exercises
 
-1. Print the **least** common five words instead of the most common.
+Start each one from the script in step 5.
+
+1. Print the five **least** common words instead of the most common.
 
 <details>
 <summary>Answer</summary>
@@ -253,22 +379,55 @@ for word, count in counts.most_common()[:-6:-1]:
     print(f"{word:<8} {count:>4}")
 ```
 
-`most_common()` with no argument returns everything, highest first; the slice walks it backwards.
+```
+dog         1
+flat        1
+was         1
+mat         2
+on          2
+```
+
+`most_common()` with no argument returns everything, highest first. The slice walks it backwards and
+stops after five.
 
 </details>
 
-2. Count characters instead of words, ignoring spaces.
+2. Count characters instead of words, ignoring spaces and line breaks.
 
 <details>
 <summary>Answer</summary>
 
 ```python
+with open("sample.txt", encoding="utf-8") as f:
+    text = f.read()
+
 counts = Counter(c for c in text.lower() if not c.isspace())
+print(counts.most_common(3))
+```
+
+```
+[('t', 12), ('a', 8), ('h', 5)]
+```
+
+</details>
+
+3. A word in single quotes, such as `'cat'`, still counts separately from `cat`. Find out why, and fix it.
+
+<details>
+<summary>Answer</summary>
+
+The pattern allows an apostrophe anywhere, so it keeps the quotes as part of the word. Strip them from
+both ends, which leaves the one inside `don't` alone:
+
+```python
+words = [word.strip("'") for word in words]
 ```
 
 </details>
 
 ## What to learn next
 
+- [The collections cheatsheet](/languages/python/stdlib/collections/collections/) — `Counter` beside the
+  other containers in the module
 - `collections.defaultdict` — when you are accumulating something other than counts
 - `Counter` arithmetic — `+`, `-`, `&` and `|` combine counters directly

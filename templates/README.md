@@ -1,6 +1,6 @@
 # Authoring templates
 
-One per page type. Copy, or use `wefik new <type> <path>` which scaffolds a schema-valid page with
+One per page type. Use `pnpm wefik new <type> <path>`, which scaffolds a schema-valid page with
 today's date and your handle filled in.
 
 | Template | Type | Spec |
@@ -21,8 +21,8 @@ today's date and your handle filled in.
 
 ## While writing
 
-- `wefik validate <file>` for fast feedback
-- `wefik grade --explain <page-id>` tells you exactly which criteria you have not met
+- `pnpm wefik validate <file>` for fast feedback
+- `pnpm wefik grade --explain <page-id>` tells you exactly which criteria you have not met
 - Leave `status: draft` until it is ready. Do not set `confidence: verified` yourself
 
 ## The fields authors get wrong

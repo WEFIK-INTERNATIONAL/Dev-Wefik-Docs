@@ -1,0 +1,15 @@
+---
+import SearchBox from '@/components/site/SearchBox.astro';
+import StartSearch from '@/components/site/StartSearch.astro';
+import { t } from '@/i18n/en.ts';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={t.search} description={t.searchDocs} url="/search/" search="inline" noindex>
+  <main id="content" class="narrow" tabindex="-1">
+    <h1>{t.search}</h1>
+    <noscript><p>{t.searchNoScript} <a href="/">{t.domains}</a></p></noscript>
+    <SearchBox page />
+    <StartSearch />
+  </main>
+</BaseLayout>

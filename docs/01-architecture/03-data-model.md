@@ -69,7 +69,7 @@ Properties, which are the whole point:
 
 ### Source
 A provenance record. Fields: `type` (spec | rfc | source-code | release-notes | vendor-doc |
-openly-licensed-corpus), `url`, `pinned_ref`, `title`, `licence`, `attribution`, `accessed`.
+openly-licensed-corpus | standard), `url`, `pinned_ref`, `title`, `licence`, `attribution`, `accessed`.
 Must resolve to an entry in [`../../sources/registry.yaml`](../../sources/registry.yaml).
 
 ### CompatRow

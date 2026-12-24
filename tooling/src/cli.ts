@@ -1,0 +1,208 @@
+/** The `wefik` command. See tooling/README.md for commands, codes and exit statuses. */
+import { existsSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { joinParts } from './assemble.ts';
+import { checkBudget, countFiles, FILES_PER_PROJECT, OFFLINE_LIMIT, weighOffline } from './budget.ts';
+import { verifyExamples } from './examples.ts';
+import { gradePage } from './grade/grade.ts';
+import { loadCorpus } from './lib/corpus.ts';
+import { ConfigError, findRoot } from './lib/root.ts';
+import { checkBuiltLinks, checkExternalLinks, checkMarkdownLinks } from './links.ts';
+import { scaffold } from './new.ts';
+import { createStaticServer } from './serve.ts';
+import { smoke } from './smoke.ts';
+import { checkDependencies } from './validate/dependencies.ts';
+import { checkRegistry } from './validate/registry.ts';
+import { checkPage, checkTaxonomy, type Finding } from './validate/rules.ts';
+
+const HELP = `Usage: wefik <command>
+
+  validate [path]                  schema, frontmatter and body rules
+  taxonomy check                   topics, tags, targets, related[], universes
+  sources check                    registry entries, pinned_ref, licence_verified
+  licence check                    mode D guard, attribution, dependency licences
+  links --internal | --external    link integrity, or liveness of cited sources
+  verify:examples [path] [--mode]  run or parse every code sample
+  budget                           payload budgets and file count on dist/
+  assemble <directory>...          join builds of parts of the site into dist/
+  grade [--explain] [page-id]      quality grade, and what each page still needs
+  new <type> <topic-path>          scaffold a valid page
+  serve [--port=4321]              serve dist/ with its headers and redirects
+  smoke <url>                      check a live deployment
+
+Exit status: 0 pass, 1 failure, 2 configuration, 3 licence violation, 4 budget breach`;
+
+const { values: flags, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    internal: { type: 'boolean' },
+    external: { type: 'boolean' },
+    explain: { type: 'boolean' },
+    mode: { type: 'string' },
+    domain: { type: 'string' },
+    handle: { type: 'string' },
+    port: { type: 'string' },
+    help: { type: 'boolean', short: 'h' },
+  },
+});
+
+/** Prints findings by file and returns the exit status they call for. */
+function report(findings: Finding[], passed: string): number {
+  const byFile = Map.groupBy(findings, (finding) => finding.file);
+  for (const [file, items] of byFile) {
+    console.log(`\n${file}`);
+    for (const { level, code, line, message } of items) {
+      const where = line ? `:${line}` : '';
+      console.log(`  ${level === 'error' ? 'error  ' : 'warning'} ${(code + where).padEnd(12)} ${message.replaceAll('\n', '\n      ')}`);
+      if (process.env.GITHUB_ACTIONS) {
+        console.log(`::${level} file=${file}${line ? `,line=${line}` : ''},title=${code}::${message.replaceAll('%', '%25').replaceAll('\n', '%0A')}`);
+      }
+    }
+  }
+  const errors = findings.filter((finding) => finding.level === 'error');
+  const warnings = findings.length - errors.length;
+  const notes = warnings ? `, ${warnings} warning${warnings > 1 ? 's' : ''}` : '';
+  console.log(`${findings.length ? '\n' : ''}${errors.length ? `FAIL  ${errors.length} error${errors.length > 1 ? 's' : ''}` : `ok    ${passed}`}${notes}`);
+  if (errors.some((finding) => finding.code.startsWith('LC'))) return 3;
+  if (errors.some((finding) => finding.code.startsWith('PB'))) return 4;
+  return errors.length ? 1 : 0;
+}
+
+/** Repository-relative form of a path the user typed, wherever they typed it. */
+const repoPath = (root: string, path: string) => relative(root, resolve(process.cwd(), path));
+
+async function main(): Promise<number> {
+  const [command = '', ...rest] = positionals;
+  if (flags.help || !command) {
+    console.log(HELP);
+    return command || flags.help ? 0 : 2;
+  }
+  const root = findRoot();
+  const dist = join(root, 'dist');
+  const needDist = () => {
+    if (!existsSync(join(dist, 'index.html'))) throw new ConfigError('dist/ is not built. Run pnpm build first');
+  };
+  const pageFindings = (corpus = loadCorpus(root)) => corpus.pages.flatMap((page) => checkPage(corpus, page));
+
+  switch (command === 'validate' || !['taxonomy', 'sources', 'licence'].includes(command) ? command : `${command} ${rest[0] ?? ''}`) {
+    case 'validate': {
+      const corpus = loadCorpus(root);
+      const only = rest.map((path) => repoPath(root, path));
+      const pages = corpus.pages.filter((page) => !only.length || only.some((path) => page.file.startsWith(path)));
+      if (!pages.length) throw new ConfigError(`No pages under ${rest.join(', ') || 'content/'}`);
+      return report(pages.flatMap((page) => checkPage(corpus, page)), `${pages.length} page${pages.length > 1 ? 's' : ''} valid`);
+    }
+    case 'taxonomy check': {
+      const corpus = loadCorpus(root);
+      const { topics, tags, targets, universes } = corpus.vocab;
+      const findings = [
+        ...checkTaxonomy(corpus),
+        ...pageFindings(corpus).filter((f) => /^(FM00[5-9]|CV00[123]|UR)/.test(f.code)),
+      ];
+      return report(findings, `${topics.size} topics, ${tags.size} tags, ${targets.size} targets, ${universes.size} universes`);
+    }
+    case 'sources check': {
+      const corpus = loadCorpus(root);
+      const all = [...corpus.vocab.sources.values()];
+      const waiting = all.filter((source) => !source.licence_verified);
+      const modes = Map.groupBy(all, (source) => source.mode);
+      console.log(`${all.length} sources: ${[...modes].sort().map(([mode, items]) => `mode ${mode} × ${items.length}`).join(', ')}`);
+      if (waiting.length) console.log(`Waiting for a person to read the licence, so no published page may cite them: ${waiting.map((source) => source.id).join(', ')}`);
+      const findings = [
+        ...checkRegistry(corpus),
+        ...pageFindings(corpus).filter((f) => ['FM003', 'FM004', 'LC002'].includes(f.code)),
+      ];
+      return report(findings, `registry is sound, ${all.length - waiting.length} of ${all.length} licences verified`);
+    }
+    case 'licence check': {
+      const { packages, found } = checkDependencies(root);
+      const findings = [...pageFindings().filter((f) => /^(LC|FM016)/.test(f.code)), ...found];
+      return report(findings, `no blocked licence in ${packages} dependencies, no reference-only source cited`);
+    }
+    case 'links': {
+      if (flags.external) {
+        const { checked, found } = await checkExternalLinks(loadCorpus(root));
+        return report(found, `${checked} external links answer`);
+      }
+      const markdown = checkMarkdownLinks(root);
+      const built = existsSync(join(dist, 'index.html')) ? checkBuiltLinks(dist) : undefined;
+      return report(
+        [...markdown.found, ...(built?.found ?? [])],
+        `${markdown.checked} Markdown links${built ? `, ${built.checked} links across ${built.pages} built pages` : ' (dist/ is not built, so rendered links were not checked)'}`,
+      );
+    }
+    case 'verify:examples': {
+      const path = rest[0] && repoPath(root, rest[0]);
+      const { ran, parsed, excused, unchecked, found } = verifyExamples(loadCorpus(root), { path, mode: flags.mode });
+      const other = Object.entries(unchecked).map(([lang, n]) => `${n} ${lang}`).join(', ');
+      return report(found, `${ran} ran, ${parsed} parsed, ${excused} marked not verifiable with a reason${other ? `. No parser for: ${other}` : ''}`);
+    }
+    case 'budget': {
+      needDist();
+      const { weights, found } = checkBudget(dist);
+      const kb = (n: number) => (n / 1024).toFixed(1).padStart(6);
+      console.log(`${'KB gzipped'.padEnd(66)} html    css     js  allJs  fonts images  total  reqs`);
+      for (const w of weights) {
+        console.log(`${`${w.type}  ${w.page}`.slice(0, 64).padEnd(64)}${[w.html, w.css, w.js, w.allJs, w.fonts, w.images, w.total].map(kb).join(' ')} ${String(w.requests).padStart(5)}`);
+      }
+      const files = countFiles(dist, [...loadCorpus(root).vocab.domains.keys()]);
+      console.log(`\n${files.total} files, of the ${FILES_PER_PROJECT} one Cloudflare project can hold: ${files.parts.map(([part, n]) => `${part} ${n}`).join(', ')}`);
+      const offline = weighOffline(dist);
+      console.log(`${kb(offline.size).trim()} KB saved for offline use on a first visit, of ${OFFLINE_LIMIT / 1024}`);
+      return report([...found, ...files.found, ...offline.found], `${weights.length} pages within budget`);
+    }
+    case 'assemble': {
+      if (!rest.length) throw new ConfigError('Usage: wefik assemble <directory>...');
+      const files = joinParts(rest.map((path) => resolve(path)), dist, [...loadCorpus(root).vocab.domains.keys()], process.env.WEFIK_ENV === 'preview');
+      // Loaded here because only this command needs the search indexer.
+      const { finish } = await import('../../src/integration.ts');
+      console.log(`Joined ${files} files into dist/: ${await finish(dist)}`);
+      return 0;
+    }
+    case 'grade': {
+      const corpus = loadCorpus(root);
+      const pages = corpus.pages.filter((page) =>
+        (!rest.length || rest.includes(page.data.id)) && (!flags.domain || page.data.domain === flags.domain));
+      if (!pages.length) throw new ConfigError(`No page matches ${rest.join(', ') || flags.domain || 'content/'}`);
+      const grades = pages.map((page) => gradePage(corpus, page));
+      for (const { page, level, missing, judgement } of grades) {
+        console.log(`${level.padEnd(12)} ${page.data.id ?? page.file}${flags.explain ? '' : `  (${missing.length} to do)`}`);
+        if (!flags.explain) continue;
+        for (const task of missing) console.log(`  - ${task}`);
+        for (const item of judgement) console.log(`  ? a person confirms: ${item}`);
+      }
+      const count = Map.groupBy(grades, (grade) => grade.level);
+      console.log(`\n${['reference', 'publishable', 'stub', 'draft'].map((level) => `${count.get(level as never)?.length ?? 0} ${level}`).join(', ')}`);
+      return 0;
+    }
+    case 'new': {
+      const file = scaffold(root, rest[0], rest[1], flags.handle);
+      console.log(`Created ${file}\n\nGather your primary sources before you write, then run:\n  pnpm wefik validate ${file}`);
+      return 0;
+    }
+    case 'serve': {
+      needDist();
+      const port = Number(flags.port ?? 4321);
+      await new Promise<void>((done, fail) => createStaticServer(dist).once('error', fail).listen(port, '127.0.0.1', done));
+      console.log(`Serving dist/ on http://localhost:${port}/`);
+      return new Promise(() => {});
+    }
+    case 'smoke': {
+      const origin = URL.parse(rest[0] ?? '')?.origin;
+      if (!origin) throw new ConfigError('Usage: wefik smoke https://staging.dev.wefik.in');
+      const { checked, found } = await smoke(loadCorpus(root), origin);
+      return report(found, `${checked} addresses on ${origin} answer as they should`);
+    }
+    default:
+      throw new ConfigError(`Unknown command "${positionals.join(' ')}"\n\n${HELP}`);
+  }
+}
+
+try {
+  process.exitCode = await main();
+} catch (error) {
+  if (!(error instanceof ConfigError)) throw error;
+  console.error(error.message);
+  process.exitCode = 2;
+}

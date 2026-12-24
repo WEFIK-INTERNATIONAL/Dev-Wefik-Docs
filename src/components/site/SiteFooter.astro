@@ -1,0 +1,15 @@
+---
+import { t } from '@/i18n/en.ts';
+import { REPO, WEFIK } from '@/lib/site.ts';
+---
+
+<footer class="site-footer">
+  <p>{t.footerProject} <a href={WEFIK}>wefik.in</a></p>
+  <p>{t.footerLicence}</p>
+  <ul>
+    <li><a href="/attribution/">{t.attribution}</a></li>
+    <li><a href="/accessibility/">{t.accessibility}</a></li>
+    <li><a href="/theme/">{t.themeTitle}</a></li>
+    <li><a href={REPO}>{t.sourceCode}</a></li>
+  </ul>
+</footer>

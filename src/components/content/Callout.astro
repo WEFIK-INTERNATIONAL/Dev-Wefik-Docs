@@ -1,0 +1,22 @@
+---
+/** Base for every labelled aside. Meaning is carried by the symbol and the word, not the colour. */
+import ConfidenceBadge from '../page/ConfidenceBadge.astro';
+interface Props {
+  kind: 'caveat' | 'security' | 'performance' | 'checkpoint';
+  symbol: string;
+  label: string;
+  title?: string;
+  confidence?: string;
+}
+const { kind, symbol, label, title, confidence } = Astro.props;
+---
+
+<div class={`callout callout-${kind}`} role="note" aria-label={title ? `${label}: ${title}` : label}>
+  <p class="callout-label">
+    <span aria-hidden="true">{symbol}</span>
+    <strong>{label}</strong>
+    {title && <span class="callout-title">{title}</span>}
+    <ConfidenceBadge level={confidence} />
+  </p>
+  <slot />
+</div>

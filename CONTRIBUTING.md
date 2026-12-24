@@ -21,8 +21,8 @@ guess is not: it creates a liability that looks exactly like an asset, and no la
 
 ## Where to start
 
-The [coverage page](https://dev.wefik.in/coverage) lists gaps ordered by search demand. Or pick a
-rung from the contribution ladder:
+Pick a rung from the contribution ladder. From Phase 1 on, a coverage page will also list the gaps,
+ordered by search demand.
 
 | Rung | Contribution | Time | Why it is useful |
 |---|---|---|---|
@@ -42,10 +42,11 @@ contribution you can make in a coffee break, in a domain you already know.
 
 ```bash
 git checkout -b your-branch
-wefik new reference languages/python/stdlib/collections/counter   # scaffolds a valid page
+pnpm install
+pnpm wefik new reference languages/python/stdlib/collections/counter   # scaffolds a valid page
 # gather your primary sources BEFORE writing
-wefik validate content/reference/.../counter.mdx
-wefik grade --explain reference/languages/python/stdlib/collections/counter
+pnpm wefik validate content/reference/.../counter.mdx
+pnpm wefik grade --explain reference/languages/python/stdlib/collections/counter
 git commit && push && open a PR
 ```
 

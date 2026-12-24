@@ -1,0 +1,82 @@
+/** What pages and layouts need to know about the corpus, on top of the shared tooling. */
+import { gradePage } from '../../tooling/src/grade/grade.ts';
+import { isPublic, loadCorpus, type Corpus, type Page } from '../../tooling/src/lib/corpus.ts';
+import { splitEntity, type Domain, type Topic } from '../../tooling/src/lib/vocab.ts';
+import { inBuild, PREVIEW } from './site.ts';
+
+export type { Page };
+export { pageUrl } from '../../tooling/src/lib/corpus.ts';
+export { isStale } from '../../tooling/src/grade/grade.ts';
+
+let cached: Corpus | undefined;
+/** Cached for a build. The dev server re-reads it, so edits show up without a restart. */
+export const corpus = (): Corpus => (import.meta.env?.DEV ? loadCorpus() : (cached ??= loadCorpus()));
+
+export const isVisible = (page: Pick<Page, 'data'>) => PREVIEW || isPublic(page.data.status);
+export const visiblePages = () => corpus().pages.filter(isVisible);
+/** The visible pages this build renders. Fewer than all of them when it builds only part of the site. */
+export const builtPages = () => visiblePages().filter((page) => inBuild(page.data.domain));
+
+export const topicKey = (page: Page) => `${page.data.domain}/${page.data.topic}`;
+/** Pages in a topic, or anywhere below it. */
+export const pagesUnder = (key: string) =>
+  visiblePages().filter((page) => topicKey(page) === key || topicKey(page).startsWith(`${key}/`));
+
+export interface Crumb {
+  name: string;
+  url: string;
+}
+
+/** Domain, then each topic level down to `path`. */
+export function trail(domain: string, path = ''): Crumb[] {
+  const { domains, topics } = corpus().vocab;
+  const crumbs: Crumb[] = [{ name: domains.get(domain)?.name ?? domain, url: `/${domain}/` }];
+  const parts = path.split('/').filter(Boolean);
+  parts.forEach((slug, i) => {
+    const key = `${domain}/${parts.slice(0, i + 1).join('/')}`;
+    crumbs.push({ name: topics.get(key)?.name ?? slug, url: `/${key}/` });
+  });
+  return crumbs;
+}
+
+export interface EntityRef {
+  id: string;
+  /** The page title when documented, otherwise the name as the entity id spells it. */
+  name: string;
+  /** Where it lives, for a name such as `prototype.map` that says little alone. */
+  context: string;
+  page?: Page;
+}
+
+export function entityRef(id: string): EntityRef {
+  const { topic, name } = splitEntity(id);
+  const page = visiblePages().find((p) => p.data.entities?.includes(id));
+  const [domain = '', ...path] = topic.split('/');
+  const crumbs = trail(domain, path.join('/'));
+  const context = crumbs.slice(1).map((crumb) => crumb.name).reverse().join(', ');
+  return { id, name: page?.data.title ?? name, context, page };
+}
+
+/** Coverage of a topic, or undefined when its entities were never listed (coverage rule C4). */
+export function coverage(key: string): { done: number; total: number } | undefined {
+  const universe = corpus().vocab.universes.get(key);
+  if (!universe) return undefined;
+  const documented = new Set(
+    corpus()
+      .pages.filter((page) => page.data.type === 'reference' && gradePage(corpus(), page).level === 'reference')
+      .flatMap((page) => page.data.entities ?? []),
+  );
+  const done = universe.entities.filter((entity) => documented.has(`${key}#${entity.name}`)).length;
+  return { done, total: universe.universe_size };
+}
+
+export const addDays = (date: string, days: number) =>
+  new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+
+/** Escapes text and renders `inline code`, the only markup table cells written in YAML support. */
+export const inlineCode = (text: string) =>
+  text
+    .replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+export type { Domain, Topic };

@@ -1,0 +1,17 @@
+---
+import { t } from '@/i18n/en.ts';
+import type { Crumb } from '@/lib/data.ts';
+interface Props {
+  crumbs: Crumb[];
+  /** Name of the page itself, shown last without a link. */
+  current?: string;
+}
+const { crumbs, current } = Astro.props;
+---
+
+<nav class="breadcrumb" aria-label={t.breadcrumb} data-pagefind-ignore>
+  <ol>
+    {crumbs.map((crumb) => <li><a href={crumb.url}>{crumb.name}</a></li>)}
+    {current && <li aria-current="page">{current}</li>}
+  </ol>
+</nav>

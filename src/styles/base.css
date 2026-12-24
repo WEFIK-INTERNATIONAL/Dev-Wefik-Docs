@@ -1,0 +1,438 @@
+/* Elements, page frame and navigation. Values come from tokens.css; logical properties only. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-block-start: calc(var(--layout-header-h) + var(--space-4));
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  /* Inter draws => as an arrow and 3x4 as 3×4. A reference has to show the characters that are there. */
+  font-variant-ligatures: no-contextual;
+  line-height: var(--leading-normal);
+  /* Not "anywhere": that would let a table squeeze a column until every word breaks. */
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin-block: var(--space-section) var(--space-3);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+h1 {
+  margin-block: var(--space-1) var(--space-2);
+  font-size: var(--text-2xl);
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+h3 {
+  margin-block-start: var(--space-8);
+  font-size: var(--text-lg);
+}
+
+p,
+ul,
+ol,
+dl {
+  margin-block: 0 var(--space-4);
+}
+
+ul,
+ol {
+  padding-inline-start: var(--space-6);
+}
+
+li {
+  margin-block-end: var(--space-1);
+}
+
+a {
+  color: var(--color-link);
+  text-decoration-thickness: var(--border-width);
+  text-underline-offset: var(--space-1);
+}
+
+a:hover {
+  color: var(--color-brand-hover);
+}
+
+.prose a:visited {
+  color: var(--color-link-visited);
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+:not(pre) > code {
+  padding-inline: calc(var(--space-1) / 2);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-code);
+}
+
+input:not([type='checkbox']),
+select,
+button {
+  min-block-size: var(--space-8);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-text-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+button {
+  background: var(--color-bg-subtle);
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--color-text-muted);
+}
+
+:focus-visible {
+  /* The outline shows in forced-colours mode, which removes shadows. */
+  outline: var(--border-width-strong) solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  inline-size: var(--space-px);
+  block-size: var(--space-px);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: var(--z-skip-link);
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+
+.site-header {
+  position: sticky;
+  z-index: var(--z-header);
+  inset-block-start: 0;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  block-size: var(--layout-header-h);
+  padding-inline: var(--layout-gutter);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.wordmark {
+  flex-shrink: 0;
+  overflow: hidden;
+  color: var(--color-text);
+}
+
+.wordmark svg {
+  display: block;
+  block-size: var(--text-sm);
+  inline-size: auto;
+}
+
+.site-header button,
+.site-header input {
+  min-block-size: var(--space-8);
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.site-search {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  min-inline-size: 0;
+}
+
+.site-search input {
+  flex: 0 1 calc(var(--layout-nav-width) * 1.5);
+  min-inline-size: 0;
+}
+
+.theme-switch {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+/* One button shows: the one that would change something. */
+.to-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .to-dark {
+    display: none;
+  }
+
+  :root:not([data-theme='light']) .to-light {
+    display: block;
+  }
+}
+
+[data-theme='dark'] .to-dark {
+  display: none;
+}
+
+[data-theme='dark'] .to-light {
+  display: block;
+}
+
+/* ── Frame ──────────────────────────────────────────────────────────── */
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: calc(var(--layout-nav-width) + var(--layout-content-max) + var(--layout-toc-width));
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+main {
+  min-inline-size: 0;
+  padding-block: var(--space-4) var(--space-16);
+}
+
+.narrow {
+  max-inline-size: calc(var(--measure-prose) + 2 * var(--layout-gutter));
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+.narrow > table {
+  margin-block-end: var(--space-4);
+}
+
+.prose > :is(p, ul, ol, dl, h2, h3, h4, details, .callout, .returns, .steps),
+.page-header,
+.lead {
+  max-inline-size: var(--measure-prose);
+}
+
+.toc {
+  display: none;
+  font-size: var(--text-sm);
+}
+
+.menu {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  inset-block: var(--layout-header-h) 0;
+  inset-inline: 0 auto;
+  overflow-y: auto;
+  inline-size: min(100%, calc(var(--layout-nav-width) + var(--space-16)));
+  block-size: auto;
+  max-block-size: none;
+  margin: 0;
+  padding: var(--space-4) var(--layout-gutter);
+  border: 0;
+  border-inline-end: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.menu ul,
+.toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu :is(li, details) {
+  margin: 0;
+}
+
+.menu ul ul,
+.menu details > ul {
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--space-2);
+  border-inline-start: var(--border-width) solid var(--color-border);
+}
+
+.menu a,
+.menu summary,
+.toc a {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.menu summary {
+  display: list-item;
+  list-style-position: inside;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.menu a:hover,
+.menu summary:hover,
+.toc a:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-text);
+}
+
+.menu [aria-current='page'] {
+  background: var(--color-bg-subtle);
+  color: var(--color-link);
+  font-weight: var(--weight-semibold);
+}
+
+.menu-title {
+  margin-block: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.menu-title a {
+  color: var(--color-text);
+}
+
+.toc-list [data-depth='3'] {
+  padding-inline-start: var(--space-3);
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-6) var(--layout-gutter);
+  border-block-start: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.site-footer p,
+.site-footer ul {
+  margin: 0;
+}
+
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+@media (width < 480px) {
+  .site-header {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  .site-search input {
+    display: none;
+  }
+
+  /* Leaves "Dev Docs", the short form of the name: WEFIK and the space after it are 4.25 heights wide. */
+  .wordmark svg {
+    margin-inline-start: calc(var(--text-sm) * -4.25);
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+  }
+
+  .page,
+  .narrow {
+    padding-inline: var(--space-4);
+  }
+}
+
+@media (width >= 1024px) {
+  .menu-button,
+  .menu-toc {
+    display: none;
+  }
+
+  .page {
+    grid-template-columns: var(--layout-nav-width) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  /* The same element as the small-screen popover, laid out as a sidebar. */
+  .menu {
+    position: sticky;
+    display: block;
+    z-index: var(--z-base);
+    inset-block: var(--layout-header-h) auto;
+    align-self: start;
+    inline-size: auto;
+    max-block-size: calc(100dvh - var(--layout-header-h));
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+    padding-inline: 0 var(--space-4);
+  }
+}
+
+@media (width >= 1280px) {
+  .page:not(.page-full) {
+    grid-template-columns: var(--layout-nav-width) minmax(0, 1fr) var(--layout-toc-width);
+  }
+
+  .toc {
+    position: sticky;
+    display: block;
+    inset-block-start: var(--layout-header-h);
+    align-self: start;
+    overflow-y: auto;
+    max-block-size: calc(100dvh - var(--layout-header-h));
+    padding-block: var(--space-4);
+  }
+
+  /* Highlights the section in view where the browser supports it, with no script. */
+  .toc-list {
+    scroll-target-group: auto;
+  }
+
+  .toc-list a:target-current {
+    color: var(--color-link);
+    font-weight: var(--weight-semibold);
+  }
+}

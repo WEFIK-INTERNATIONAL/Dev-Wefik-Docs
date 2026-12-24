@@ -1,0 +1,14 @@
+---
+import { t } from '@/i18n/en.ts';
+import ConfidenceBadge from '../page/ConfidenceBadge.astro';
+interface Props {
+  type: string;
+  confidence?: string;
+}
+const { type, confidence } = Astro.props;
+---
+
+<div class="returns">
+  <p><span class="field">{t.returnType}</span> <code>{type}</code> <ConfidenceBadge level={confidence} /></p>
+  <slot />
+</div>

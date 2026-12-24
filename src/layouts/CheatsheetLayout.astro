@@ -1,0 +1,6 @@
+---
+import PageLayout, { type Props as PageProps } from './PageLayout.astro';
+type Props = PageProps;
+---
+
+<PageLayout {...Astro.props} toc={false}><slot /></PageLayout>

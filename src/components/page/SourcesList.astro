@@ -1,0 +1,28 @@
+---
+import { t } from '@/i18n/en.ts';
+import { corpus, type Page } from '@/lib/data.ts';
+interface Props {
+  page: Page;
+}
+const { sources = [] } = Astro.props.page.data;
+const entries = sources.map((source) => ({ ...source, registry: corpus().vocab.sources.get(source.id) }));
+---
+
+<section aria-labelledby="sources">
+  <h2 id="sources">{t.sources}</h2>
+  {entries.length === 0 && <p>{t.noSources}</p>}
+  <ul class="sources">
+    {
+      entries.map(({ url, pinned_ref, accessed, quote, registry }) => (
+        <li>
+          <a href={url}>{registry?.name}: {pinned_ref}</a>
+          <span class="meta">
+            {registry?.publisher} · {registry?.licence_verified ? registry.licence_claimed : t.licenceUnverified} · {t.accessed(accessed)}
+          </span>
+          {quote && <q>{quote}</q>}
+          {registry?.licence_verified && registry.attribution_required && <span class="meta">{registry.attribution_text}</span>}
+        </li>
+      ))
+    }
+  </ul>
+</section>

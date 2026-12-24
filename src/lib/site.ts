@@ -1,0 +1,17 @@
+export const SITE = 'https://dev.wefik.in';
+/** The organisation that publishes the site. */
+export const WEFIK = 'https://www.wefik.in/';
+export const REPO = 'https://github.com/WEFIK-INTERNATIONAL/Dev-Wefik-Docs';
+
+/**
+ * Preview builds include drafts and pages in review, and ask not to be indexed. Production is the
+ * default, so forgetting a flag can never publish an unverified page.
+ */
+export const PREVIEW = process.env.WEFIK_ENV === 'preview';
+
+/**
+ * The parts of the site to build, as in WEFIK_SHARD=languages,protocols. The part `site` is every page
+ * outside a domain. Unset means all of it. `wefik assemble` joins the parts.
+ */
+export const PARTS = process.env.WEFIK_SHARD ? process.env.WEFIK_SHARD.split(',') : undefined;
+export const inBuild = (part: string) => !PARTS || PARTS.includes(part);

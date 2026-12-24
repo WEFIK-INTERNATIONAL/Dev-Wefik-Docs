@@ -1,0 +1,18 @@
+packages:
+  - '.'
+  - tooling
+
+# Lets `VAR=value command` scripts run on Windows too.
+shellEmulator: true
+
+# esbuild ships its binary as an optional dependency; its install script is only an optimisation.
+allowBuilds:
+  esbuild: false
+
+overrides:
+  # The site has no raster images. Dropping sharp also drops the LGPL libvips binaries.
+  sharp: '-'
+
+# Fail instead of silently exempting a dependency that was published too recently to trust.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true

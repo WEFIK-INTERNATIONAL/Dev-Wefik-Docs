@@ -1,0 +1,17 @@
+---
+import CopyButtons from '@/components/site/CopyButtons.astro';
+import { t } from '@/i18n/en.ts';
+import { inlineCode } from '@/lib/data.ts';
+import PageLayout, { type Props as PageProps } from './PageLayout.astro';
+type Props = PageProps;
+const { outcomes = [], estimated_minutes: minutes } = Astro.props.page.data;
+---
+
+<PageLayout {...Astro.props}>
+  <div slot="lead" class="lead">
+    <p><strong>{t.outcomes}</strong>{minutes && <span class="meta"> {t.minutes(minutes)}</span>}</p>
+    <ul>{outcomes.map((outcome) => <li set:html={inlineCode(outcome)} />)}</ul>
+  </div>
+  <slot />
+  <CopyButtons slot="scripts" />
+</PageLayout>

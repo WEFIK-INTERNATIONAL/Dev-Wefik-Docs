@@ -26,8 +26,8 @@
 
 ## Self-check
 
-- [ ] `wefik validate` passes
-- [ ] `wefik grade --explain` reviewed, and I know which criteria this page does not meet
+- [ ] `pnpm wefik validate` passes
+- [ ] `pnpm wefik grade --explain` reviewed, and I know which criteria this page does not meet
 - [ ] The first sentence answers the question the title asks
 - [ ] Each section makes sense quoted on its own, without the rest of the page
 - [ ] Examples run — **I ran them**

@@ -1,7 +1,8 @@
 # Sources
 
 [`registry.yaml`](registry.yaml) is the licence gate. CI rejects any `sources[].id` in page
-frontmatter that does not resolve here **and** is not `licence_verified: true`.
+frontmatter that does not resolve here, and any page that is not a draft and cites an entry that is
+not `licence_verified: true`.
 
 ## Current status: seed template, nothing verified
 

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 344" role="img" aria-labelledby="cache-decision-title" font-size="14">
+  <title id="cache-decision-title">How a cache decides what to do with a response</title>
+  <defs>
+    <marker id="cache-decision-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 8 4 0 8z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <rect x="1" y="1" width="216" height="56" rx="6"/>
+    <rect x="1" y="101" width="216" height="56" rx="6"/>
+    <rect x="1" y="201" width="216" height="56" rx="6"/>
+    <g marker-end="url(#cache-decision-arrow)">
+      <path d="M109 57v42"/>
+      <path d="M109 157v42"/>
+      <path d="M109 257v42"/>
+      <path d="M217 29h48"/>
+      <path d="M217 129h48"/>
+      <path d="M217 229h48"/>
+    </g>
+  </g>
+  <g fill="currentColor">
+    <g text-anchor="middle">
+      <text x="109" y="34">1. May it be stored?</text>
+      <text x="109" y="125">2. May the copy be reused</text>
+      <text x="109" y="143">without asking?</text>
+      <text x="109" y="225">3. May a stale copy be</text>
+      <text x="109" y="243">served meanwhile?</text>
+      <text x="109" y="320" font-weight="600">Revalidate, then serve</text>
+    </g>
+    <text x="118" y="83">yes</text>
+    <text x="118" y="183">no</text>
+    <text x="118" y="283">no</text>
+    <text x="231" y="21">no</text>
+    <text x="229" y="121">yes</text>
+    <text x="229" y="221">yes</text>
+    <g font-weight="600">
+      <text x="272" y="34">Not cached</text>
+      <text x="272" y="134">Serve it</text>
+      <text x="272" y="225">Serve it, and</text>
+      <text x="272" y="243">revalidate behind</text>
+    </g>
+  </g>
+</svg>

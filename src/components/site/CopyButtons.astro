@@ -1,0 +1,22 @@
+---
+/** Copy buttons for page types whose budget allows a script. JS budget: 1 KB. */
+import { t } from '@/i18n/en.ts';
+---
+
+<p id="copy-status" class="visually-hidden" role="status" data-label={t.copy} data-name={t.copyName} data-done={t.copied}></p>
+<script>
+  const status = document.querySelector<HTMLElement>('#copy-status')!;
+  for (const block of document.querySelectorAll('.code:not([data-output])')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.textContent = status.dataset.label!;
+    button.setAttribute('aria-label', status.dataset.name!);
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(block.querySelector('pre')!.innerText);
+      status.textContent = status.dataset.done!;
+      setTimeout(() => (status.textContent = ''), 2000);
+    });
+    block.append(button);
+  }
+</script>

@@ -1,0 +1,21 @@
+---
+/** Wraps every fenced block. The fence's own markup, highlighted at build time, is the slot. */
+import { t } from '@/i18n/en.ts';
+interface Props {
+  'data-language'?: string;
+  'data-output'?: string;
+}
+const NAMES: Record<string, string> = {
+  js: 'JavaScript', ts: 'TypeScript', python: 'Python', bash: 'Shell', http: 'HTTP', json: 'JSON', sql: 'SQL', yaml: 'YAML',
+};
+const { 'data-language': language = 'plaintext', 'data-output': output } = Astro.props;
+const regions = (Astro.locals.regions ??= { code: 0, table: 0 });
+const n = ++regions.code;
+const plain = ['plaintext', 'text', 'txt'].includes(language);
+const name = NAMES[language] ?? (plain ? 'Plain text' : language);
+---
+
+<div class="code" data-output={output}>
+  {output ? <p class="code-label">{t.output}</p> : !plain && <p class="code-label">{name}</p>}
+  <pre role="region" aria-label={output ? t.outputRegion(n) : t.codeRegion(name, n)} tabindex="0" translate="no" data-language={language}><slot /></pre>
+</div>

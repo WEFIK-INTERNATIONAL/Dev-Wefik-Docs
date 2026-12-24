@@ -80,7 +80,9 @@ All must pass:
 - [ ] All CI gates blocking and green
 - [ ] Tier 1 search returns the right page as rank 1 for each seed entity's exact name
 - [ ] Symbol search works (`=>`, `::`, `?.` resolve to their entities)
-- [ ] Reference pages ship **0 KB of JavaScript** — verified in the built output
+- [ ] Reference pages run **≤ 2 KB of JavaScript: service-worker registration and the search-dialog
+  opener only, no framework runtime** — `wefik budget` asserts the list, not only the size
+  ([ADR-0012](../../adr/0012-content-page-script.md))
 - [ ] Performance budgets met on every seed page
 - [ ] Lighthouse accessibility 100 on every seed page
 - [ ] axe: zero serious or critical violations

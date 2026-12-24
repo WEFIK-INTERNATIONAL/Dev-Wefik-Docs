@@ -30,7 +30,8 @@ excludes readers is not a knowledge base.
 - Visible focus indicator on every focusable element, ≥ 3:1 against both adjacent colours
 - No keyboard traps
 - Logical tab order; no positive `tabindex`
-- Shortcuts (`/`, `k`) do not fire while a text input has focus, and are documented
+- Shortcuts (`/`, `k`, `g` `d`) do not fire while a text input has focus, are documented on the
+  accessibility page, and can be turned off there (WCAG 2.1.4)
 - Search dialog: focus trapped while open, `Esc` closes, focus returns to the trigger
 
 ### Colour and contrast

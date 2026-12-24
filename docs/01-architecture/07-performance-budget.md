@@ -17,8 +17,8 @@ Measured on the built artefact, on a simulated mid-tier mobile device over throt
 |---|---|---|
 | **HTML per page** | ≤ 60 KB gzipped | Includes inlined critical CSS |
 | **CSS total** | ≤ 20 KB gzipped | All of it, every page |
-| **JS on a reference page** | ≤ 0 KB | Zero. Reference pages ship no JavaScript |
-| **JS on pages with islands** | ≤ 35 KB gzipped | Search, compat filter, version switcher |
+| **JS a reference page runs** | ≤ 2 KB gzipped, inline | Offline support and the search opener, nothing else ([ADR-0012](../../adr/0012-content-page-script.md), until 2027-06-30) |
+| **All JS a page can load** | ≤ 35 KB gzipped | Including what loads on request: search, compat filter, version switcher |
 | **Fonts** | ≤ 60 KB total, self-hosted, subset | No external font requests, ever |
 | **Images per page** | ≤ 100 KB | Diagrams are SVG; SVG counts here |
 | **Total page weight (p95)** | ≤ 200 KB gzipped | Everything |
@@ -30,9 +30,10 @@ Measured on the built artefact, on a simulated mid-tier mobile device over throt
 | **Lighthouse Performance** | ≥ 95 | Median across a sampled page set |
 | **Lighthouse Accessibility** | 100 | Hard requirement, no exceptions |
 
-**"Zero JS on reference pages" is the load-bearing line in this table.** It is achievable because
-Astro's default is zero, and it keeps the most-visited page type structurally fast. Every
-proposal to add interactivity to reference pages is measured against it.
+**The limit on reference pages is the load-bearing line in this table.** Astro's default is zero, and
+staying within 2 KB of a named list keeps the most-visited page type structurally fast. Every
+proposal to add interactivity to reference pages is measured against it. `wefik budget` checks which
+scripts run as well as how large they are.
 
 ## Soft budgets — warn, review at phase gate
 
@@ -50,11 +51,11 @@ Different types have genuinely different needs:
 
 | Type | HTML | JS | Rationale |
 |---|---|---|---|
-| Reference | ≤ 60 KB | 0 | Dense tables, no interaction needed |
-| Concept | ≤ 60 KB | 0 | Prose and diagrams |
-| Guide | ≤ 50 KB | 0 | Steps and code |
+| Reference | ≤ 60 KB | ≤ 2 KB | Dense tables, no interaction needed |
+| Concept | ≤ 60 KB | ≤ 2 KB | Prose and diagrams |
+| Guide | ≤ 50 KB | ≤ 2 KB | Steps and code |
 | Tutorial | ≤ 70 KB | ≤ 15 KB | Progress indicator only |
-| Recipe | ≤ 40 KB | 0 | Short by nature |
+| Recipe | ≤ 40 KB | ≤ 2 KB | Short by nature |
 | Cheatsheet | ≤ 80 KB | ≤ 10 KB | Dense by design; optional filter |
 
 ## Enforcement

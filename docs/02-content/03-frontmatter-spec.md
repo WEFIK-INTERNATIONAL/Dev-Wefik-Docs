@@ -178,8 +178,10 @@ See [`06-versioning-and-compat.md`](06-versioning-and-compat.md). Each `compat.t
 | `until` | version \| `null` | — — removal version |
 | `partial` | boolean | — |
 | `flags` | string[] | — — required flags/feature gates |
+| `prefix` | string | — — required vendor prefix |
 | `notes` | string | — |
 | `source` | source id | — — overrides page-level source for this row |
+| `verified_against` | version | — — what this row was checked against |
 
 ### Relationships
 

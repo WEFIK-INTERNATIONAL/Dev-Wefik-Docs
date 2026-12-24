@@ -1,0 +1,32 @@
+---
+/** The state of the subject (legacy, experimental …) and of the page itself (draft, archived …). */
+import { t } from '@/i18n/en.ts';
+import { entityRef, isVisible, corpus, pageUrl, type Page } from '@/lib/data.ts';
+interface Props {
+  page: Page;
+}
+const { data } = Astro.props.page;
+const subject = t.lifecycle[data.lifecycle];
+const replacedBy = (data.related ?? [])
+  .filter((edge) => edge.relation === 'replaced_by' && edge.target.includes('#'))
+  .map((edge) => entityRef(edge.target));
+const newer = corpus().pages.find((page) => page.data.id === data.superseded_by && isVisible(page));
+const own = { draft: [t.draft, t.draftNote], review: [t.review, t.reviewNote], archived: [t.archived, t.archivedNote] }[data.status as string];
+---
+
+{subject && (
+  <p class={`banner banner-${data.lifecycle === 'maintenance' ? 'quiet' : 'warning'}`} data-pagefind-ignore>
+    <strong>{subject[0]}</strong>{` ${subject[1]}`}
+    {replacedBy.map((ref) => (
+      <Fragment>{` ${t.relations.replaced_by}: `}{ref.page ? <a href={pageUrl(ref.page.data)}>{ref.name}</a> : <code>{ref.name}</code>}.</Fragment>
+    ))}
+  </p>
+)}
+{own && (
+  <p class="banner banner-quiet" data-pagefind-ignore><strong>{own[0]}</strong>{` ${own[1]}`}</p>
+)}
+{data.status === 'deprecated-page' && (
+  <p class="banner banner-warning" data-pagefind-ignore>
+    <strong>{t.superseded}</strong>{` ${t.supersededNote} `}{newer ? <a href={pageUrl(newer.data)}>{newer.data.title}</a> : data.superseded_by}.
+  </p>
+)}

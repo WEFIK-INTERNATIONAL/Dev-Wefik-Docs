@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- glyph.svg with its own colours, because a tab icon inherits none. -->
+  <style>path{fill:#16191d}@media (prefers-color-scheme:dark){path{fill:#e6e9ee}}</style>
+  <path d="M.5 4h7l5 24h-7zM14.5 4h3l-5 24h-3zM14.5 4h7l5 24h-7zM28.5 4h3l-5 24h-3z"/>
+</svg>

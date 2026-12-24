@@ -1,0 +1,58 @@
+---
+/**
+ * Stores the theme choice. Content pages have no script to read it, so the service worker writes it
+ * into them. The header's buttons land here and are sent straight back.
+ */
+import { t } from '@/i18n/en.ts';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+const choices = [['system', t.themeSystem], ['light', t.themeLight], ['dark', t.themeDark]];
+---
+
+<BaseLayout title={t.themeTitle} description={t.themeIntro} url="/theme/" noindex>
+  <main id="content" class="narrow" tabindex="-1">
+    <h1>{t.themeTitle}</h1>
+    <p>{t.themeIntro}</p>
+    <form class="choices">
+      {choices.map(([value, label]) => <button name="set" value={value}>{label}</button>)}
+    </form>
+    <p id="theme-status" role="status" data-saved={t.themeSaved} data-failed={t.themeUnavailable}></p>
+    <p><a id="theme-back" href="/" hidden>{t.themeBack}</a></p>
+    <noscript><p>{t.themeUnavailable}</p></noscript>
+  </main>
+</BaseLayout>
+<script>
+  const params = new URLSearchParams(location.search);
+  const choice = params.get('set');
+  const status = document.querySelector<HTMLElement>('#theme-status')!;
+  // Only ever return to a page on this site.
+  const back = new URL(params.get('to') ?? '/theme/', location.origin);
+  const to = back.origin === location.origin ? back.pathname : '/';
+
+  async function save(theme: string) {
+    const prefs = await caches.open('prefs');
+    if (theme === 'system') await prefs.delete('/theme');
+    else await prefs.put('/theme', new Response(theme));
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((done) => navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }));
+    }
+  }
+
+  if (choice && ['system', 'light', 'dark'].includes(choice)) {
+    save(choice).then(
+      () => {
+        if (to !== location.pathname) return location.replace(to);
+        if (choice === 'system') delete document.documentElement.dataset.theme;
+        else document.documentElement.dataset.theme = choice;
+        status.textContent = status.dataset.saved!;
+      },
+      () => {
+        status.textContent = status.dataset.failed!;
+        const link = document.querySelector<HTMLAnchorElement>('#theme-back')!;
+        link.href = to;
+        link.hidden = false;
+      },
+    );
+  }
+</script>

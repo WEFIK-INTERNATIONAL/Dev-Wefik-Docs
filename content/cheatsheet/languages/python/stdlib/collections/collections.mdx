@@ -28,8 +28,13 @@ confidence: unverified
 sources:
   - type: source-code
     id: "cpython"
-    url: "https://github.com/python/cpython/blob/main/Lib/collections/__init__.py"
-    pinned_ref: "Lib/collections/__init__.py"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/collections/__init__.py"
+    pinned_ref: "v3.14.0, Lib/collections/__init__.py"
+    accessed: "2026-12-23"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/collections.rst"
+    pinned_ref: "v3.14.0, Doc/library/collections.rst"
     accessed: "2026-12-23"
 
 covers:
@@ -49,6 +54,9 @@ contributors:
     role: author
 created: "2026-12-23"
 updated: "2026-12-23"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-23"
 ---
 
 import { SyntaxCard } from '@/components';
@@ -62,7 +70,7 @@ import { SyntaxCard } from '@/components';
 | `c.most_common(n)` | Top `n` as `(item, count)` tuples |
 | `c.most_common()` | All, highest first |
 | `c.total()` | Sum of all counts — Python 3.10+ |
-| `c.elements()` | Iterator repeating each item `count` times |
+| `c.elements()` | Iterator repeating each item `count` times; skips counts below 1 |
 | `c.update(iterable)` | Add counts |
 | `c.subtract(iterable)` | Subtract counts; may go negative |
 | `c1 + c2` | Add, dropping non-positive |

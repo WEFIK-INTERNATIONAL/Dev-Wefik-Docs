@@ -41,20 +41,29 @@ confidence: unverified
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://tc39.es/ecma262/#sec-array.prototype.reduce"
-    pinned_ref: "ECMA-262 §23.1.3.24 (Array.prototype.reduce)"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.reduce"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.24 (Array.prototype.reduce)"
+    accessed: "2026-12-23"
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/5.1/#sec-15.4.4.21"
+    pinned_ref: "ECMA-262, edition 5.1, §15.4.4.21 (Array.prototype.reduce)"
     accessed: "2026-12-23"
 
 compat:
   targets:
     - target: ecmascript
       since: "5"
+      source: "ecma262"
     - target: node
-      since: "0.10"
+      since: "0.10.0"
+      source: "bcd"
     - target: deno
       since: "1.0.0"
+      source: "bcd"
     - target: bun
       since: "1.0.0"
+      source: "bcd"
     - target: chrome
       since: "3"
       source: "bcd"
@@ -79,13 +88,16 @@ contributors:
     role: author
 created: "2026-12-23"
 updated: "2026-12-23"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-23"
 ---
 
 import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
 
-`Array.prototype.reduce()` calls a reducer function on each element of the array, from index 0
-upward, passing the result of the previous call as the first argument to the next. It returns the
-final accumulated value.
+`Array.prototype.reduce()` calls a reducer function for the elements of an array in order, from the
+lowest index to the highest, and passes the result of each call to the next one as its first argument.
+It returns the final accumulated value.
 
 <Signature lang="js">
 {`array.reduce(callbackFn)
@@ -99,14 +111,15 @@ array.reduce(callbackFn, initialValue)`}
     type: "(accumulator, currentValue, currentIndex, array) => any"
     required: true
     description: >
-      Called once per element. Its return value becomes the accumulator for
-      the next call.
+      Called once for each element, except the one that serves as the starting accumulator when
+      there is no initialValue. Its return value becomes the accumulator of the next call.
   - name: initialValue
     type: any
     required: false
+    default: none
     description: >
-      The starting accumulator. When omitted, the first element of the array
-      is used as the initial accumulator and iteration starts at index 1.
+      The starting accumulator. When omitted, the first element that is present
+      becomes the accumulator, and the calls start with the element after it.
 </Params>
 
 ### `callbackFn` arguments
@@ -145,7 +158,7 @@ without `callbackFn` being called at all. If the array is empty and `initialValu
     throws: TypeError
     note: >
       There is no value to return and no element to use as the initial
-      accumulator. This is the most common runtime failure with reduce.
+      accumulator. An array that has only empty slots counts as empty here.
 </Errors>
 
 ## Examples
@@ -197,13 +210,19 @@ difference between a correct program and one that fails on an edge case in produ
 
 <Caveat title="The accumulator's type is yours to maintain">
 `reduce()` does not constrain the accumulator's type. Returning the wrong shape from one branch of
-`callbackFn` produces a silently malformed result rather than an error. This is the usual cause of
-`undefined` appearing partway through an accumulation: a code path that forgot to return.
+`callbackFn` produces a silently malformed result rather than an error. A code path that forgets to
+return is an example: the next call receives `undefined` as its accumulator.
+</Caveat>
+
+<Caveat title="Changing the array during the call">
+`reduce()` decides which indexes to visit before it calls `callbackFn` for the first time. Elements you
+add after that are not visited. An element you change before its turn is read with its new value, and one
+you delete before its turn is skipped.
 </Caveat>
 
 <Performance>
-`reduce()` makes one pass over the array and calls `callbackFn` once per element, so it is O(n) in
-the number of elements. Building a new object or array inside `callbackFn` — for example
+`reduce()` makes one pass over the array and calls `callbackFn` at most once per element, so it is O(n)
+in the number of elements. Building a new object or array inside `callbackFn` — for example
 `{ ...acc, [key]: value }` — makes the operation O(n²) in total allocation, because a fresh copy is
 made on every iteration. Mutate the accumulator instead, as in the grouping example above.
 </Performance>

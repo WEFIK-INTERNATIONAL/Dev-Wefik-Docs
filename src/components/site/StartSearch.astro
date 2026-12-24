@@ -1,0 +1,13 @@
+---
+/** Brings the search box in the page to life. The search page runs this at once, other pages on request. */
+---
+
+<script>
+  import { h, hydrate } from 'preact';
+  import Search, { loadSearch } from './Search.tsx';
+
+  // A failure here is not lost: the first search tries again, and says so when it fails too.
+  loadSearch().catch(() => {});
+  const box = document.querySelector<HTMLElement>('#search-box')!;
+  hydrate(h(Search, JSON.parse(box.dataset.props!)), box);
+</script>

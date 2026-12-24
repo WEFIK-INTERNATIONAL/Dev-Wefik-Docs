@@ -1,0 +1,17 @@
+---
+/** Inlines a committed SVG, so it follows the theme and needs no request. */
+interface Props {
+  src: string;
+  alt: string;
+}
+const files = import.meta.glob<string>('/content/**/*.svg', { query: '?raw', import: 'default', eager: true });
+const { src, alt } = Astro.props;
+const svg = files[`/content/${src}`];
+if (!svg) throw new Error(`Diagram file content/${src} does not exist`);
+---
+
+<figure class="diagram">
+  {/* The file may name itself, for use on its own. Here `alt` names it, and one image must not be read out as two. */}
+  <div role="img" aria-label={alt}><Fragment set:html={svg.replace('<svg', '<svg aria-hidden="true"')} /></div>
+  <figcaption><slot /></figcaption>
+</figure>

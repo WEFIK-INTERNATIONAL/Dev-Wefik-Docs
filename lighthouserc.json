@@ -1,0 +1,29 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "pnpm wefik serve --port=4323",
+      "startServerReadyPattern": "Serving",
+      "numberOfRuns": 3,
+      "settings": { "onlyCategories": ["performance", "accessibility"] },
+      "url": [
+        "http://localhost:4323/languages/javascript/builtins/array/reduce/",
+        "http://localhost:4323/protocols/http/caching/cache-control-semantics/",
+        "http://localhost:4323/protocols/http/caching/cache-headers-for-static-assets/",
+        "http://localhost:4323/languages/python/stdlib/collections/counting-with-counter/",
+        "http://localhost:4323/languages/javascript/builtins/array/sum-an-array/",
+        "http://localhost:4323/languages/python/stdlib/collections/collections/",
+        "http://localhost:4323/"
+      ]
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.95, "aggregationMethod": "median" }],
+        "categories:accessibility": ["error", { "minScore": 1 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 1500, "aggregationMethod": "median" }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
+        "total-blocking-time": ["error", { "maxNumericValue": 150, "aggregationMethod": "median" }]
+      }
+    },
+    "upload": { "target": "filesystem", "outputDir": ".lighthouseci/reports" }
+  }
+}

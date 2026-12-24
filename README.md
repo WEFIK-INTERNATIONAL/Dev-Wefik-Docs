@@ -1,12 +1,10 @@
 <div align="center">
 
-# WEFIK Dev Docs
+<h1><img src="assets/brand/wordmark-lockup.svg" alt="WEFIK Dev Docs, dev.wefik.in" width="420"></h1>
 
 **The knowledge layer for software.**
 A single, versioned, machine-readable reference for everything developers need to know —
 from the ancient to the bleeding edge.
-
-`dev.wefik.in`
 
 [Vision](docs/00-vision/00-manifesto.md) ·
 [Architecture](docs/01-architecture/00-overview.md) ·
@@ -24,13 +22,13 @@ This repository is **the plan and the source of truth** for WEFIK Dev Docs — a
 knowledge base intended to be more complete, more current, more trustworthy and far more
 *usable by machines* than the references developers reach for today.
 
-It currently contains **no product code**. It contains the full engineering, content,
-licensing, design, governance and operational plan, written so that a competent engineer —
-human or AI — can read it end to end and start building without asking a single question.
+It contains the full engineering, content, licensing, design, governance and operational plan,
+written so that a competent engineer — human or AI — can read it end to end and start building
+without asking a single question. The plan came first, on purpose. A knowledge base that is wrong
+about its own foundations cannot be fixed later by shipping faster.
 
-Code arrives in Phase 0 (see [the roadmap](docs/08-roadmap/00-roadmap.md)). The plan arrives
-first, on purpose. A knowledge base that is wrong about its own foundations cannot be fixed
-later by shipping faster.
+It also contains what [Phase 0](docs/08-roadmap/01-phase-0-foundation.md) builds: the site, the
+`wefik` command that enforces the rules, and six seed pages that exercise all of it.
 
 ## The one-paragraph pitch
 
@@ -64,7 +62,10 @@ offline archive, a data API, and a retrieval surface built for AI systems.
 | [`content/`](content/) | Seed pages — one worked example of every page type |
 | [`adr/`](adr/) | Architecture Decision Records — decisions that are now binding |
 | [`rfcs/`](rfcs/) | Proposals under discussion |
-| [`tooling/`](tooling/) | `wefik` CLI specification, plus working prototype validators |
+| [`src/`](src/) | The site: Astro layouts, components, styles, search and offline support |
+| [`assets/brand/`](assets/brand/README.md) | The wordmark, glyph and icons, with the rules for using them |
+| [`tooling/`](tooling/) | The `wefik` command: validation, example runner, budgets, grading, scaffolding |
+| [`tests/`](tests/) | Unit tests, builds of deliberately broken pages, and browser tests |
 
 ## Reading order
 
@@ -84,44 +85,50 @@ It is written for you and it tells you what to do, in what order, and what not t
 
 | | |
 |---|---|
-| **Phase** | Pre-Phase-0 — planning complete, implementation not started |
-| **Planning documents** | 58 across nine sections |
+| **Phase** | 0 — built, exit gate **not passed**. See the [gate review](docs/08-roadmap/07-phase-0-gate-review.md) |
 | **Content pages published** | **0.** Six seed fixtures exist, all `status: draft`, all `confidence: unverified` |
 | **Sources licence-verified** | **0 of 14** — the registry is a seed template; citation is blocked until a human reviews it |
-| **Site** | Not deployed |
-| **Working tooling** | Prototype validator and link checker, both running in CI |
+| **Site** | Builds and runs locally. Not deployed |
+| **Open decisions** | [RFC-0001](rfcs/0001-stable-identifiers.md) and [RFC-0002](rfcs/0002-block-level-schema.md) come before any content tooling. [RFC-0003](rfcs/0003-corrections-from-phase-0.md) has 23 corrections to the plan. ADR-0009 to ADR-0012 are [proposed](adr/README.md) |
 | **Licence (code)** | Apache-2.0 — see [`LICENSE`](LICENSE) |
 | **Licence (content)** | CC BY-SA 4.0; code samples CC0 — see [`LICENSE-CONTENT`](LICENSE-CONTENT) |
 
 Those zeros are deliberate and are the point. Nothing here claims to be verified, because nothing
-here has been. The gates that will enforce verification already run — see below.
+here has been. Checking a page against its source takes a person who can be asked why they signed off.
 
-## What already works
+## Run it
 
-Not everything in this repository is prose. Three things are live and tested:
+You need [pnpm](https://pnpm.io/installation) 12. It fetches the right Node.js version by itself.
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev
+```
+
+`pnpm dev` shows drafts, so you see the six seed pages. Production builds leave drafts out, so
+`pnpm build` produces a site without content pages until a person has verified one.
 
 | | |
 |---|---|
-| **Schema enforcement** | All six seed pages validate against [`schemas/page.schema.json`](schemas/page.schema.json), including the per-type conditional requirements |
-| **The Mode D guard** | A page citing W3Schools, Stack Overflow or any `mode: D` source is **rejected by CI** — in frontmatter `sources[]` *and* in `compat.targets[].source` |
-| **Rejection is tested** | Six deliberately-invalid fixtures in [`tooling/prototype/fixtures/invalid/`](tooling/prototype/fixtures/invalid/), each asserted in CI to be rejected for its specific rule |
-| **Link integrity** | Every relative link in this repository resolves; checked on every push |
+| `pnpm validate` | Checks every page, vocabulary, source and dependency licence |
+| `pnpm wefik grade --explain` | Says what each page still needs, as a list of tasks |
+| `pnpm wefik new recipe languages/python/stdlib/itertools/flatten-a-list` | Starts a page that already passes |
+| `pnpm verify:examples` | Runs or parses every code sample |
 
-A validator is only trustworthy once it has been shown to **fail**. Running one against good
-content proves nothing — a validator that returns success unconditionally passes that test. Hence
-the fixtures.
+All commands are in [`tooling/README.md`](tooling/README.md).
 
-What the Mode D guard does **not** do: it blocks *citation* of a proprietary source. The real
-W3Schools risk is uncited close paraphrase, which by construction leaves no registry entry to
-catch. That remains a human review responsibility, not a gate.
+A validator is only trustworthy once it has been shown to **fail**. Running one against good content
+proves nothing: a validator that returns success unconditionally passes that test. So every rule has
+a page that breaks it, in [`tests/unit/rules.test.ts`](tests/unit/rules.test.ts) and in the six
+fixtures under [`tooling/prototype/fixtures/invalid/`](tooling/prototype/fixtures/invalid/), and CI
+checks that each is rejected for its own rule.
 
-Run them yourself:
-
-```bash
-pip install pyyaml jsonschema
-python3 -I tooling/prototype/validate.py
-python3 -I tooling/prototype/linkcheck.py
-```
+What the Mode D guard does **not** do: it blocks *citation* of a proprietary source, in `sources[]`
+and in `compat.targets[].source`. The real W3Schools risk is uncited close paraphrase, which by
+construction leaves no registry entry to catch. That remains a human review responsibility, not a gate.
 
 ## A warning worth reading before you contribute
 

@@ -1,0 +1,10 @@
+---
+import { t } from '@/i18n/en.ts';
+import { entityRef, pageUrl } from '@/lib/data.ts';
+interface Props {
+  id: string;
+}
+const { name, context, page } = entityRef(Astro.props.id);
+---
+
+{page ? <a href={pageUrl(page.data)}><code>{name}</code></a> : <span><code>{name}</code> ({context}) <span class="badge">{t.notDocumented}</span></span>}

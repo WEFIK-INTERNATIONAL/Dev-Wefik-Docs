@@ -115,9 +115,9 @@ untested component in a corpus of 100k pages breaks silently on thousands of the
 
 | Surface | JS ceiling |
 |---|---|
-| Reference page | **0 KB** |
-| Concept page | 0 KB |
-| Guide page | 0 KB |
+| Reference page | **≤ 2 KB**, for offline support and the search opener only ([ADR-0012](../../adr/0012-content-page-script.md)) |
+| Concept page | ≤ 2 KB, the same script |
+| Guide page | ≤ 2 KB, the same script |
 | Tutorial page | ≤ 15 KB |
 | Cheatsheet | ≤ 10 KB |
 | Search page | ≤ 35 KB |

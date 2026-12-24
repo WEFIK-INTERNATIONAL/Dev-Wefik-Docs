@@ -1,0 +1,76 @@
+---
+/**
+ * The one script every page runs: it opens search and switches on offline support. JS budget: 2 KB.
+ * ADR-0012 lists what may be in here, and `wefik budget` fails when a content page runs anything else.
+ *
+ * The search box is plain HTML until the reader opens it. Its script waits in a <template>, where the
+ * browser does not run it, and is copied into the page on request.
+ */
+import { t } from '@/i18n/en.ts';
+import SearchBox from './SearchBox.astro';
+import StartSearch from './StartSearch.astro';
+interface Props {
+  /** The search page has the box in its content, so it needs no dialog. */
+  dialog: boolean;
+}
+const { dialog } = Astro.props;
+---
+
+{dialog && (
+  <dialog id="search-dialog" aria-label={t.search}>
+    <form method="dialog"><button>{t.close}</button></form>
+    {/* A plain form, so that Enter leads to the search page while its code is missing. */}
+    <form action="/search/"><SearchBox /></form>
+  </dialog>
+)}
+{dialog && <template id="search-code"><StartSearch /></template>}
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#search-dialog');
+  const openSearch = () => {
+    if (!dialog) return document.querySelector<HTMLElement>('#search-box input')?.focus();
+    dialog.showModal();
+    // The first time only. What the reader types meanwhile stays in the box, and the code picks it up.
+    const code = document.querySelector<HTMLTemplateElement>('#search-code');
+    const script = code?.content.querySelector('script')?.cloneNode() as HTMLScriptElement | undefined;
+    if (!script) return;
+    code!.remove();
+    // Says so and stays here. Firefox and Safari also report an error when the reader leaves before the code
+    // has arrived, and going to the search page then would take them away from where they wanted to go.
+    script.onerror = () => {
+      const { labels } = JSON.parse(dialog.querySelector<HTMLElement>('#search-box')!.dataset.props!);
+      dialog.querySelector('.search-status')!.textContent = labels.failed;
+    };
+    document.body.append(script);
+  };
+
+  /** Off when the reader turned single keys off on the accessibility page, or could not (WCAG 2.1.4). */
+  const singleKeys = () => {
+    try {
+      return localStorage.getItem('single-keys') !== 'off';
+    } catch {
+      return false;
+    }
+  };
+  let pressedG = 0;
+  document.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if ((event.target as Element).closest('input, select, textarea, [contenteditable]') || !singleKeys()) return;
+    if (event.key === '/' || event.key === 'k') {
+      event.preventDefault();
+      openSearch();
+    } else if (event.key === 'd' && event.timeStamp - pressedG < 1000) {
+      location.assign(`/${location.pathname.split('/')[1] ?? ''}/`.replace('//', '/'));
+    }
+    pressedG = event.key === 'g' ? event.timeStamp : 0;
+  });
+  // Submitting an empty header box opens the dialog instead of an empty results page.
+  document.querySelector('.site-search')?.addEventListener('submit', (event) => {
+    if (!dialog || new FormData(event.target as HTMLFormElement).get('q')) return;
+    event.preventDefault();
+    openSearch();
+  });
+
+  // After the page has loaded, and not when the reader's browser asks sites to save data.
+  const { connection } = navigator as { connection?: { saveData?: boolean } };
+  if (!connection?.saveData) addEventListener('load', () => navigator.serviceWorker?.register('/sw.js'));
+</script>

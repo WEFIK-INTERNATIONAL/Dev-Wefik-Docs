@@ -1,0 +1,108 @@
+---
+/**
+ * The support matrix, grouped by kind of target. Browsers sit side by side; everything else is a
+ * list, with a timeline where the target declares an ordered list of editions.
+ */
+import { t } from '@/i18n/en.ts';
+import { corpus, inlineCode } from '@/lib/data.ts';
+import ConfidenceBadge from '../page/ConfidenceBadge.astro';
+import ScrollTable from './ScrollTable.astro';
+interface Props {
+  entity: string;
+  confidence?: string;
+}
+const { entity, confidence } = Astro.props;
+const { pages, vocab } = corpus();
+const rows = pages.find((page) => page.data.entities?.includes(entity))?.data.compat?.targets ?? [];
+
+const cells = rows.map((row) => {
+  const target = vocab.targets.get(row.target)!;
+  const [state, symbol, text] =
+    row.since === null
+      ? ['no', '✗', t.unsupported]
+      : row.until
+        ? ['no', '✗', t.removed(row.since, row.until)]
+        : row.partial
+          ? ['partial', '~', t.partial(row.since)]
+          : ['yes', '✓', t.supported(row.since)];
+  const extra = [row.prefix, ...(row.flags ?? [])].filter(Boolean).map((flag) => `\`${flag}\``);
+  const order = target.order ?? [];
+  const from = row.since === null ? order.length : order.indexOf(row.since);
+  const to = row.until ? order.indexOf(row.until) : order.length;
+  return {
+    target,
+    state,
+    symbol,
+    text,
+    notes: [extra.join(', '), row.notes].filter(Boolean).join('. '),
+    source: row.source && vocab.sources.get(row.source)?.name,
+    timeline: order.map((version, i) => ({ version, on: i >= from && i < to })),
+  };
+});
+const groups = Map.groupBy(cells, (cell) => cell.target.category);
+const order = Object.keys(t.compatGroups);
+const sorted = [...groups].sort(([a], [b]) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+---
+
+<div class="compat">
+  {
+    sorted.map(([category, items]) => {
+      const label = t.compatGroups[category] ?? category;
+      const notes = items.some((item) => item.notes);
+      const sources = items.some((item) => item.source);
+      return category === 'browser' ? (
+        <ScrollTable class="compat-grid" label={label}>
+          <caption>{label}</caption>
+          <thead>
+            <tr>{items.map((item) => <th scope="col">{item.target.name}</th>)}</tr>
+          </thead>
+          <tbody>
+            <tr>
+              {items.map((item) => (
+                <td class={`support-${item.state}`}>
+                  <span aria-hidden="true">{item.symbol}</span> {item.text}
+                  {item.notes && <p class="note" set:html={inlineCode(item.notes)} />}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+          {sources && (
+            <tfoot>
+              <tr><td colspan={items.length}>{t.source}: {[...new Set(items.map((item) => item.source).filter(Boolean))].join(', ')}</td></tr>
+            </tfoot>
+          )}
+        </ScrollTable>
+      ) : (
+        <ScrollTable class="compat-list" label={label}>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t.target}</th>
+              <th scope="col">{t.support}</th>
+              {notes && <th scope="col">{t.notes}</th>}
+              {sources && <th scope="col">{t.source}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr>
+                <th scope="row">{item.target.name}</th>
+                <td class={`support-${item.state}`}>
+                  <span aria-hidden="true">{item.symbol}</span> {item.text}
+                  {item.timeline.length > 0 && (
+                    <span class="timeline" aria-hidden="true">
+                      {item.timeline.map((part) => <span data-on={part.on ? '' : undefined}>{part.version}</span>)}
+                    </span>
+                  )}
+                </td>
+                {notes && <td set:html={inlineCode(item.notes)} />}
+                {sources && <td>{item.source ?? t.none}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </ScrollTable>
+      );
+    })
+  }
+  <ConfidenceBadge level={confidence} />
+</div>

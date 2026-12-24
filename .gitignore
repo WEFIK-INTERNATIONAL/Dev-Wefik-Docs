@@ -2,11 +2,12 @@
 node_modules/
 .pnpm-store/
 
-# Build output
+# Build output. Anchored where a source folder could share the name
 dist/
 .astro/
 .output/
-build/
+/build/
+/parts/
 
 # Caches
 .cache/
@@ -17,9 +18,9 @@ tooling/ingestion/.cache/
 # Generated projections — all rebuildable from content/
 public/pagefind/
 public/llms.txt
-exports/
-bundles/
-chunks/
+/exports/
+/bundles/
+/chunks/
 
 # Environment and secrets — never committed
 .env
@@ -37,7 +38,7 @@ chunks/
 .DS_Store
 
 # Test and coverage output
-coverage/
+/coverage/
 .nyc_output/
 test-results/
 playwright-report/

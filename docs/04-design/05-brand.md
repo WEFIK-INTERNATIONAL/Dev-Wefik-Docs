@@ -34,7 +34,14 @@ badge, a coverage figure of 12% shown plainly. That is the brand — not a sloga
 
 ## Visual identity
 
-- **Wordmark**, not a symbol logo. Set in the sans face, medium weight, tight tracking
+Amended by [ADR-0009](../../adr/0009-visual-identity.md). The files and the rules for using them are in
+[`assets/brand/`](../../assets/brand/README.md).
+
+- **Wordmark first.** "WEFIK **Dev Docs**", drawn for this project. Weight tells the two parts apart,
+  never colour
+- **A glyph only where a wordmark cannot go:** the favicon, touch icon, app icon, social card and README.
+  Not in the header, and not on a page
+- **One colour,** the text colour of the surface it sits on
 - Brand colour used only for links, focus and active state. The page is text on a surface
 - **No illustration style, no mascot, no gradient, no pattern library.** None of it survives
   chunking, printing or a 3G connection, and none of it helps a reader find a parameter

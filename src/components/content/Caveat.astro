@@ -1,0 +1,10 @@
+---
+import { t } from '@/i18n/en.ts';
+import Callout from './Callout.astro';
+interface Props {
+  title?: string;
+  confidence?: string;
+}
+---
+
+<Callout kind="caveat" symbol="!" label={t.caveat} {...Astro.props}><slot /></Callout>

@@ -53,15 +53,19 @@ Summary of the parts agents get wrong most often:
 
 ## Commands
 
-Until Phase 0 lands there is no build. After it lands, the canonical entry points are:
-
 | Command | Purpose |
 |---|---|
-| `pnpm dev` | Local dev server |
-| `pnpm build` | Production build (fails on schema, link, budget violations) |
+| `pnpm dev` | Local dev server, drafts included |
+| `pnpm build` | Production build, drafts excluded (fails on schema, link, budget violations) |
+| `pnpm build:preview` | The same with drafts, which the browser tests need |
 | `pnpm validate` | Content validation only — fast feedback while authoring |
-| `pnpm test` | Unit and integration tests |
+| `pnpm test` | Unit tests. A few seconds |
+| `pnpm test:build` | Builds broken copies of the repository and checks that each is refused |
+| `pnpm test:e2e` | Accessibility, keyboard, search, offline and layout, against a preview build |
 | `pnpm verify:examples` | Execute every runnable code sample |
+| `pnpm typecheck` · `pnpm lint` | Types · ESLint and Stylelint |
+| `pnpm generate` | Regenerate types after changing `schemas/page.schema.json` |
+| `pnpm wefik <command>` | Everything else: `grade --explain`, `new`, `links`, `budget`, `assemble`, `serve` |
 
 Keep this table accurate. A stale command table wastes every future session's first ten minutes.
 
@@ -70,6 +74,9 @@ Keep this table accurate. A stale command table wastes every future session's fi
 This repository is documentation, schemas and the docs site. It is **not** the place for the
 WEFIK marketing site, unrelated internal tooling, or product code for other WEFIK properties.
 If a task does not serve the knowledge base, it belongs elsewhere.
+
+`products/` is the one exception: two documents about other WEFIK products, kept here for now. Nothing
+is built from them, they are not part of the knowledge base, and they are no precedent for adding more.
 
 ## When you are unsure
 

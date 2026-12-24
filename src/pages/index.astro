@@ -1,0 +1,26 @@
+---
+import { t } from '@/i18n/en.ts';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { corpus, pagesUnder } from '@/lib/data.ts';
+const domains = [...corpus().vocab.domains.values()];
+---
+
+<BaseLayout title={t.siteName} description={t.homeDescription} url="/">
+  <main id="content" class="narrow" tabindex="-1">
+    <h1>{t.siteName}</h1>
+    <p class="summary">{t.homeDescription}</p>
+    <p>{t.homeTrust}</p>
+    <h2>{t.domains}</h2>
+    <ul class="topic-list">
+      {domains.map((domain) => {
+        const count = pagesUnder(domain.id).length;
+        return (
+          <li>
+            <a href={`/${domain.id}/`}>{domain.name}</a> <span class="meta">{count ? t.pageCount(count) : t.noPages}</span>
+            {domain.description && <p>{domain.description}</p>}
+          </li>
+        );
+      })}
+    </ul>
+  </main>
+</BaseLayout>

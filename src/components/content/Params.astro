@@ -1,0 +1,39 @@
+---
+import { t } from '@/i18n/en.ts';
+import { inlineCode } from '@/lib/data.ts';
+import ConfidenceBadge from '../page/ConfidenceBadge.astro';
+import ScrollTable from './ScrollTable.astro';
+interface Props {
+  data: { name: string; type: string; description: string; required?: string; default?: string }[];
+  confidence?: string;
+}
+const { data, confidence } = Astro.props;
+const showRequired = data.some((row) => row.required !== undefined);
+const showDefault = data.some((row) => row.default !== undefined);
+---
+
+<ScrollTable class="params">
+  <thead>
+    <tr>
+      <th scope="col">{t.parameter}</th>
+      <th scope="col">{t.type}</th>
+      {showRequired && <th scope="col">{t.required}</th>}
+      {showDefault && <th scope="col">{t.default}</th>}
+      <th scope="col">{t.description}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      data.map((row) => (
+        <tr>
+          <th scope="row"><code>{row.name}</code></th>
+          <td><code>{row.type}</code></td>
+          {showRequired && <td>{row.required === undefined ? t.none : row.required === 'true' ? t.yes : t.no}</td>}
+          {showDefault && <td>{row.default === undefined ? t.none : <code>{row.default}</code>}</td>}
+          <td set:html={inlineCode(row.description)} />
+        </tr>
+      ))
+    }
+  </tbody>
+</ScrollTable>
+<ConfidenceBadge level={confidence} />

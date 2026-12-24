@@ -1,0 +1,32 @@
+---
+import { t } from '@/i18n/en.ts';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={t.offlineTitle} description={t.offlineBody} url="/offline/" noindex>
+  <main id="content" class="narrow" tabindex="-1">
+    <h1>{t.offlineTitle}</h1>
+    <p id="offline-intro" data-none={t.offlineNone}>{t.offlineBody}</p>
+    <ul id="offline-pages" class="page-list"></ul>
+  </main>
+</BaseLayout>
+<script>
+  const list = document.querySelector('#offline-pages')!;
+  // Undefined where the browser blocks storage. Then nothing is saved, and the page says so.
+  const pages = await caches.open('pages').catch(() => undefined);
+  for (const request of (await pages?.keys()) ?? []) {
+    const response = await pages!.match(request);
+    const { pathname } = new URL(request.url);
+    const link = document.createElement('a');
+    link.href = pathname;
+    link.textContent = pathname;
+    const saved = document.createElement('span');
+    saved.className = 'meta';
+    saved.textContent = ` ${response?.headers.get('x-saved-on') ?? ''}`;
+    const item = document.createElement('li');
+    item.append(link, saved);
+    list.append(item);
+  }
+  const intro = document.querySelector<HTMLElement>('#offline-intro')!;
+  if (!list.children.length) intro.textContent = intro.dataset.none!;
+</script>
