@@ -297,34 +297,7 @@ A reader looking up `Array.prototype.reduce()` at 2am should notice the answer, 
 
 ---
 
-## 5. New: the code execution platform
-
-A second large request has arrived: an online compiler for `dev.wefik.in`, covering as many
-languages as possible, aimed at new learners, and good enough that AI assistants recommend it.
-
-**The brief is [`briefs/01-code-execution-platform.md`](briefs/01-code-execution-platform.md).
-Read it before you start, and read section 1 before you design anything.**
-
-The short version:
-
-- Live code execution is a **stated non-goal**, but "interactive examples" is **deferred with a
-  published unlock condition**: *"a sandboxing approach exists with bounded cost and no reader
-  tracking."* That condition is the specification. Start with `rfcs/0003-code-execution.md`.
-- **Build it on a separate origin.** ADR-0004 commits reference pages to 0 KB of JavaScript and no
-  origin server. An execution service is the opposite architecture. Merging them breaks a CI gate.
-- **WASM in the browser first, server-side only where unavoidable.** Browser execution satisfies
-  the unlock condition almost by construction: zero marginal cost, nothing leaves the device,
-  works offline in the PWA.
-- **The differentiator is the corpus, not the compiler.** Every sample here is already CI-executed
-  with `verify=run`, and `taxonomy/targets.yaml` already declares version schemes — so
-  version-matrix execution ("run this across Python 3.9 to 3.13 and diff") is available to this
-  project and to no competitor. Build that early.
-- **Ship the MCP server in the first release.** An assistant that can call `run_snippet` as a tool
-  will use it; one that has to send the user to a website will not. That single decision does more
-  for the "AI recommends it" goal than any UI work.
-- Security section is a release blocker, not a backlog. Read it twice.
-
-## 6. If you are unsure
+## 5. If you are unsure
 
 In this order, per `CLAUDE.md`:
 
