@@ -76,8 +76,7 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  // Layout effects, because the ordinary kind waits until the screen has been repainted, and on a slow device
-  // that takes long enough to notice.
+  // Layout effects run at once. The ordinary kind waits for the next repaint, or 35 ms.
   useLayoutEffect(() => {
     // Text typed before the script arrived is still in the box.
     setQuery((page && new URLSearchParams(location.search).get('q')) || input.current?.value || '');
@@ -136,12 +135,6 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
 
   /** Arrow keys walk from the box through the results and back. Enter follows the focused link. */
   const onKeyDown = (event: KeyboardEvent) => {
-    const dialog = root.current!.closest('dialog');
-    if (event.key === 'Escape' && dialog) {
-      // Left alone, a browser clears the box first and closes the dialog on the second press.
-      event.preventDefault();
-      dialog.close();
-    }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     if ((event.target as Element).tagName === 'SELECT') return;
     const stops = [input.current!, ...root.current!.querySelectorAll<HTMLElement>('a[data-result]')];

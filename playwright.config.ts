@@ -11,6 +11,8 @@ export default defineConfig({
   // More than this and accessibility scans time out on an ordinary laptop.
   workers: process.env.CI ? 4 : 5,
   reporter: 'list',
+  // These tests check what happens, not how fast. A loaded CI machine may need more than the default 5 seconds.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     serviceWorkers: 'block',

@@ -1,8 +1,8 @@
 # Phase 0 gate review
 
-**Date:** 2026-12-23. **Result: not passed.** The software is built and its checks pass on a
-developer's machine. Four of the 17 conditions are not met, and each needs a person or an account an
-agent does not have.
+**Date:** 2026-12-24. **Result: not passed.** The software is built and its checks pass, on a
+developer's machine and on GitHub. Four of the 17 conditions are not met, and each needs a person or an
+account an agent does not have.
 
 The conditions are the ones in [Phase 0](01-phase-0-foundation.md#exit-gate). The
 [roadmap](00-roadmap.md#tracking) asks for gate failures to be published, so this page is.
@@ -11,10 +11,10 @@ The conditions are the ones in [Phase 0](01-phase-0-foundation.md#exit-gate). Th
 |---|---|---|---|
 | 1 | Six seed pages published, reference grade, verified by a person who is not the author | **Not met** | All six are drafts. See [What is missing](#what-is-missing) |
 | 2 | An invalid page fails the build | Met | `tests/build` breaks a copy of the repository in two ways and checks that each build stops and names the rule. The six pages in `tooling/prototype/fixtures/invalid/` are each rejected for their own rule |
-| 3 | All CI gates blocking and green | **Not met** | All gates exist and pass locally. They have not run on GitHub yet, and `main` has no protection rule, so nothing blocks a merge |
+| 3 | All CI gates blocking and green | **Not met** | All gates exist and are green on GitHub, in under three minutes ([first green run](https://github.com/WEFIK-INTERNATIONAL/Dev-Wefik-Docs/actions/runs/51518202749)). `main` has no protection rule, so nothing blocks a merge |
 | 4 | Search returns the right page first for each seed entity's exact name | Met | 13 lookups in `tests/e2e/search.spec.ts` |
 | 5 | Symbol search resolves `=>`, `::`, `?.` | Met in part | `=>` and `?.` lead to their entities' topic, because no page documents them yet. `taxonomy/symbols.yaml` declares no entity for `::`, so search says what it is and which languages use it |
-| 6 | Reference pages run 2 KB of JavaScript at most: offline support and the search opener, no framework | Met | 602 bytes. `wefik budget` checks which scripts run, and a browser test records that no script file loads until search is opened. The condition was 0 KB until [ADR-0012](../../adr/0012-content-page-script.md), which a maintainer still has to accept |
+| 6 | Reference pages run 2 KB of JavaScript at most: offline support and the search opener, no framework | Met | 0.6 KB. `wefik budget` checks which scripts run, and a browser test records that no script file loads until search is opened. The condition was 0 KB until [ADR-0012](../../adr/0012-content-page-script.md), which a maintainer still has to accept |
 | 7 | Performance budgets met on every seed page | Met | 11 to 16 KB of HTML. A page is about 60 KB with its font, and 140 KB if the reader also searches, of a 200 KB budget |
 | 8 | Lighthouse accessibility 100 on every seed page | Met | 100 on all six, in three runs each. Performance is 99 or 100. CI repeats this for every pull request |
 | 9 | axe: no serious or critical violation | Met | No violation of any severity on 16 pages in both themes, nor with the search dialog open, in the engines of Chrome, Firefox and Safari |
