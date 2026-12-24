@@ -6,7 +6,7 @@
  */
 import Cell from '@/components/page/Cell.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { corpus, coverage, coverageEntities, domainHue, trail } from '@/lib/data.ts';
+import { corpus, coverage, coverageEntities, trail } from '@/lib/data.ts';
 
 const c = corpus();
 const universeKeys = [...c.vocab.universes.keys()];
@@ -22,7 +22,7 @@ const domains = [...c.vocab.domains.values()].map((domain) => {
     }));
   const done = topics.reduce((sum, topic) => sum + topic.done, 0);
   const total = topics.reduce((sum, topic) => sum + topic.total, 0);
-  return { id: domain.id, name: domain.name, hue: domainHue(domain.id), declared: topics.length > 0, topics, done, total };
+  return { id: domain.id, name: domain.name, declared: topics.length > 0, topics, done, total };
 });
 
 const done = domains.reduce((sum, d) => sum + d.done, 0);
@@ -43,7 +43,7 @@ const pct = total ? Math.round((done / total) * 100) : 0;
 
     {
       domains.map((domain) => (
-        <section class="cov-domain" style={`--hue:${domain.hue}`}>
+        <section class="cov-domain" data-domain={domain.id}>
           <h2>
             <span class="cov-dot" aria-hidden="true" />
             <a href={`/${domain.id}/`}>{domain.name}</a>
@@ -103,9 +103,8 @@ const pct = total ? Math.round((done / total) * 100) : 0;
     color: var(--color-text);
   }
 
+  /* Documented cells take the domain's accent (its hue, theme-aware, set by data-domain); the gap is always an outline. */
   .cov-domain {
-    /* Documented cells take the domain's hue; it adapts to the theme. The gap is always an outline. */
-    --on: light-dark(hsl(var(--hue) 46% 40%), hsl(var(--hue) 58% 66%));
     margin-block-start: var(--space-8);
     padding-block-start: var(--space-5);
     border-block-start: var(--border-width) solid var(--color-border);
@@ -133,7 +132,7 @@ const pct = total ? Math.round((done / total) * 100) : 0;
     inline-size: 11px;
     block-size: 11px;
     border-radius: var(--radius-sm);
-    background: var(--on);
+    background: var(--domain-accent);
   }
 
   .cov-frac {
@@ -173,7 +172,7 @@ const pct = total ? Math.round((done / total) * 100) : 0;
   }
 
   .cov-cell.on {
-    background: var(--on);
+    background: var(--domain-accent);
   }
 
   .cov-cell.off {
@@ -191,5 +190,18 @@ const pct = total ? Math.round((done / total) * 100) : 0;
 
   .cov-empty .cell {
     color: var(--color-text-subtle);
+  }
+
+  /* In the OS forced-colors mode a hue fill vanishes, so documented cells take a system colour. */
+  @media (forced-colors: active) {
+    .cov-cell.on,
+    .cov-dot {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .cov-cell.off {
+      border-color: GrayText;
+    }
   }
 </style>

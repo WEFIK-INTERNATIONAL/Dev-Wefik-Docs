@@ -70,6 +70,53 @@ figcaption,
   color: inherit;
 }
 
+/* A small per-domain marker. Its hue comes from the page's data-domain; the domain name is always beside it. */
+.breadcrumb-mark {
+  align-self: center;
+  inline-size: 9px;
+  block-size: 9px;
+  margin-inline-end: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--domain-accent);
+}
+
+.breadcrumb li.breadcrumb-mark + li::before {
+  content: none;
+}
+
+/* On a domain or topic landing page, a taller bar of the domain's hue beside the title. */
+.domain-header h1 {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.domain-header h1::before {
+  content: '';
+  flex-shrink: 0;
+  inline-size: 6px;
+  align-self: stretch;
+  min-block-size: 1.1em;
+  border-radius: var(--radius-sm);
+  background: var(--domain-accent);
+}
+
+/*
+ * High contrast. In the OS forced-colors mode the system replaces our colours, so a plain fill
+ * disappears: the meter's own border is mapped by the system, while its fill and the domain markers
+ * get a system colour so they stay visible. Shape and the words beside them already carry the meaning.
+ */
+@media (forced-colors: active) {
+  .currency-meter::before {
+    background: Highlight;
+  }
+
+  .breadcrumb-mark,
+  .domain-header h1::before {
+    background: CanvasText;
+  }
+}
+
 .summary {
   margin-block-end: var(--space-3);
   color: var(--color-text-muted);

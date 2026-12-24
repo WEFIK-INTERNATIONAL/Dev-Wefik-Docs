@@ -59,6 +59,10 @@ Semantic names only. Never `--blue-500` in a component — a component asks for
   /* Focus — must be visible on every surface */
   --color-focus:           #0b63ce;
   --focus-ring:            0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+
+  /* Per-domain accent — hue angle set inline from the taxonomy; the recipe adapts to the theme */
+  --domain-h:              215;
+  --domain-accent:         light-dark(hsl(var(--domain-h) 46% 40%), hsl(var(--domain-h) 58% 66%));
 }
 
 [data-theme="dark"] {
