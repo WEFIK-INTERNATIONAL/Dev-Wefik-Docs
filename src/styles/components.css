@@ -12,30 +12,37 @@ figcaption,
   margin-block: var(--space-1) 0;
 }
 
-.badge {
+/* The confidence cell — the logo's mark, read as an instrument. Shape and a word carry the state; colour reinforces. */
+.cell {
   display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.18em;
+  color: var(--confidence, currentcolor);
+}
+
+.confidence-verified {
+  --confidence: var(--color-verified);
+}
+
+.confidence-inferred {
+  --confidence: var(--color-inferred);
+}
+
+.confidence-unverified {
+  --confidence: var(--color-unverified);
+}
+
+.badge {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
   padding-inline: var(--space-2);
   border: var(--border-width) solid currentcolor;
   border-radius: var(--radius-full);
-  color: var(--color-text-muted);
+  color: var(--confidence, var(--color-text-muted));
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-wide);
   white-space: nowrap;
-}
-
-.confidence-verified:is(.badge),
-.confidence-verified > strong {
-  color: var(--color-verified);
-}
-
-.confidence-inferred:is(.badge),
-.confidence-inferred > strong {
-  color: var(--color-inferred);
-}
-
-.confidence-unverified:is(.badge),
-.confidence-unverified > strong {
-  color: var(--color-unverified);
 }
 
 /* ── Page header ────────────────────────────────────────────────────── */
@@ -81,17 +88,80 @@ figcaption,
   font-size: var(--text-sm);
 }
 
-.verification.confidence-unverified {
-  border-color: var(--color-unverified);
-}
-
-.verification.confidence-inferred,
 .banner-warning {
   border-color: var(--color-warning);
 }
 
-.verification.confidence-verified {
-  border-color: var(--color-verified);
+/* The trust instrument: a coloured left edge for the state, the cell, the words, then a currency meter. */
+.verification {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  align-items: baseline;
+  border-color: var(--color-border);
+  border-inline-start: var(--border-width-strong) solid var(--confidence, var(--color-border-strong));
+}
+
+.verification-state {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  margin: 0;
+}
+
+.verification-state .cell {
+  align-self: center;
+}
+
+.verification strong {
+  color: var(--confidence, inherit);
+}
+
+.verification-note {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-normal);
+}
+
+.verification a {
+  color: var(--color-link);
+}
+
+/* Currency meter — a bar that empties as a page ages toward its re-check. Length carries it; colour and the words reinforce. */
+.currency {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.currency-meter {
+  --fill: 1;
+  position: relative;
+  flex-shrink: 0;
+  inline-size: 56px;
+  block-size: 6px;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+
+.currency-meter::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--fill) * 100%);
+  background: var(--color-text-muted);
+}
+
+.currency[data-state='fresh'] .currency-meter::before {
+  background: var(--color-success);
+}
+
+.currency[data-state='ageing'] .currency-meter::before {
+  background: var(--color-warning);
 }
 
 .preview-note,
@@ -133,6 +203,8 @@ table {
   border-collapse: collapse;
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
+  /* Figures line up column to column in version and compat tables. */
+  font-variant-numeric: tabular-nums;
 }
 
 caption {

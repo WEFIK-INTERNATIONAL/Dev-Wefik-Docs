@@ -15,3 +15,10 @@ export const PREVIEW = process.env.WEFIK_ENV === 'preview';
  */
 export const PARTS = process.env.WEFIK_SHARD ? process.env.WEFIK_SHARD.split(',') : undefined;
 export const inBuild = (part: string) => !PARTS || PARTS.includes(part);
+
+/**
+ * The Open Graph card for a page. Content pages get one generated from their own data by
+ * src/pages/og/[...slug].png.ts; everything else shares the site card. The path must match the
+ * route that generates it.
+ */
+export const ogImage = (url: string, type = 'site') => (type === 'site' ? '/og/default.png' : `/og${url.slice(0, -1)}.png`);

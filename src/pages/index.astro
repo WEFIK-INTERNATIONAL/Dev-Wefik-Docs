@@ -1,8 +1,15 @@
 ---
 import { t } from '@/i18n/en.ts';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { corpus, pagesUnder } from '@/lib/data.ts';
+import { corpus, coverage, pagesUnder } from '@/lib/data.ts';
 const domains = [...corpus().vocab.domains.values()];
+const cov = [...corpus().vocab.universes.keys()].reduce(
+  (sum, key) => {
+    const c = coverage(key)!;
+    return { done: sum.done + c.done, total: sum.total + c.total };
+  },
+  { done: 0, total: 0 },
+);
 ---
 
 <BaseLayout title={t.siteName} description={t.homeDescription} url="/">
@@ -10,6 +17,9 @@ const domains = [...corpus().vocab.domains.values()];
     <h1>{t.siteName}</h1>
     <p class="summary">{t.homeDescription}</p>
     <p>{t.homeTrust}</p>
+    <p class="home-coverage">
+      <a href="/coverage/">{t.coveragePage}</a>: {cov.done} of {cov.total} declared entities documented, with every gap shown.
+    </p>
     <h2>{t.domains}</h2>
     <ul class="topic-list">
       {domains.map((domain) => {
@@ -24,3 +34,16 @@ const domains = [...corpus().vocab.domains.values()];
     </ul>
   </main>
 </BaseLayout>
+
+<style>
+  .home-coverage {
+    margin-block: var(--space-4) var(--space-8);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-inline-start: var(--border-width-strong) solid var(--color-brand);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

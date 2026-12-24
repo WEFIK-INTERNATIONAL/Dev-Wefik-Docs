@@ -1,0 +1,26 @@
+---
+/**
+ * The confidence cell: the same mark as the logo, read as an instrument. Full = verified, half =
+ * inferred, outline = unverified. It reads by fill level in greyscale; colour only reinforces, and a
+ * word always sits beside it. Decorative, so it is hidden from assistive tech.
+ */
+interface Props {
+  state: 'verified' | 'inferred' | 'unverified';
+  size?: number;
+}
+const { state, size = 15 } = Astro.props;
+---
+
+<svg class="cell" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  {state === 'verified' && <rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" />}
+  {
+    state === 'inferred' && (
+      <Fragment>
+        <clipPath id="cell-half"><rect x="3" y="3" width="18" height="18" rx="5" /></clipPath>
+        <rect x="3" y="12" width="18" height="9" fill="currentColor" clip-path="url(#cell-half)" />
+        <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="3" />
+      </Fragment>
+    )
+  }
+  {state === 'unverified' && <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="3" />}
+</svg>
