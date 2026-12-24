@@ -103,12 +103,12 @@ figcaption,
 
 /*
  * High contrast. In the OS forced-colors mode the system replaces our colours, so a plain fill
- * disappears: the meter's own border is mapped by the system, while its fill and the domain markers
+ * disappears: the meter's track is mapped by the system, while its fill and the domain markers
  * get a system colour so they stay visible. Shape and the words beside them already carry the meaning.
  */
 @media (forced-colors: active) {
-  .currency-meter::before {
-    background: Highlight;
+  .currency-fill {
+    fill: Highlight;
   }
 
   .breadcrumb-mark,
@@ -184,31 +184,26 @@ figcaption,
 }
 
 .currency-meter {
-  --fill: 1;
-  position: relative;
   flex-shrink: 0;
   inline-size: 56px;
   block-size: 6px;
-  overflow: hidden;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-full);
 }
 
-.currency-meter::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: calc(var(--fill) * 100%);
-  background: var(--color-text-muted);
+.currency-track {
+  fill: none;
+  stroke: var(--color-border-strong);
 }
 
-.currency[data-state='fresh'] .currency-meter::before {
-  background: var(--color-success);
+.currency-fill {
+  fill: var(--color-text-muted);
 }
 
-.currency[data-state='ageing'] .currency-meter::before {
-  background: var(--color-warning);
+.currency[data-state='fresh'] .currency-fill {
+  fill: var(--color-success);
+}
+
+.currency[data-state='ageing'] .currency-fill {
+  fill: var(--color-warning);
 }
 
 .preview-note,

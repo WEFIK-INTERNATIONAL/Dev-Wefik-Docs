@@ -39,7 +39,11 @@ const fresh = fraction !== undefined && fraction > 1 / 3;
   {
     fraction !== undefined && !isStale(corpus(), data) && (
       <p class="currency" data-state={fresh ? 'fresh' : 'ageing'}>
-        <span class="currency-meter" style={`--fill:${fraction}`} aria-hidden="true" />
+        <svg class="currency-meter" width="56" height="6" viewBox="0 0 56 6" aria-hidden="true" focusable="false">
+          <clipPath id="currency-fill-clip"><rect x="0" y="0" width="56" height="6" rx="3" /></clipPath>
+          <rect class="currency-fill" width={(fraction * 56).toFixed(2)} height="6" clip-path="url(#currency-fill-clip)" />
+          <rect class="currency-track" x="0.5" y="0.5" width="55" height="5" rx="2.5" />
+        </svg>
         <span class="currency-note">{dueInDays! > 0 ? t.freshFor(dueInDays!) : t.dueSoon}</span>
       </p>
     )
