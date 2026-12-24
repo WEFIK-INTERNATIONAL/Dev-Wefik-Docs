@@ -360,16 +360,17 @@ sources:
     verified_by: null
     verified_on: null
     mode: A
-    permitted_use: [redistribute]
+    permitted_use: [redistribute, adapt]
     attribution_required: null
     attribution_text: null
     share_alike: null
     pinning: { strategy: tag, current: "314.0.8" }
     notes: >
-      CPython compiled to WebAssembly. REVIEWER: confirm what serving the
-      unmodified builds requires (MPL-2.0 section 3.2, telling users where
-      the source is), and read the notices of what is bundled, CPython
-      (PSF-2.0) and the libraries that Emscripten adds among them.
+      CPython compiled to WebAssembly. RFC-0004 would serve it changed, with
+      a counter added to every loop. REVIEWER: confirm what that requires.
+      MPL-2.0 section 3.2 asks to tell users where the source is. PSF-2.0,
+      clause 3, asks for a brief summary of the changes. Also read the
+      notices of the libraries that Emscripten adds.
 
   sqlite-wasm:
     name: "SQLite, WebAssembly build"
@@ -382,14 +383,16 @@ sources:
     verified_by: null
     verified_on: null
     mode: A
-    permitted_use: [redistribute]
+    permitted_use: [redistribute, adapt]
     attribution_required: null
     attribution_text: null
     share_alike: null
     pinning: { strategy: tag, current: "3.55.0-build1" }
     notes: >
-      REVIEWER: the package's LICENSE.md also mentions third-party notices
-      in the generated bindings. Confirm which apply.
+      RFC-0004 would serve it changed, with a counter added to every loop.
+      REVIEWER: Apache-2.0 section 4(b) asks for a notice in changed files.
+      The package's LICENSE.md also mentions third-party notices in the
+      generated bindings. Confirm which apply.
 
   codemirror:
     name: "CodeMirror"

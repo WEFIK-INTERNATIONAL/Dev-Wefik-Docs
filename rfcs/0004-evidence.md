@@ -74,27 +74,51 @@ How long a processor stayed busy after `worker.terminate()`:
 
 The 2 seconds are a constant in Chromium's source. WebKit closed
 [bug 289686](https://bugs.webkit.org/show_bug.cgi?id=289686) in August 2026 with a fix for programs that wait.
-A program that keeps computing still ran on in the version tested here.
+A program that keeps computing still ran on in the version tested here. So ending it from outside is not enough,
+and two measures inside the runtime do the work:
 
-What works in all three engines:
-
-- **Python** reads a deadline through the interrupt check it already has. No shared memory is needed, although
-  Pyodide's documentation asks for it. A loop ended 0.1 seconds after its deadline.
-- **A Python program that catches every interruption** ended one second later, when its memory was overwritten.
-- **SQL** ends through SQLite's progress handler.
+- **Python is asked first.** It reads a deadline through the interrupt check it already has, and names the line it
+  was at. No shared memory is needed, although Pyodide's documentation asks for it. A loop ended 0.1 seconds
+  after its deadline, in all three engines.
+- **A counter ends the rest.** Python looks for an interrupt between its own instructions only, and
+  `sum(range(10**11))` never comes to the next one. So a script of about 70 lines rewrites each runtime once, at
+  build time: every turn of a loop and every call of a function counts down, and when the count runs out the
+  runtime reads a clock. After the deadline that clock throws an error that no program can catch for long.
 - **Workers** are taken away before a program starts. JavaScript and Python could not get them back.
+
+Programs that stay inside one compiled function, where Python never reaches its own interrupt check. Limit 1.5
+seconds, and one more second for Python:
+
+| Program | Official runtime, Safari's engine | Rewritten runtime, all three engines |
+|---|---|---|
+| `sum(range(10**11))`, `sum(itertools.count())`, `2 in iter(int, 1)` | a processor stays busy until the tab is closed | ends about 1 second after the deadline |
+| `decimal` to ten million digits, a `deque` of every permutation | the same | ends |
+| A join of `10**15` rows, or a `LIKE` over a huge string, in SQL | the same | the join ends; the huge string is refused first |
+| An ordinary program | prints at once | prints at once |
+
+The counter makes the files 6 to 12 percent larger, and 1 to 2 percent once they are compressed. Eight small
+programs took about a sixth to a quarter longer on Node.js, and printed the same answers. At half a laptop
+processor the rewritten Python 3.14 started within measurement noise of the official one; the counter's cost
+falls on running, not on starting.
 
 ### Attacks on the limits
 
-Two attacks worked on the first version of the sandbox, in Safari's engine, and changed the design:
+Five attacks worked on a version of the sandbox and changed the design, found by the author and by independent
+AI reviewers, one of them twice over:
 
-| Attack | First version | Now, in all three engines |
+| Attack | Before | Now, in all three engines |
 |---|---|---|
 | Python stops the clock that its own deadline reads | The deadline never came | The clock is taken before the program starts, and Python cannot reach the browser |
-| A program brings a small WebAssembly loop of its own | Still running 6 seconds after it was stopped | The browser's policy refuses WebAssembly to JavaScript. Python has no way to load it |
+| A program brings a small WebAssembly loop of its own | In Safari's engine, still running 6 seconds after it was stopped | The browser's policy refuses WebAssembly to JavaScript. Python has no way to load it |
+| A program sends messages itself, past the function that counts its output | 1 MB arrived at the page | The frame and the page count too. Of a message of 50 MB, nothing arrives |
+| A program stays inside one compiled function, where the deadline is never read | A processor stayed busy until the tab was closed, in Safari's engine | The counter ends it, wherever it is |
+| On Python 3.10 and 3.11, an event-loop callback is handed the worker as `this` | The program regained `postMessage` and `importScripts` | The `js` module is backed by a restricted object, and timers run callbacks with no `this` |
 
-Python programs lose Pyodide's `js` module, which lets Python control the browser. `asyncio`, `json`, `re` and
-the sample of the seed page work without it, on Python 3.10, 3.12 and 3.14.
+Python programs cannot reach the browser. The `js` module Pyodide hands them is backed by a restricted object,
+and the modules that bridge to the browser are removed after loading. On all five Python versions a probe that
+searched every reachable object for `postMessage` or `importScripts` found none. `asyncio`, `json` and `re`
+work; `asyncio.run()` does not, which is Pyodide's own limit in the browser and not this sandbox's, so a program
+that calls it gets an error, and top-level `await` is the form that works.
 
 ### Memory and output
 
@@ -104,9 +128,15 @@ the sample of the seed page work without it, on Python 3.10, 3.12 and 3.14.
 | The same, after trying to remove the limit | `MemoryError` at once |
 | JavaScript filling memory | Took 960 MB. No limit is possible |
 | Endless `print` in Python | Stopped at 256 KB, after 0.15 to 0.24 s |
+| Writing files in Python | Stopped at 64 MB: "No space left on device" |
+| A line printed with no end | Streamed out and stopped at the output limit |
+| A large value shown by SQL | Refused at 1 MB: "string or blob too big" |
 
-The usual way to limit WebAssembly memory, a maximum at creation, had no effect on these builds. The limit
-has to sit on the method through which memory grows.
+The usual way to limit WebAssembly memory, a maximum at creation, had no effect on these builds. The limit has
+to sit on the method through which memory grows. A runtime also keeps some things in the browser's own memory,
+outside that limit: files, a line of output with no end yet, and a value SQL is about to show. Each of those got
+its own limit (a 64 MB disk, byte-by-byte output, and SQLite's `SQLITE_LIMIT_LENGTH`) after a reviewer sent a
+program that took 400 MB that way.
 
 ### Runtimes
 
@@ -120,8 +150,10 @@ has to sit on the method through which memory grows.
 | SQLite 3.55.0 | 1.6 MB | 0.6 MB | 0.5 MB | 0.04 s in each |
 | MicroPython 1.29.0, not used | 0.6 MB | 0.2 MB | 0.2 MB | not measured |
 
-- Start times are the median of three runs, without the download.
-- With half a processor, Chromium needed 4.1 s for Python 3.10, 6.5 s for 3.12 and 9.2 s for 3.14.
+- Start times are the median of three runs of the official runtime, without the download. What ships is the
+  rewritten runtime, which is 1 to 2 percent larger compressed and started within measurement noise of these.
+- With half a processor, Chromium needed 4.1 s for Python 3.10, 6.5 s for 3.12 and 9.2 s for 3.14. These vary
+  with how busy the machine is; on a loaded machine Python 3.14 took 8 to 10 seconds. No phone was tested.
 - Every file is below Cloudflare's limit of 25 MiB.
 - The browser's Pythons are older patch releases: 3.14.2, while 3.14.11 is current. Python 3.15 is missing.
   The last three versions reached a stable Pyodide 8 to 9 months after their release.
@@ -173,11 +205,12 @@ For part 3, our own runner.
 | A link with hostile code | It never runs by itself. Time, memory and output are limited | A visitor who presses Run loses 10 seconds of processor time. JavaScript can fill the memory until the tab crashes, as on any web page |
 | Stealing cookies or storage of our sites | The code has no origin, so it has none of either | A new browser bug |
 | Using visitors as a proxy, a miner or a botnet | No network. A result cannot be sent | Nothing found |
-| Outliving the run | Deadlines read a clock taken before the program starts. No program can start workers or bring compiled code | A new browser bug |
+| Python reaching the browser from inside the runtime | The `js` module is a restricted object, the bridging modules are removed, and a probe over every reachable object found no way back to `postMessage` or the network | A new browser bug, or a future runtime release that opens a new path |
+| Outliving the run | Every loop and every call in the runtime counts, and the clock was taken before the program started. No program can start workers or bring compiled code | A new browser bug |
 | Script injection through a shared link | Code and output are shown as text, never as HTML. Addresses in the output are not made clickable | A mistake in our own page. Its policy allows one inline script, by hash, and no `eval` |
 | Forged messages from the sandbox to the page | The page treats every message as text from a stranger, and counts the output itself | A mistake in our own page |
 | Misleading text under our name | Plain text only, a report address, and a list of refused links by hash | The hash stops one exact text. A lie in plain text stays possible |
-| A manipulated runtime | Pinned versions, checked against a hash in CI and again before use. No third-party servers | A compromised official release |
+| A manipulated runtime | Pinned versions, checked against a hash in CI and again before use. No third-party servers. The script that adds the counter gives the same file for the same input, so anybody can repeat it | A compromised official release |
 | Reading memory of other pages (Spectre) | This site holds no secrets | Other sites under the same domain, if they have a login |
 | An offline copy with a known hole | The page asks for a switch-off file first, whenever it is online | A reader who stays offline |
 
@@ -233,3 +266,9 @@ Vercel bills memory for at least a minute, which makes short runs expensive. Mod
 - **The law.** The two definitions were read, not interpreted by a lawyer.
 - **The gVisor escape** was read in the press and in security notes, not in an advisory by gVisor.
 - **Whether Compiler Explorer agrees** to links from many pages. Nobody has asked.
+- **The script that rewrites the runtime.** It passed every test here, but it changes a compiled runtime byte by
+  byte, and a security reviewer should read it before launch. Changing the runtime also carries a licence
+  obligation to say so (PSF-2.0 clause 3, Apache-2.0 section 4) — [the registry](../sources/registry.yaml) notes
+  it, unverified.
+- **The sandbox as a whole.** The author and AI reviewers attacked it; no human security reviewer has. That
+  review is a launch condition, not a formality.

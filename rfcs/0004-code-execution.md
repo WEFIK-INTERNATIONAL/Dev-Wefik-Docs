@@ -81,7 +81,7 @@ playground, is marked as leaving the site, and does not tell the playground whic
 |---|---|---|---|
 | Rust | play.rust-lang.org | stable, beta or nightly, and the edition | Now |
 | JavaScript, TypeScript | typescriptlang.org/play | TypeScript version | Now |
-| Python, C, C++, Go, Java, Kotlin, C#, Swift, Ruby and more, 67 languages in all | Compiler Explorer | several at once | Once its team agrees. It lives on donations, and was broken into last week |
+| Python, C, C++, Go, Java, Kotlin, C#, Swift, Ruby and more: 67 of its 107 languages can run programs | Compiler Explorer | several at once | Once its team agrees. It lives on donations, and was broken into last week |
 
 - A sample that needs Node.js gets no link, because the TypeScript playground has no Node.js.
 - PHP, PostgreSQL, Dart, Scala and Haskell have playgrounds that store the code first, so a plain link cannot
@@ -124,6 +124,9 @@ JavaScript, 0.6 MB for SQL, 5 to 7 MB for each Python version. After that it wor
 - **A sealed worker.** The page holds the editor and the output. The code runs in a worker, inside a hidden
   frame that has no origin of its own and no network permission, not even to our server. The page hands it the
   runtime as bytes. A Python program sees Python and nothing of the browser.
+- **A counter in every loop.** A script rewrites the Python and SQLite runtimes once, at build time, so that
+  they look at the clock wherever they are. Some ordinary calls never look by themselves, and Safari's engine
+  cannot end them from outside.
 - **Output is text**, written by the page into its own live region. A screen reader never has to enter the frame.
 - **Look and budget:** the tokens of the docs in both themes, meaning never by colour alone, the Tab key leaves
   the editor, and 200 KB compressed for the page without runtimes. The ADR settles the rest.
@@ -132,8 +135,8 @@ JavaScript, 0.6 MB for SQL, 5 to 7 MB for each Python version. After that it wor
 
 | Against | Limit |
 |---|---|
-| An endless loop | 10 seconds. The browser ends a JavaScript program. Python and SQL end themselves, because nothing outside can end them in Safari's engine |
-| A Python program that refuses to stop | One second later its memory is wiped, which ends it |
+| An endless loop | 10 seconds. The browser ends a JavaScript program. The counter ends Python and SQL |
+| A Python program that refuses to stop | One second later the counter ends it too |
 | Memory | 256 MB for Python. **JavaScript's memory cannot be limited** |
 | Output | 256 KB, counted by the page |
 | Network, storage, other pages, further workers, compiled code brought along | None |
@@ -157,11 +160,14 @@ lets a candidate attack the design in the first hour.
 
 **It goes public when** all of these are true:
 
-1. The reviewer has signed a written review of the sandbox, the shared links and the origin of the runtimes.
+1. The reviewer has signed a written review of the sandbox, the shared links, the origin of the runtimes and the
+   script that changes them.
 2. 20 pages with runnable samples are verified and published. At 1.5 hours a page that is 30 hours, more than
    the runner needs in a quarter.
 3. On a real entry-level Android phone, Python prints its first result within 12 seconds of the download. The
-   number is provisional: a third more than the 9.2 seconds that Python 3.14 needed with half a laptop processor.
+   number is provisional, and the margin is thin: Python 3.14 needed 9.2 seconds with half a laptop processor,
+   and 8 to 10 on a busy one. A real phone may miss it, in which case lighter Python versions ship first, or the
+   threshold moves. JavaScript and SQL start in well under a second.
 4. Somebody has used it with NVDA, TalkBack and VoiceOver, and at 360 pixels.
 5. `tooling/runbooks/s1-execution-kill.md` is written and rehearsed, and `SECURITY.md` covers execution: who
    can switch it off, how fast, and where to report a harmful link.
@@ -238,9 +244,12 @@ The [threat table](0004-evidence.md#threats) is with the evidence. What stays po
 - A link can show misleading plain text under our name.
 - A new browser bug, or a compromised official release of a runtime.
 
-Two attacks succeeded while this RFC was written, and changed the design. A Python program stopped the clock
-that its deadline used. A program brought a compiled loop along, which Safari's engine cannot end. Both are
-closed, and both are the reason why a second pair of eyes comes before a launch.
+Five attacks succeeded while this RFC was written, and changed the design. A Python program stopped the clock
+that its deadline used. A program brought a compiled loop along, which Safari's engine cannot end. A program
+sent its output past the limit. `sum(range(10**11))`, a line any beginner might write, never looked at its
+deadline. And on two Python versions a scheduled callback handed the program a way back to the browser. All five
+are closed, and they are the reason why a second pair of eyes comes before a launch. The
+[evidence](0004-evidence.md#attacks-on-the-limits) has each one and how it was found.
 
 ## Maintenance cost
 
@@ -251,7 +260,7 @@ answer or sign. They are estimates, and the first quarter of parts 1 and 2 shows
 |---|---|---|
 | 1 | Judge differences between versions 3, new versions 2, broken nightly runs 1 | **6** |
 | 2 | Repair links when a playground changes its format | **1** |
-| 3 | Python builds 3, a new Python version once a year 2, SQLite 1, browser changes 3, editor 2, reports from readers 6, attack test on a real phone with a screen reader 4, kill-switch rehearsal 1 | **22** |
+| 3 | Python builds and the counter in them 3, a new Python version once a year 2, SQLite 1, browser changes 3, editor 2, reports from readers 6, attack test on a real phone with a screen reader 4, kill-switch rehearsal 1 | **22** |
 | 4 | 20 pages per language, verified again twice a year, 15 minutes each | **2.5** per language |
 | 5 | Changes to the protocol, which had four revisions in 16 months | **2** |
 
@@ -309,4 +318,6 @@ Authors change nothing. Pages, addresses and schemas stay as they are.
 Six AI advisers with different briefs judged the options independently. All six put recorded results first and
 refused the server, and all six made part 3 depend on a security reviewer. The strongest dissent: comparing
 versions helps working developers more than beginners, and a project without a single published page should not
-build a playground at all. Five more attacked this text and the sandbox. None of them replaces the discussion.
+build a playground at all. Then five AI reviewers attacked this text, and two more rounds of reviewers attacked
+the sandbox; between them they found three of the five holes above. None of this replaces a human reviewer, and
+none of it replaces the discussion.
