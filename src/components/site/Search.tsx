@@ -1,5 +1,5 @@
 /** Tier 1 search: Pagefind, in the browser, offline included. JS budget: 35 KB gzipped with Preact. */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { findSymbols, rank, type Hit, type SymbolHit } from '@/lib/rank.ts';
 
 export interface SearchLabels {
@@ -43,19 +43,28 @@ interface Pagefind {
   search(query: string, options: object): Promise<{ results: PagefindResult[] }>;
 }
 
-let engine: Promise<Pagefind> | undefined;
-/** Loaded on first use. The path is a variable so the bundler leaves it for the browser. */
-const loadEngine = () =>
-  (engine ??= (async () => {
-    const path = '/pagefind/pagefind.js';
-    const pagefind = (await import(/* @vite-ignore */ path)) as Pagefind;
-    // Its worker is another 12 KB of script, which the payload budget has no room for.
-    await pagefind.options({ noWorker: true, excerptLength: 24, ranking: { metaWeights: { title: 5, names: 8, covers: 3 } } });
-    await pagefind.init();
-    return pagefind;
-  })());
-let dictionary: Promise<SymbolHit[]> | undefined;
-const loadSymbols = () => (dictionary ??= fetch('/search/symbols.json').then((r) => r.json()));
+/** Loads something once. After a failure the next call tries again, so that one lost request does not end search. */
+function once<T>(load: (attempt: number) => Promise<T>): () => Promise<T> {
+  let attempt = 0;
+  let pending: Promise<T> | undefined;
+  return () =>
+    (pending ??= load(attempt++).catch((error) => {
+      pending = undefined;
+      throw error;
+    }));
+}
+const loadEngine = once(async (attempt) => {
+  // A variable, so the bundler leaves the import to the browser. Browsers remember an address that failed.
+  const path = `/pagefind/pagefind.js${attempt ? `?${attempt}` : ''}`;
+  const pagefind = (await import(/* @vite-ignore */ path)) as Pagefind;
+  // Its worker is another 12 KB of script, which the payload budget has no room for.
+  await pagefind.options({ noWorker: true, excerptLength: 24, ranking: { metaWeights: { title: 5, names: 8, covers: 3 } } });
+  await pagefind.init();
+  return pagefind;
+});
+const loadSymbols = once<SymbolHit[]>(async () => (await fetch('/search/symbols.json')).json());
+/** What a search needs. Called as soon as the reader opens search, before the first letter. */
+export const loadSearch = () => Promise.all([loadEngine(), loadSymbols()]);
 
 export default function Search({ labels, types, domains, requestUrl, page = false }: Props) {
   const [query, setQuery] = useState('');
@@ -67,13 +76,15 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  // Layout effects, because the ordinary kind waits until the screen has been repainted, and on a slow device
+  // that takes long enough to notice.
+  useLayoutEffect(() => {
     // Text typed before the script arrived is still in the box.
     setQuery((page && new URLSearchParams(location.search).get('q')) || input.current?.value || '');
     input.current?.focus();
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let stale = false;
     const text = query.trim();
     if (page) history.replaceState(null, '', text ? `?q=${encodeURIComponent(text)}` : location.pathname);
@@ -82,9 +93,10 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
       setSymbols([]);
       return;
     }
-    const frame = requestAnimationFrame(async () => {
+    const search = async () => {
       try {
-        const [pagefind, all] = await Promise.all([loadEngine(), loadSymbols()]);
+        const [pagefind, all] = await loadSearch();
+        if (stale) return;
         const operators = findSymbols(text, all);
         // Pagefind drops punctuation, so a bare operator is searched by its name instead.
         const words = /[\p{L}\p{N}]/u.test(text) ? text : (operators[0]?.names[0] ?? text);
@@ -107,10 +119,10 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
       } catch {
         if (!stale) setFailed(true);
       }
-    });
+    };
+    void search();
     return () => {
       stale = true;
-      cancelAnimationFrame(frame);
     };
   }, [query, domain, type]);
 

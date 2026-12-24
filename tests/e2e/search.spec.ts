@@ -54,6 +54,26 @@ test('a search with no result offers ways on', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Request this page' })).toHaveAttribute('href', /subject=zzxxqq/);
 });
 
+test('search does not wait for the screen, which a slow device repaints late', async ({ page }) => {
+  await page.goto(CONTENT.concept);
+  // From here on no frame is ever drawn, as far as the page can tell.
+  await page.evaluate(() => void (window.requestAnimationFrame = () => 0));
+  await page.keyboard.press('/');
+  await page.keyboard.type('reduce');
+  await expect(page.locator('#search-dialog a[data-result]').first()).toHaveAttribute('href', CONTENT.reference);
+});
+
+test('search recovers when its engine could not be loaded the first time', async ({ page }) => {
+  await page.route('**/pagefind/**', (route) => route.abort());
+  await page.goto(CONTENT.concept);
+  await page.keyboard.press('/');
+  await page.keyboard.type('redu');
+  await expect(page.getByRole('status')).toHaveText(/could not load/);
+  await page.unroute('**/pagefind/**');
+  await page.keyboard.type('ce');
+  await expect(page.locator('#search-dialog a[data-result]').first()).toHaveAttribute('href', CONTENT.reference);
+});
+
 test('filters narrow the results', async ({ page }) => {
   await page.goto('/search/?q=reduce');
   await expect(page.locator('a[data-result]')).not.toHaveCount(1);
