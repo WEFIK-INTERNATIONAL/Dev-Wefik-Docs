@@ -135,6 +135,9 @@ test('search says so when its code cannot be loaded, and Enter still leads to th
   await page.keyboard.press('/');
   await expect(page.getByRole('status')).toHaveText(/could not load/);
   await page.keyboard.type('reduce');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#search-dialog')).toBeHidden();
+  await page.keyboard.press('/');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/search/?q=reduce');
 });

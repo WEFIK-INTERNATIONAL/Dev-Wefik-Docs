@@ -35,7 +35,7 @@ and guide pages. The rest of it stands. When this record is accepted, note the a
 
 | | Before | Now |
 |---|---|---|
-| Script a reference page runs | 0 | 602 bytes |
+| Script a reference page runs | 0 | 0.6 KB |
 | Reference page, compressed | 11.6 KB | 12.8 KB, because the search box is part of the page |
 | Script files it loads | 0 | 0, and 21 KB when the reader opens search |
 | All the script an index page can load | 27.8 KB | 21.5 KB, because Astro's island code is gone |
