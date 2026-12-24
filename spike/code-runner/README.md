@@ -13,6 +13,8 @@ SQLite's WebAssembly build. Install scripts are off, and the containers see only
 | `./run.sh isolate.mjs firefox` | The same ways out with the policy, and without it as a control |
 | `./run.sh stop.mjs webkit` | How long a stopped program keeps a processor busy |
 | `./run.sh cooperative.mjs webkit` | A runtime that stops itself, against a program that refuses |
+| `./run.sh limits.mjs webkit` | Attacks on the limits: a frozen clock, and programs that bring their own WebAssembly loop |
+| `./run.sh leftovers.mjs webkit` | What Python can still find of the browser, and WebAssembly for JavaScript refused by policy alone |
 | `./run.sh workers.mjs webkit` | A program cannot start workers, which would outlive it in Safari's engine |
 | `./run.sh memory.mjs chromium` | The memory limit |
 | `./run.sh offline.mjs firefox` | The server is stopped for real. What still works? |
