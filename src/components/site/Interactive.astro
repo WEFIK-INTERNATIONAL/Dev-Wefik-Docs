@@ -42,6 +42,12 @@ const { dialog } = Astro.props;
     };
     document.body.append(script);
   };
+  dialog?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    // Left alone, a browser clears the box first and closes the dialog on the second press.
+    event.preventDefault();
+    dialog.close();
+  });
 
   /** Off when the reader turned single keys off on the accessibility page, or could not (WCAG 2.1.4). */
   const singleKeys = () => {
