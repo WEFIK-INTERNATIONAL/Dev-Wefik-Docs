@@ -1,0 +1,212 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the specification, not from a            ║
+# ║  verification pass against it. Every claim and every compat row is  ║
+# ║  provisional until a human checks it.                               ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open ECMA-262 §23.1.3.15 (and §15.4.4.18 for ES5.1),   ║
+# ║  check every claim below, confirm each compat row against BCD, and  ║
+# ║  set last_verified, verified_against, verified_by and confidence.   ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/foreach"
+type: reference
+title: "Array.prototype.forEach()"
+summary: >
+  Calls a function once for each element of an array, in order, for its side
+  effects. It always returns undefined.
+slug: "foreach"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.forEach"
+tags:
+  - "paradigm:functional"
+  - "task:io"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.foreach"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.15 (Array.prototype.forEach)"
+    accessed: "2026-12-24"
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/5.1/#sec-15.4.4.18"
+    pinned_ref: "ECMA-262, edition 5.1, §15.4.4.18 (Array.prototype.forEach)"
+    accessed: "2026-12-24"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "2"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.map"
+    note: "Use map when you want a new array of results, not just side effects."
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.some"
+    note: "some stops early; forEach cannot be stopped."
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-24"
+updated: "2026-12-24"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-24"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype.forEach()` calls a function once for each element of an array, in order from the lowest
+index to the highest. It is for the side effects of that function — logging, mutating something, writing
+output — and it always returns `undefined`.
+
+<Signature lang="js">
+{`array.forEach(callbackFn)
+array.forEach(callbackFn, thisArg)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: callbackFn
+    type: "(currentValue, index, array) => void"
+    required: true
+    description: >
+      Called once for each element. Its return value is ignored.
+  - name: thisArg
+    type: any
+    required: false
+    default: undefined
+    description: >
+      The value to use as `this` inside callbackFn. It has no effect on an arrow function, which keeps
+      the `this` of the scope it was written in.
+</Params>
+
+### `callbackFn` arguments
+
+<Params>
+  - name: currentValue
+    type: any
+    description: The element being processed.
+  - name: index
+    type: number
+    description: The index of currentValue.
+  - name: array
+    type: Array
+    description: The array forEach was called on.
+</Params>
+
+## Return value
+
+<Returns type="undefined">
+Always `undefined`. `forEach()` is called for what `callbackFn` does, not for a value it produces.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: callbackFn is not callable
+    throws: TypeError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Run something for each element">
+```js
+['a', 'b', 'c'].forEach((value, index) => {
+  console.log(`${index}: ${value}`);
+});
+```
+
+```
+0: a
+1: b
+2: c
+```
+</Example>
+
+<Example verify="run" target="node@22" title="The return value is always undefined">
+```js
+const result = [1, 2, 3].forEach((n) => n * 2);
+console.log(result);
+```
+
+```
+undefined
+```
+</Example>
+
+## Caveats
+
+<Caveat title="forEach cannot be stopped early">
+There is no way to break out of a `forEach()` loop. `return` only ends the current call, not the loop,
+and `break` is a syntax error inside it. When you need to stop early, use a `for...of` loop with
+`break`, or `some()` / `every()` / `find()`, which stop as soon as they have their answer.
+</Caveat>
+
+<Caveat title="forEach does not wait for async work">
+`forEach()` does not await a promise, so an `async` callback starts every element's work without waiting
+for the previous one, and the loop finishes before any of them settle. For sequential asynchronous work,
+use a `for...of` loop with `await`; for concurrent work, map to promises and `await Promise.all(...)`.
+
+```js
+// Does NOT run in order and does NOT wait:
+[1, 2, 3].forEach(async (n) => { await save(n); });
+
+// Runs in order and waits:
+for (const n of [1, 2, 3]) { await save(n); }
+```
+</Caveat>
+
+<Caveat title="Use map when you want the results">
+Because `forEach()` returns `undefined`, you cannot chain off it. When you want a new array built from
+the return values, that is what `map()` is for.
+</Caveat>
+
+<Performance>
+`forEach()` makes one pass over the array and calls `callbackFn` at most once per present element, so it
+is O(n) in the number of elements, and it allocates nothing of its own.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.forEach" />

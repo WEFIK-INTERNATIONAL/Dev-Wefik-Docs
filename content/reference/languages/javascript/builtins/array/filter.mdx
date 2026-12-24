@@ -1,0 +1,210 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the specification, not from a            ║
+# ║  verification pass against it. Every claim and every compat row is  ║
+# ║  provisional until a human checks it.                               ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open ECMA-262 §23.1.3.8 (and §15.4.4.20 for ES5.1),    ║
+# ║  check every claim below, confirm each compat row against BCD, and  ║
+# ║  set last_verified, verified_against, verified_by and confidence.   ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/filter"
+type: reference
+title: "Array.prototype.filter()"
+summary: >
+  Builds a new array containing only the elements of an array for which a test
+  function returns a truthy value.
+slug: "filter"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.filter"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.filter"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.8 (Array.prototype.filter)"
+    accessed: "2026-12-24"
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/5.1/#sec-15.4.4.20"
+    pinned_ref: "ECMA-262, edition 5.1, §15.4.4.20 (Array.prototype.filter)"
+    accessed: "2026-12-24"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "2"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.map"
+    note: "map transforms every element; filter keeps a subset unchanged."
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.find"
+    note: "find returns the first match itself, not an array of matches."
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.reduce"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-24"
+updated: "2026-12-24"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-24"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype.filter()` calls a test function once for each element of an array, in order, and
+returns a new array holding only the elements for which the test returned a truthy value. It keeps the
+elements in their original order and does not change the array you call it on.
+
+<Signature lang="js">
+{`array.filter(callbackFn)
+array.filter(callbackFn, thisArg)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: callbackFn
+    type: "(currentValue, index, array) => boolean"
+    required: true
+    description: >
+      Called once for each element. Return a truthy value to keep the element in the result, a falsy
+      value to drop it.
+  - name: thisArg
+    type: any
+    required: false
+    default: undefined
+    description: >
+      The value to use as `this` inside callbackFn. It has no effect on an arrow function, which keeps
+      the `this` of the scope it was written in.
+</Params>
+
+### `callbackFn` arguments
+
+<Params>
+  - name: currentValue
+    type: any
+    description: The element being processed.
+  - name: index
+    type: number
+    description: The index of currentValue.
+  - name: array
+    type: Array
+    description: The array filter was called on.
+</Params>
+
+## Return value
+
+<Returns type="Array">
+A new array holding the elements for which `callbackFn` returned a truthy value, in their original
+order. It is empty when no element passes. The original array is unchanged.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: callbackFn is not callable
+    throws: TypeError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Keep the elements that pass a test">
+```js
+const evens = [1, 2, 3, 4, 5, 6].filter((n) => n % 2 === 0);
+console.log(evens);
+```
+
+```
+[ 2, 4, 6 ]
+```
+</Example>
+
+<Example verify="run" target="node@22" title="Drop the falsy values">
+```js
+const truthy = ['a', '', 'b', 0, 'c'].filter(Boolean);
+console.log(truthy);
+```
+
+```
+[ 'a', 'b', 'c' ]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="filter always returns a new array">
+`filter()` never changes the array you call it on. It returns a new array every time — empty when
+nothing passes, and a shallow copy when everything passes. The elements themselves are the same
+references, not copies.
+</Caveat>
+
+<Caveat title="The test's return value is coerced to a boolean">
+`filter()` keeps an element when `callbackFn` returns any truthy value, not only `true`. Returning the
+element itself keeps every truthy element and drops every falsy one — which is what `filter(Boolean)`
+does — so be deliberate about what you return.
+
+```js
+[0, 1, 2].filter((n) => n);   // [1, 2] — 0 is falsy, so it is dropped
+```
+</Caveat>
+
+<Caveat title="filter then map makes two passes">
+`array.filter(keep).map(transform)` walks the array twice and allocates two arrays. For a long array on
+a hot path, `reduce()` or a single loop that tests and transforms together does it in one pass.
+</Caveat>
+
+<Performance>
+`filter()` makes one pass over the array and calls `callbackFn` at most once per present element, so it
+is O(n) in the number of elements. It allocates one new array whose length is the number of elements
+that passed the test.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.filter" />
