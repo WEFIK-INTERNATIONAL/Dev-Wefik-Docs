@@ -83,3 +83,11 @@ test('every token a stylesheet or component uses exists', () => {
     for (const [, name = ''] of text.matchAll(/var\((--[\w-]+)/g)) assert.ok(css.has(name) || own.has(name), `${file} uses ${name}`);
   }
 });
+
+// The content-security policy (astro.config.ts) forbids inline style attributes — only hashed <style>
+// elements pass. A per-instance value belongs on a class or a data-* attribute, read by a hashed rule
+// (e.g. domainAccentCss) or expressed as an SVG geometry attribute, never as style="--x:…".
+test('no component sets an inline style attribute (the CSP forbids it)', () => {
+  const offenders = globSync('src/**/*.{astro,tsx}', { cwd: root }).filter((file) => /\sstyle\s*=\s*["'{]/.test(read(file)));
+  assert.deepEqual(offenders, [], 'inline style attributes break the CSP; use a class, a data-* attribute with a hashed <style>, or an SVG geometry attribute');
+});

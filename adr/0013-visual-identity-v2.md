@@ -42,7 +42,9 @@ is amended in the same pull request, as the brand rules require.
 6. **The coverage page is the signature.** Every declared entity is a cell — filled where a reference-grade
    page documents it, an outline where the gap is open — over real denominators from the entity universes.
 7. **Per-domain identity derived from the taxonomy.** A domain's hue is computed from its position in
-   `taxonomy/topics.yaml`, so a new domain gets one automatically. It is never the sole carrier: the domain
+   `taxonomy/topics.yaml`, so a new domain gets one automatically. A page selects it with a `data-domain`
+   attribute; the hue-per-domain rules are generated from the taxonomy into a hashed inline `<style>`, because
+   the content-security policy forbids inline `style` attributes. It is never the sole carrier: the domain
    name is always beside it.
 
 ## What it was checked against
@@ -60,7 +62,7 @@ is amended in the same pull request, as the brand rules require.
 | OG cards | Generated from real page data in the plain `pnpm build`, Inter from the shipped woff2, both states honest |
 | Read-path JavaScript | None added. The cards are images, the instruments are CSS, the coverage page is static. [ADR-0004](0004-static-first-rendering.md) and [ADR-0012](0012-content-page-script.md) hold |
 | Contrast | The token pairs are unchanged and still pass the AAA/AA gate. New accents are reinforcement, never the sole carrier |
-| Payload budget | Still within budget; the identity adds no per-page weight |
+| Payload budget | Still within budget; the per-domain accent adds a small hashed style to each page |
 
 ## Consequences
 
@@ -71,8 +73,9 @@ is amended in the same pull request, as the brand rules require.
 
 ### Negative
 - A new build dependency, `@resvg/resvg-js` (MPL-2.0 — permitted, as Pyodide's MPL build is). It ships a native binary.
-- The per-domain hue is a derived recipe, not a fixed token per domain, so it is not listed colour-by-colour in
-  the token file. A fixed set would contradict "derived from the taxonomy", which is the point.
+- The per-domain accent is one recipe token (`--domain-accent`) over a `--domain-h` angle; the angle per domain
+  is generated from the taxonomy, not listed colour-by-colour in the token file. A fixed set would contradict
+  "derived from the taxonomy", which is the point.
 - **No self-hosted monospace was added.** The brief asked for a deliberate monospace; a shipped font is a
   per-page payload cost against a hard budget, and the project deliberately uses the reader's own mono. Code now
   asks for an unambiguous zero and no ligatures through font features, which is free; a self-hosted mono is

@@ -36,8 +36,8 @@ const byType = (pages: Page[]) => Object.keys(t.types).flatMap((type) => pages.f
       </nav>
     </div>
     <main id="content" tabindex="-1">
-      <header class="page-header">
-        <Breadcrumb crumbs={path ? crumbs : [{ name: t.domains, url: '/' }]} current={name} />
+      <header class="page-header domain-header" data-domain={id}>
+        <Breadcrumb crumbs={path ? crumbs : [{ name: t.domains, url: '/' }]} current={name} domain={id} />
         <h1>{name}</h1>
         {!topic && domain.description && <p class="summary">{domain.description}</p>}
         {topic && !children.length && <p class="meta">{covered ? t.coverage(covered.done, covered.total) : t.coverageUnknown}</p>}
