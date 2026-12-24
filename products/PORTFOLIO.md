@@ -12,11 +12,22 @@ Last reviewed: 2026-12-23.
 | **WeSchool** | School and coaching operations over WhatsApp. | [weschool](https://github.com/WEFIK-INTERNATIONAL/weschool) | Planning |
 | **WeQueue** | Virtual queue and missed-call recovery for walk-in businesses. | [wequeue](https://github.com/WEFIK-INTERNATIONAL/wequeue) | Planning |
 | **WeLoyal** | Loyalty cards in Apple and Google Wallet. No app. | [weloyal](https://github.com/WEFIK-INTERNATIONAL/weloyal) | Planning |
-| **WeRank** | AI-search visibility: get retrieved and cited by AI assistants. | [werank](https://github.com/WEFIK-INTERNATIONAL/werank) | Planning |
+| **WeRank** | AI-search visibility: get retrieved and cited by AI assistants. | [werank](https://github.com/WEFIK-INTERNATIONAL/werank) | **Milestone 1 built** — crawler readiness checker, 83 tests, working CLI |
 | **WeShots** | Event photo delivery — guests find their own photos from a selfie. | [weshots](https://github.com/WEFIK-INTERNATIONAL/weshots) | Planning |
 
-The five products marked Planning carry a README, a product specification, an architecture
-document and a roadmap, and no code.
+Every product repository carries the same document set, so an agent or a developer can pick
+any of them up cold:
+
+| File | What it is for |
+|---|---|
+| `README.md` | What the product is, written for a reader |
+| `CLAUDE.md` | How to work in this repo: stack, conventions, which skills to invoke, what to refuse |
+| `docs/PRD.md` | Requirements, user stories with acceptance criteria, boundaries, success measures |
+| `docs/ARCHITECTURE.md` | Shape, stack, and the parts that need care |
+| `docs/DECISIONS.md` | Decisions already made, with reasoning — argue with these, do not silently rebuild |
+| `docs/TASKS.md` | Ordered backlog; each task states what done means |
+
+WeRank also has working code. The others are planning only.
 
 ## The house stack
 
@@ -35,8 +46,13 @@ is a reason not to:
 
 Ordered by how much can start today, not by how appealing the product is.
 
-### 1. WeRank — start now
-The only product in the set with **no external approval blocking it**. No WhatsApp Business
+### 1. WeRank — started
+Milestone 1 is built: `packages/readiness` is a working crawler-readiness checker with 83
+passing tests and a CLI that exits non-zero on a blocker. Its exit criterion is not yet met —
+it has never run against a live site, because the build sandbox had no open internet access.
+That is task T2.
+
+It was first because it is the only product in the set with **no external approval blocking it**. No WhatsApp Business
 API, no wallet certificates, no telephony provider, no payment gateway, no legal review
 gating the first commit. Its first milestone — crawler readiness checking — is useful
 standalone, sellable standalone, and WEFIK would use it on its own domains immediately.
