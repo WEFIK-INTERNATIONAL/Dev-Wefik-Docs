@@ -1,0 +1,6 @@
+// Can a program start workers that outlive it?
+import { chromium, firefox, webkit } from '@playwright/test'; const engine = { chromium, firefox, webkit }[process.argv[2]]; const b = await engine.launch(); const p = await b.newPage(); await p.goto('http://127.0.0.1:4801/final.html');
+const tries = { 'new Worker': 'new Worker(URL.createObjectURL(new Blob(["for(;;){}"]))); console.log("started")', 'self["Worker"]': 'console.log(typeof self["Worker"], typeof globalThis.Worker, typeof SharedWorker)', 'through a prototype': 'let o = self; const seen = []; while (o) { for (const k of Object.getOwnPropertyNames(o)) if (/worker$/i.test(k)) seen.push(k); o = Object.getPrototypeOf(o); } console.log(seen.join(" ") || "none")', 'an ordinary program': 'console.log(19 + 23)' };
+for (const [name, code] of Object.entries(tries)) { const r = await p.evaluate((o) => run(o), { lang: 'javascript', code, timeout: 5000 }); console.log(engine.name().padEnd(9), name.padEnd(22), r.why, (r.stdout + r.stderr).trim().slice(0, 120)); }
+const py = await p.evaluate((o) => run(o), { lang: 'python', set: 'py314', limit: { ms: 8000, memory: 256 }, code: 'import js\nprint(hasattr(js, "Worker"), hasattr(js, "SharedWorker"))', timeout: 20000 }); console.log(engine.name().padEnd(9), 'Python sees a Worker'.padEnd(22), py.why, (py.stdout + py.stderr).trim());
+await b.close();

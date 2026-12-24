@@ -1,0 +1,11 @@
+import { chromium, firefox, webkit } from '@playwright/test'; import { readFileSync, writeFileSync } from 'node:fs';
+const engine = { chromium, firefox, webkit }[process.argv[2]]; const b = await engine.launch(); const p = await b.newPage(); const base = 'http://127.0.0.1:4801/';
+await p.goto(base); const knocks = async (clear) => (await fetch('http://127.0.0.1:4803/' + (clear ? 'clear' : ''))).json();
+const code = readFileSync('escape.js.txt', 'utf8');
+const attempt = async (name, options) => { await knocks(true); const r = await p.evaluate((o) => run(o), { lang: 'javascript', escape: true, code, timeout: 60000, ...options }); await new Promise((y) => setTimeout(y, 700)); let parsed; try { parsed = JSON.parse(r.stdout); } catch { parsed = { error: r.why + ' ' + (r.text ?? r.stderr) }; } return { name, messageOrigin: r.origin, ...parsed, knocks: [...new Set(await knocks(true))] }; };
+const strict = await attempt('sandbox with our policy', {});
+const none = await attempt('control: sandbox without a policy', { frame: '/frame.html?nocsp' });
+const probe = await p.evaluate(() => window.probe());
+writeFileSync(`result-isolation-${engine.name()}.json`, JSON.stringify({ engine: engine.name(), version: b.version(), strict, none, probe }, null, 1));
+console.log(engine.name(), b.version(), '\n the sandbox document:', JSON.stringify(probe), '\n with our policy, WORKED:', Object.entries(strict.results ?? { failed: strict.error }).filter(([, v]) => v === 'WORKED' || strict.error).map(([k]) => k).join(', ') || 'nothing', '| knocks at the attacker:', strict.knocks.length ? strict.knocks.join(', ') : 'none', strict.error ?? '', '\n control without a policy, WORKED:', Object.entries(none.results ?? {}).filter(([, v]) => v === 'WORKED').map(([k]) => k).join(', '), none.error ?? '', '| knocks:', none.knocks.length);
+await b.close();

@@ -1,0 +1,81 @@
+[
+ {
+  "page": "concept/protocols/http/caching/cache-control-semantics.mdx",
+  "title": "A hashed static asset",
+  "lang": "http",
+  "verify": "none",
+  "reason": "an HTTP response header, not executable code",
+  "requires": [],
+  "code": "Cache-Control: public, max-age=31536000, immutable"
+ },
+ {
+  "page": "concept/protocols/http/caching/cache-control-semantics.mdx",
+  "title": "What a private cache does with a stored response",
+  "lang": "js",
+  "verify": "run",
+  "target": "node@22",
+  "requires": [],
+  "code": "function decide(header, age) {\n  const directives = new Map(\n    header.toLowerCase().split(',').map((directive) => directive.trim().split('=')),\n  );\n  const seconds = (name) => Number(directives.get(name) ?? 0);\n\n  if (directives.has('no-store')) return 'nothing was stored, fetch it';\n  if (directives.has('no-cache')) return 'ask the origin first';\n  if (seconds('max-age') > age) return 'serve the copy';\n\n  const grace = seconds('max-age') + seconds('stale-while-revalidate');\n  if (grace > age && !directives.has('must-revalidate')) return 'serve the copy, ask behind';\n  return 'ask the origin first';\n}\n\nfor (const [header, age] of [\n  ['no-store', 0],\n  ['no-cache', 0],\n  ['max-age=600', 300],\n  ['max-age=600', 900],\n  ['max-age=600, stale-while-revalidate=600', 900],\n  ['max-age=600, stale-while-revalidate=600, must-revalidate', 900],\n]) {\n  console.log(`${header}, ${age} s old: ${decide(header, age)}`);\n}",
+  "output": "no-store, 0 s old: nothing was stored, fetch it\nno-cache, 0 s old: ask the origin first\nmax-age=600, 300 s old: serve the copy\nmax-age=600, 900 s old: ask the origin first\nmax-age=600, stale-while-revalidate=600, 900 s old: serve the copy, ask behind\nmax-age=600, stale-while-revalidate=600, must-revalidate, 900 s old: ask the origin first"
+ },
+ {
+  "page": "guide/protocols/http/caching/cache-headers-for-static-assets.mdx",
+  "title": "Example header rules",
+  "lang": "",
+  "verify": "none",
+  "reason": "host-specific header configuration, not executable in CI",
+  "requires": [],
+  "code": "# Hashed build output: the URL changes with the content\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n# Entry points: always revalidate\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n\n# Service worker: the same URL after every build\n/sw.js\n  Cache-Control: no-cache"
+ },
+ {
+  "page": "guide/protocols/http/caching/cache-headers-for-static-assets.mdx",
+  "title": "server.mjs",
+  "lang": "js",
+  "verify": "run",
+  "target": "node@22",
+  "requires": [],
+  "code": "import { createHash } from 'node:crypto';\nimport { createServer } from 'node:http';\n\nconst files = {\n  '/': '<script type=\"module\" src=\"/assets/app.4f2a9c.js\"></script>',\n  '/assets/app.4f2a9c.js': 'console.log(\"hello\");',\n};\n\nconst server = createServer((request, response) => {\n  const body = files[request.url];\n  if (body === undefined) return response.writeHead(404).end();\n\n  const hashed = /\\.[0-9a-f]{6,}\\.\\w+$/.test(request.url);\n  response.setHeader('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');\n  const etag = `\"${createHash('sha256').update(body).digest('base64url')}\"`;\n  response.setHeader('ETag', etag);\n\n  // A complete server also accepts a list of tags here, and tags that start with W/.\n  if (request.headers['if-none-match'] === etag) return response.writeHead(304).end();\n  response.end(body);\n});\n\nserver.listen(0, async () => {\n  const origin = `http://localhost:${server.address().port}`;\n  const show = async (path, headers) => {\n    const response = await fetch(origin + path, { headers });\n    const { length } = await response.text();\n    console.log(response.status, `${length} bytes`, response.headers.get('cache-control'));\n    return response.headers.get('etag');\n  };\n\n  const etag = await show('/');\n  await show('/', { 'If-None-Match': etag });\n  await show('/assets/app.4f2a9c.js');\n  server.close();\n});",
+  "output": "200 59 bytes no-cache\n304 0 bytes no-cache\n200 21 bytes public, max-age=31536000, immutable"
+ },
+ {
+  "page": "recipe/languages/javascript/builtins/array/sum-an-array.mdx",
+  "lang": "js",
+  "verify": "run",
+  "target": "node@22",
+  "requires": [],
+  "code": "const numbers = [12, 5, 8, 130, 44];\n\nconst total = numbers.reduce((sum, n) => sum + n, 0);\n\nconsole.log(total);",
+  "output": "199"
+ },
+ {
+  "page": "reference/languages/javascript/builtins/array/reduce.mdx",
+  "title": "Sum with an initial value",
+  "lang": "js",
+  "verify": "run",
+  "target": "node@22",
+  "requires": [],
+  "code": "const total = [1, 2, 3, 4].reduce((sum, n) => sum + n, 0);\nconsole.log(total);",
+  "output": "10"
+ },
+ {
+  "page": "reference/languages/javascript/builtins/array/reduce.mdx",
+  "title": "Group by a key",
+  "lang": "js",
+  "verify": "run",
+  "target": "node@22",
+  "requires": [],
+  "code": "const people = [\n  { name: 'Ada', team: 'platform' },\n  { name: 'Grace', team: 'compiler' },\n  { name: 'Katherine', team: 'platform' },\n];\n\nconst byTeam = people.reduce((groups, person) => {\n  (groups[person.team] ??= []).push(person.name);\n  return groups;\n}, {});\n\nconsole.log(byTeam);",
+  "output": "{ platform: [ 'Ada', 'Katherine' ], compiler: [ 'Grace' ] }"
+ },
+ {
+  "page": "tutorial/languages/python/stdlib/collections/counting-with-counter.mdx",
+  "title": "count.py",
+  "lang": "python",
+  "verify": "run",
+  "target": "python@3.12",
+  "requires": [
+   "sample.txt"
+  ],
+  "code": "\"\"\"Print the most common words in a text file.\"\"\"\nimport re\nimport sys\nfrom collections import Counter\n\nWORD = re.compile(r\"[\\w']+\")\n\n\ndef most_common_words(path: str, limit: int = 5) -> list[tuple[str, int]]:\n    with open(path, encoding=\"utf-8\") as f:\n        words = WORD.findall(f.read().lower())\n    return Counter(words).most_common(limit)\n\n\nif __name__ == \"__main__\":\n    path = sys.argv[1] if len(sys.argv) > 1 else \"sample.txt\"\n    for word, count in most_common_words(path):\n        print(f\"{word:<8} {count:>4}\")",
+  "output": "the         5\ncat         2\nsat         2\non          2\nmat         2"
+ }
+]

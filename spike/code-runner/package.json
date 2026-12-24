@@ -1,0 +1,15 @@
+{
+  "name": "runner-spike",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway measurements. Not product code.",
+  "dependencies": {
+    "@playwright/test": "1.66.1",
+    "py310": "npm:pyodide@0.22.1",
+    "py311": "npm:pyodide@0.25.1",
+    "py312": "npm:pyodide@0.27.8",
+    "py313": "npm:pyodide@0.29.5",
+    "py314": "npm:pyodide@314.0.8",
+    "sqlite": "npm:@sqlite.org/sqlite-wasm@3.55.0-build1"
+  }
+}

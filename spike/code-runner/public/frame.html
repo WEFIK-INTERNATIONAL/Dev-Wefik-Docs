@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>sandbox</title>
+<script>
+  // An opaque origin. It talks to the page that opened it and to nobody else.
+  let worker;
+  addEventListener('message', ({ data, source }) => {
+    if (source !== parent) return;
+    if (data.source) { worker = new Worker(URL.createObjectURL(new Blob([data.source], { type: 'text/javascript' }))); worker.onmessage = (e) => parent.postMessage(e.data, '*'); worker.onerror = (e) => parent.postMessage({ type: 'crashed', text: 'worker: ' + (e.message ?? 'could not start') }, '*'); }
+    if (data.job) worker.postMessage(data.job, Object.values(data.job.files ?? {}));
+    if (data.stop) { worker?.terminate(); parent.postMessage({ type: 'stopped' }, '*'); }
+    if (data.probe) (async () => { const r = {}; for (const [k, f] of Object.entries({ cookie: () => document.cookie, localStorage: () => localStorage.length, sessionStorage: () => sessionStorage.length, indexedDB: () => new Promise((y, n) => { const o = indexedDB.open('x'); o.onsuccess = () => y('opened'); o.onerror = () => n(o.error); }), caches: () => caches.open('x').then(() => 'opened'), parentDocument: () => parent.document.title, serviceWorker: () => navigator.serviceWorker.getRegistrations().then((x) => 'reachable ' + x.length), origin: () => self.origin })) { try { r[k] = String(await f()); } catch (e) { r[k] = 'refused: ' + e.name; } } parent.postMessage({ type: 'probe', r }, '*'); })();
+  });
+  parent.postMessage({ type: 'frame' }, '*');
+</script>

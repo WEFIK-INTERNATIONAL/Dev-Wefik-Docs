@@ -1,0 +1,8 @@
+import { chromium, firefox, webkit } from '@playwright/test'; const engine = { chromium, firefox, webkit }[process.argv[2]]; const b = await engine.launch(); const p = await b.newPage(); await p.goto('http://127.0.0.1:4801/');
+const go = async (name, job) => { const r = await p.evaluate((o) => run(o), { timeout: 25000, ...job }).catch((e) => ({ why: 'the page died: ' + e.message.split('\n')[0] })); console.log(engine.name().padEnd(9), name.padEnd(44), r.why, JSON.stringify((r.stdout ?? '') + (r.stderr ?? '').slice(-120)), r.text?.slice(0, 120) ?? ''); };
+const bomb = 'data = []\ntry:\n    while True: data.append(b"x" * 16_000_000)\nexcept MemoryError:\n    n = len(data); data.clear(); print("MemoryError after", n * 16, "MB, and the program goes on")';
+for (const memory of [256, 512]) await go(`Python memory bomb, limit ${memory} MB`, { lang: 'python', set: 'py314', limit: { memory }, code: bomb });
+await go('Python tries to lift the limit first', { lang: 'python', set: 'py314', limit: { memory: 256 }, code: 'import js\ntry:\n    js.eval("delete WebAssembly.Memory.prototype.grow")\nexcept Exception as e: print(type(e).__name__, end=" ")\n' + bomb });
+await go('a normal program within 256 MB', { lang: 'python', set: 'py314', limit: { memory: 256 }, code: 'print(len([i * i for i in range(1_000_000)]))' });
+await go('JavaScript memory bomb (no limit possible)', { lang: 'javascript', code: 'const a = []; try { for (let i = 0; i < 60; i++) a.push(new Uint8Array(16e6).fill(1)); console.log("took", a.length * 16, "MB"); } catch (e) { console.log(e.name, a.length * 16, "MB"); }' });
+await b.close();

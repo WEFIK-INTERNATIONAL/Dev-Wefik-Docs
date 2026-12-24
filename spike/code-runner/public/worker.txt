@@ -1,0 +1,50 @@
+// Runs inside the sandbox. Every file it may use was handed in by the page.
+const BASE = 'https://files.invalid/'; let files = {}, lines = 0, bytes = 0, limit = { bytes: 262144 };
+const real = { fetch: self.fetch, importScripts: self.importScripts?.bind(self), XHR: self.XMLHttpRequest, Memory: WebAssembly.Memory };
+const post = (m) => self.postMessage(m);
+const out = (stream, text) => { bytes += text.length; if (bytes > limit.bytes) { post({ type: 'flood' }); for (;;) Atomics.wait(new Int32Array(new ArrayBuffer(4)), 0, 0, 1); } post({ type: stream, text }); };
+const blobFor = (name) => URL.createObjectURL(new Blob([files[name]], { type: 'text/javascript' }));
+const useFiles = () => {
+  self.fetch = async (u) => { const n = String(u?.url ?? u).replace(BASE, ''); if (!(n in files)) throw new TypeError('This sandbox has no network: ' + n); return new Response(files[n], { headers: { 'content-type': n.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } }); };
+  self.importScripts = (...us) => real.importScripts(...us.map((u) => String(u).startsWith(BASE) ? blobFor(String(u).slice(BASE.length)) : u));
+  self.XMLHttpRequest = class { open(_, u) { this.n = String(u).replace(BASE, ''); } setRequestHeader() {} send() { queueMicrotask(() => { this.response = files[this.n]; this.status = this.response ? 200 : 404; this.readyState = 4; (this.response ? this.onload : this.onerror)?.({ total: this.response?.byteLength, loaded: this.response?.byteLength }); }); } };
+  // Every growth goes through this method, whoever owns the memory. The program cannot get the original back.
+  if (limit.memory) { const grow = real.Memory.prototype.grow; real.Memory.prototype.grow = function (pages) { if (this.buffer.byteLength + pages * 65536 > limit.memory * 1048576) throw new RangeError('memory limit'); return grow.call(this, pages); }; }
+};
+const drop = () => { self.fetch = real.fetch; self.XMLHttpRequest = real.XHR; }; // so that the escape tests use the real thing
+const langs = {
+  async python({ code, stdin = '' }) {
+    useFiles(); const t0 = performance.now();
+    real.importScripts(blobFor('pyodide.js'));
+    let extra = {};
+    if (files['pyodide.asm.mjs']) extra.createPyodideModule = (await import(blobFor('pyodide.asm.mjs'))).default; else self.importScripts(BASE + 'pyodide.asm.js');
+    const input = stdin.split('\n');
+    const py = await self.loadPyodide({ indexURL: BASE, stdout: (t) => out('stdout', t + '\n'), stderr: (t) => out('stderr', t + '\n'), stdin: () => input.shift() ?? null, ...extra });
+    const started = performance.now() - t0; post({ type: 'started', ms: started });
+    const t1 = performance.now(); let ok = true;
+    if (limit.ms) { const soft = t1 + limit.ms, hard = soft + (limit.grace ?? 1000); let polite = false;
+      py.setInterruptBuffer({ get 0() { const now = performance.now(); if (now > hard) { post({ type: 'poison' }); (py._module.HEAPU8 ?? py._module.HEAP8).fill(0); return 0; } if (now > soft && !polite) { polite = true; post({ type: 'asked' }); return 2; } return 0; }, set 0(v) {} }); }
+    try { await py.runPythonAsync(code); } catch (e) { ok = false; out('stderr', String(e.message)); }
+    return { ok, ms: performance.now() - t1, version: py.runPython('import sys; sys.version.split()[0]') };
+  },
+  async javascript({ code }) {
+    for (const k of ['log', 'info', 'debug']) console[k] = (...a) => out('stdout', a.map((x) => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n');
+    console.error = console.warn = (...a) => out('stderr', a.join(' ') + '\n'); post({ type: 'started', ms: 0 });
+    const t1 = performance.now(); let ok = true;
+    try { await import(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); } catch (e) { ok = false; out('stderr', `${e.name}: ${e.message}`); }
+    return { ok, ms: performance.now() - t1 };
+  },
+  async sql({ code }) {
+    useFiles(); const t0 = performance.now();
+    const init = Object.values(await import(blobFor('sqlite.mjs'))).find((x) => typeof x === 'function');
+    const sqlite3 = await init({ locateFile: (n) => BASE + n, print() {}, printErr() {} }); const db = new sqlite3.oo1.DB(':memory:'); if (limit.ms) { const hard = performance.now() + limit.ms; sqlite3.capi.sqlite3_progress_handler(db.pointer, 10000, () => performance.now() > hard ? 1 : 0, 0); } post({ type: 'started', ms: performance.now() - t0 });
+    const t1 = performance.now(); let ok = true;
+    try { db.exec({ sql: code, rowMode: 'array', callback: (r) => out('stdout', r.join(' | ') + '\n') }); } catch (e) { ok = false; out('stderr', e.message); }
+    return { ok, ms: performance.now() - t1, version: sqlite3.version.libVersion };
+  },
+};
+self.onmessage = async ({ data }) => { files = data.files ?? {}; Object.assign(limit, data.limit); if (data.escape) drop();
+  // In Safari's engine, workers that a program starts outlive it. So no language gets a way to start any.
+  else for (const k of ['Worker', 'SharedWorker']) delete self[k];
+  try { post({ type: 'done', ...(await langs[data.lang](data)) }); } catch (e) { post({ type: 'crashed', text: String(e?.stack ?? e).slice(0, 600) }); } };
+post({ type: 'ready' });

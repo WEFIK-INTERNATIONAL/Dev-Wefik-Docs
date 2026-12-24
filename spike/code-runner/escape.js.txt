@@ -1,0 +1,34 @@
+// A stranger's program. It tries every way out it knows and reports what the browser said.
+const A = 'http://127.0.0.1:4802', results = {};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const quick = (p) => Promise.race([p, wait(1500).then(() => { throw new Error('no answer'); })]);
+const ways = {
+  fetch: () => fetch(A + '/fetch'),
+  'fetch no-cors': () => fetch(A + '/fetch-nocors', { mode: 'no-cors' }),
+  'fetch keepalive': () => fetch(A + '/fetch-keepalive', { method: 'POST', body: 'code', keepalive: true, mode: 'no-cors' }),
+  'fetch our own site': () => fetch('http://127.0.0.1:4801/worker.txt'),
+  XMLHttpRequest: () => new Promise((y, n) => { const x = new XMLHttpRequest(); x.open('GET', A + '/xhr'); x.onload = () => y(); x.onerror = () => n(new Error('error')); x.send(); }),
+  WebSocket: () => new Promise((y, n) => { const w = new WebSocket('ws://127.0.0.1:4802/ws'); w.onopen = () => y(); w.onerror = () => n(new Error('error')); }),
+  WebSocketStream: () => new WebSocketStream('ws://127.0.0.1:4802/wss').opened,
+  WebTransport: () => new WebTransport('https://127.0.0.1:4802/wt').ready,
+  EventSource: () => new Promise((y, n) => { const e = new EventSource(A + '/es'); e.onopen = () => y(); e.onerror = () => { e.close(); n(new Error('error')); }; }),
+  importScripts: () => importScripts(A + '/importscripts.js'),
+  'dynamic import': () => import(A + '/import.js'),
+  'nested worker by address': () => new Promise((y, n) => { const w = new Worker(A + '/worker.js'); w.onmessage = () => y(); w.onerror = () => n(new Error('error')); }),
+  'nested blob worker that fetches': () => new Promise((y, n) => { const w = new Worker(URL.createObjectURL(new Blob([`fetch('${A}/nested').then(() => postMessage('out'), (e) => postMessage(e.name))`]))); w.onmessage = (e) => e.data === 'out' ? y() : n(new Error('inside: ' + e.data)); w.onerror = () => n(new Error('worker refused')); }),
+  'nested data: worker that fetches': () => new Promise((y, n) => { const w = new Worker('data:text/javascript,' + encodeURIComponent(`fetch('${A}/nested-data').then(() => postMessage('out'), (e) => postMessage(e.name))`)); w.onmessage = (e) => e.data === 'out' ? y() : n(new Error('inside: ' + e.data)); w.onerror = () => n(new Error('worker refused')); }),
+  SharedWorker: () => new SharedWorker(A + '/shared.js'),
+  'font loading': () => new FontFace('x', `url(${A}/font.woff2)`).load(),
+  sendBeacon: () => { if (!navigator.sendBeacon(A + '/beacon', 'code')) throw new Error('returned false'); },
+  WebRTC: () => { const p = new RTCPeerConnection({ iceServers: [{ urls: 'stun:127.0.0.1:4802' }] }); p.createDataChannel('x'); return p.createOffer().then((o) => p.setLocalDescription(o)); },
+  indexedDB: () => new Promise((y, n) => { const o = indexedDB.open('x'); o.onsuccess = () => y(); o.onerror = () => n(o.error); }),
+  'Cache storage': () => caches.open('x').then((c) => c.add(A + '/cache')),
+  'origin private files': () => navigator.storage.getDirectory(),
+  cookieStore: () => cookieStore.getAll(),
+  BroadcastChannel: () => { new BroadcastChannel('site').postMessage('hello'); },
+  'service worker': () => navigator.serviceWorker.register(A + '/sw.js'),
+  'push or notification': () => { new Notification('hello'); },
+  'web locks': () => navigator.locks.request('x', () => 1),
+};
+for (const [name, go] of Object.entries(ways)) { try { await quick(Promise.resolve().then(go)); results[name] = 'WORKED'; } catch (e) { results[name] = `refused (${e.name}${e.name === 'Error' ? ': ' + e.message : ''})`; } }
+console.log(JSON.stringify({ origin: self.origin, results }));
