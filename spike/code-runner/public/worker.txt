@@ -1,8 +1,22 @@
 // Runs inside the sandbox. Every file it may use was handed in by the page.
 const BASE = 'https://files.invalid/'; let files = {}, lines = 0, bytes = 0, limit = { bytes: 262144 };
 const real = { fetch: self.fetch, importScripts: self.importScripts?.bind(self), XHR: self.XMLHttpRequest, Memory: WebAssembly.Memory };
-const post = self.postMessage.bind(self); const now = performance.now.bind(performance); const fill = Uint8Array.prototype.fill;
-const out = (stream, text) => { bytes += text.length; if (bytes > limit.bytes) { post({ type: 'flood' }); for (;;) Atomics.wait(new Int32Array(new ArrayBuffer(4)), 0, 0, 1); } post({ type: stream, text }); };
+const post = self.postMessage.bind(self); const now = performance.now.bind(performance);
+// meter.mjs made every loop of the runtime read this clock now and then. After the deadline it throws, which ends the
+// program wherever it is, inside a compiled function too. No engine has to end it from outside.
+let deadline = Infinity, over = false; const later = self.setTimeout.bind(self), every = self.setInterval.bind(self);
+// Pyodide's own code reads a few names from a "js" module. Back it with this, not the real global, so that a
+// callback it schedules is never handed the worker's global as `this`. User code never reaches here: its js
+// module is removed after load.
+const jsglobals = new Proxy(self, { get(t, k) {
+  if (k === 'setTimeout') return (fn, ms = 0) => later(() => fn(), ms);
+  if (k === 'setInterval') return (fn, ms = 0) => every(() => fn(), ms);
+  if (k === 'eval' || k === 'Function') return () => { throw new Error('eval is not allowed here'); };
+  return t[k];
+} });
+Object.defineProperty(performance, 'now', { value: () => { const t = now(); if (t <= deadline) return t; if (!over) { over = true; later(() => post({ type: 'ended' })); } throw new Error('time limit'); } });
+self.addEventListener('error', (e) => { if (over) e.preventDefault(); });
+const out = (stream, text) => { bytes += text.length; if (bytes > limit.bytes) { over = true; deadline = 0; post({ type: 'flood' }); throw new Error('output limit'); } post({ type: stream, text }); };
 const blobFor = (name) => URL.createObjectURL(new Blob([files[name]], { type: 'text/javascript' }));
 const useFiles = () => {
   self.fetch = async (u) => { const n = String(u?.url ?? u).replace(BASE, ''); if (!(n in files)) throw new TypeError('This sandbox has no network: ' + n); return new Response(files[n], { headers: { 'content-type': n.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } }); };
@@ -12,6 +26,11 @@ const useFiles = () => {
   if (limit.memory) { const grow = real.Memory.prototype.grow; real.Memory.prototype.grow = function (pages) { if (this.buffer.byteLength + pages * 65536 > limit.memory * 1048576) throw new RangeError('memory limit'); return grow.call(this, pages); }; }
 };
 const drop = () => { self.fetch = real.fetch; self.XMLHttpRequest = real.XHR; }; // so that the escape tests use the real thing
+// Python prints byte by byte into this, so that a line without an end cannot grow in the browser's own memory.
+const printer = (stream) => { const text = new TextDecoder(); let buffer = []; const flush = () => { if (buffer.length) { const b = new Uint8Array(buffer); buffer = []; out(stream, text.decode(b, { stream: true })); } }; return { flush, raw: (byte) => { buffer.push(byte); if (byte === 10 || buffer.length > 8191) flush(); } }; };
+// Files live in the browser's memory too. They get 64 MB, and then the disk is full.
+const smallDisk = (FS) => { let stored = 0; const charge = (n) => { if ((stored += n) > 64e6) throw new FS.ErrnoError(51); }; const M = FS.filesystems.MEMFS, file = M.ops_table.file.stream, { write } = file, resize = M.resizeFileStorage;
+  file.write = function (...a) { charge(a[3]); return write.apply(this, a); }; M.resizeFileStorage = function (node, size) { charge(size); return resize.call(M, node, size); }; };
 const langs = {
   async python({ code, stdin = '' }) {
     useFiles(); const t0 = now();
@@ -19,17 +38,19 @@ const langs = {
     let extra = {};
     if (files['pyodide.asm.mjs']) extra.createPyodideModule = (await import(blobFor('pyodide.asm.mjs'))).default; else self.importScripts(BASE + 'pyodide.asm.js');
     const input = stdin.split('\n');
-    const py = await self.loadPyodide({ indexURL: BASE, stdout: (t) => out('stdout', t + '\n'), stderr: (t) => out('stderr', t + '\n'), stdin: () => input.shift() ?? null, ...extra });
+    const py = await self.loadPyodide({ indexURL: BASE, jsglobals, stdin: () => input.shift() ?? null, ...extra });
+    const stdout = printer('stdout'), stderr = printer('stderr'); py.setStdout({ raw: stdout.raw }); py.setStderr({ raw: stderr.raw }); smallDisk(py.FS);
     const started = now() - t0; const version = py.runPython('import sys; sys.version.split()[0]'); post({ type: 'started', ms: started });
     const t1 = now(); let ok = true;
-    const memory = py._module.HEAPU8 ?? py._module.HEAP8; const heap = () => py._module.HEAPU8 ?? py._module.HEAP8;
     // The program sees Python and nothing of the browser.
     for (const m of ['js', 'pyodide_js']) try { py.unregisterJsModule(m); } catch {}
     py.runPython('import sys\nfor m in [m for m in sys.modules if m == "js" or m.startswith("js.") or m.startswith("pyodide_js")]: del sys.modules[m]\ndel sys, m');
     delete self.WebAssembly;
-    if (limit.ms) { const soft = t1 + limit.ms, hard = soft + (limit.grace ?? 1000); let polite = false;
-      py.setInterruptBuffer({ get 0() { const t = now(); if (t > hard) { post({ type: 'poison' }); fill.call(heap(), 0); return 0; } if (t > soft && !polite) { polite = true; post({ type: 'asked' }); return 2; } return 0; }, set 0(v) {} }); }
-    try { await py.runPythonAsync(code); } catch (e) { ok = false; out('stderr', String(e.message)); }
+    // First Python is asked to stop, and says at which line it was. A second later the clock throws.
+    if (limit.ms) { const soft = t1 + limit.ms; let asked = false; deadline = soft + (limit.grace ?? 1000);
+      py.setInterruptBuffer({ get 0() { if (asked || now() < soft) return 0; asked = true; post({ type: 'asked' }); return 2; }, set 0(v) {} }); }
+    try { await py.runPythonAsync(code); } catch (e) { ok = false; if (!over) out('stderr', String(e.message)); }
+    if (!over) { py.runPython('import sys\nsys.stdout.flush()\nsys.stderr.flush()'); stdout.flush(); stderr.flush(); }
     return { ok, ms: now() - t1, version };
   },
   async javascript({ code, keepWasm }) {
@@ -43,14 +64,16 @@ const langs = {
   async sql({ code }) {
     useFiles(); const t0 = now();
     const init = Object.values(await import(blobFor('sqlite.mjs'))).find((x) => typeof x === 'function');
-    const sqlite3 = await init({ locateFile: (n) => BASE + n, print() {}, printErr() {} }); const db = new sqlite3.oo1.DB(':memory:'); if (limit.ms) { const hard = performance.now() + limit.ms; sqlite3.capi.sqlite3_progress_handler(db.pointer, 10000, () => performance.now() > hard ? 1 : 0, 0); } post({ type: 'started', ms: performance.now() - t0 });
-    const t1 = performance.now(); let ok = true;
-    try { db.exec({ sql: code, rowMode: 'array', callback: (r) => out('stdout', r.join(' | ') + '\n') }); } catch (e) { ok = false; out('stderr', e.message); }
-    return { ok, ms: performance.now() - t1, version: sqlite3.version.libVersion };
+    const sqlite3 = await init({ locateFile: (n) => BASE + n, print() {}, printErr() {} }); const db = new sqlite3.oo1.DB(':memory:');
+    // SQLite's own advice for strangers' SQL. A value also leaves the limited memory when it is shown.
+    sqlite3.capi.sqlite3_limit(db.pointer, sqlite3.capi.SQLITE_LIMIT_LENGTH, 1e6); post({ type: 'started', ms: now() - t0 });
+    const t1 = now(); let ok = true; if (limit.ms) deadline = t1 + limit.ms;
+    try { db.exec({ sql: code, rowMode: 'array', callback: (r) => out('stdout', r.map((v) => v instanceof Uint8Array ? `a blob of ${v.length} bytes` : v).join(' | ') + '\n') }); } catch (e) { ok = false; if (!over) out('stderr', e.message); }
+    return { ok, ms: now() - t1, version: sqlite3.version.libVersion };
   },
 };
 self.onmessage = async ({ data }) => { files = data.files ?? {}; Object.assign(limit, data.limit); if (data.escape) drop();
   // In Safari's engine, workers that a program starts outlive it. So no language gets a way to start any.
   else for (const k of ['Worker', 'SharedWorker']) delete self[k];
-  try { post({ type: 'done', ...(await langs[data.lang](data)) }); } catch (e) { post({ type: 'crashed', text: String(e?.stack ?? e).slice(0, 600) }); } };
+  try { const r = await langs[data.lang](data); if (!over) post({ type: 'done', ...r }); } catch (e) { if (!over) post({ type: 'crashed', text: String(e?.stack ?? e).slice(0, 600) }); } };
 post({ type: 'ready' });

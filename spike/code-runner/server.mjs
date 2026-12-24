@@ -4,7 +4,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 export const FRAME_CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts";
 http.createServer((q, s) => {
   const path = new URL(q.url, 'http://x').pathname; const h = { 'cache-control': 'no-store' };
-  const file = path.startsWith('/files/') ? `node_modules/${path.slice(7)}` : `public${path === '/' ? '/app.html' : path}`;
+  let file = path.startsWith('/files/') ? `node_modules/${path.slice(7)}` : `public${path === '/' ? '/app.html' : path}`;
+  // The runtimes as meter.mjs rewrote them, unless a test asks for the official file.
+  if (/^\/files\/\w+\/.*\.wasm$/.test(path) && !q.url.includes('plain')) file = `metered/${path.split('/')[2]}.wasm`;
   if (file.includes('..') || !existsSync(file)) { s.writeHead(404, h); return s.end('no such file'); }
   if (path === '/frame.html' && !q.url.includes('nocsp')) h['content-security-policy'] = FRAME_CSP;
   if (path === '/final.html') h['content-security-policy'] = JSON.parse(readFileSync('policy.json', 'utf8')).outer;
