@@ -1,0 +1,195 @@
+---
+/**
+ * The coverage map: the signature picture of the project. Every declared entity is a cell —
+ * filled when a reference-grade page documents it, an outline where the gap is still open.
+ * Real denominators from the entity universes, honest gaps, no rounding away what is missing.
+ */
+import Cell from '@/components/page/Cell.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { corpus, coverage, coverageEntities, domainHue, trail } from '@/lib/data.ts';
+
+const c = corpus();
+const universeKeys = [...c.vocab.universes.keys()];
+
+const domains = [...c.vocab.domains.values()].map((domain) => {
+  const topics = universeKeys
+    .filter((key) => key.startsWith(`${domain.id}/`))
+    .map((key) => ({
+      key,
+      name: trail(domain.id, key.slice(domain.id.length + 1)).at(-1)!.name,
+      cells: coverageEntities(key)!,
+      ...coverage(key)!,
+    }));
+  const done = topics.reduce((sum, topic) => sum + topic.done, 0);
+  const total = topics.reduce((sum, topic) => sum + topic.total, 0);
+  return { id: domain.id, name: domain.name, hue: domainHue(domain.id), declared: topics.length > 0, topics, done, total };
+});
+
+const done = domains.reduce((sum, d) => sum + d.done, 0);
+const total = domains.reduce((sum, d) => sum + d.total, 0);
+const declaredDomains = domains.filter((d) => d.declared).length;
+const pct = total ? Math.round((done / total) * 100) : 0;
+---
+
+<BaseLayout title="Coverage" description="What WEFIK Dev Docs has documented, against what exists — real denominators and honest gaps." url="/coverage/">
+  <main id="content" class="coverage" tabindex="-1">
+    <h1>Coverage</h1>
+    <p class="summary">What we have documented, against what exists. We count declared entity universes with real denominators, and show the gaps plainly.</p>
+
+    <p class="cov-hero">
+      <b>{done}</b> of <b>{total}</b> declared entities documented<span class="cov-pct"> · {pct}%</span>, across {declaredDomains} of {domains.length} domains.
+      The rest is not hidden: it is either not yet declared, or declared and not yet written.
+    </p>
+
+    {
+      domains.map((domain) => (
+        <section class="cov-domain" style={`--hue:${domain.hue}`}>
+          <h2>
+            <span class="cov-dot" aria-hidden="true" />
+            <a href={`/${domain.id}/`}>{domain.name}</a>
+            <span class="cov-frac">{domain.declared ? `${domain.done} / ${domain.total}` : 'universe not yet declared'}</span>
+          </h2>
+          {domain.declared ? (
+            <div class="cov-topics">
+              {domain.topics.map((topic) => (
+                <div class="cov-topic">
+                  <p class="cov-topic-name">
+                    {topic.name} <span class="meta">{topic.done}/{topic.total}</span>
+                  </p>
+                  <ul class="cov-cells">
+                    {topic.cells.map((cell) => (
+                      <li
+                        class:list={['cov-cell', cell.documented ? 'on' : 'off']}
+                        title={`${cell.name} — ${cell.documented ? 'documented' : 'not yet documented'}`}
+                      >
+                        <span class="visually-hidden">{cell.name}: {cell.documented ? 'documented' : 'not documented'}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p class="cov-empty">
+              <Cell state="unverified" size={14} /> No entity universe is declared here yet, so its coverage is unknown — an honest gap, not a zero.
+            </p>
+          )}
+        </section>
+      ))
+    }
+  </main>
+</BaseLayout>
+
+<style>
+  .coverage {
+    max-inline-size: var(--layout-content-max);
+    margin-inline: auto;
+    padding: var(--space-8) var(--layout-gutter) var(--space-16);
+  }
+
+  .cov-hero {
+    margin-block: var(--space-5) var(--space-10);
+    font-size: var(--text-md);
+    line-height: var(--leading-snug);
+    color: var(--color-text-muted);
+  }
+
+  .cov-hero b {
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cov-pct {
+    color: var(--color-text);
+  }
+
+  .cov-domain {
+    /* Documented cells take the domain's hue; it adapts to the theme. The gap is always an outline. */
+    --on: light-dark(hsl(var(--hue) 46% 40%), hsl(var(--hue) 58% 66%));
+    margin-block-start: var(--space-8);
+    padding-block-start: var(--space-5);
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  .cov-domain h2 {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+
+  .cov-domain h2 a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .cov-domain h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .cov-dot {
+    flex-shrink: 0;
+    inline-size: 11px;
+    block-size: 11px;
+    border-radius: var(--radius-sm);
+    background: var(--on);
+  }
+
+  .cov-frac {
+    margin-inline-start: auto;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-normal);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cov-topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-6);
+    margin-block-start: var(--space-5);
+  }
+
+  .cov-topic-name {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  .cov-cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cov-cell {
+    inline-size: 17px;
+    block-size: 17px;
+    border-radius: var(--radius-sm);
+  }
+
+  .cov-cell.on {
+    background: var(--on);
+  }
+
+  .cov-cell.off {
+    border: var(--border-width-strong) solid var(--color-border-strong);
+  }
+
+  .cov-empty {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin-block: var(--space-4) 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .cov-empty .cell {
+    color: var(--color-text-subtle);
+  }
+</style>

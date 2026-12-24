@@ -1,6 +1,7 @@
 # ADR-0009: A wordmark-led identity, with a glyph where a wordmark cannot go
 
-- **Status:** proposed
+- **Status:** superseded by [ADR-0013](0013-visual-identity-v2.md), which adds a symbol mark, a typeset
+  wordmark, colour, and identity generated from the corpus. The record below is kept for its history.
 - **Date:** 2026-12-23
 - **Deciders:** maintainers. The owner asked for a logo and set its constraints; an AI agent drew it and
   drafted this record, and may propose but not decide

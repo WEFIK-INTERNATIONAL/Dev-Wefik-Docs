@@ -83,6 +83,9 @@ code,
 pre {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
+  /* Code must read as code: an unambiguous zero, and no ligatures turning != or => into one glyph. */
+  font-feature-settings: 'zero' 1, 'ss01' 1;
+  font-variant-ligatures: none;
 }
 
 :not(pre) > code {
@@ -162,15 +165,33 @@ main:focus {
 }
 
 .wordmark {
+  display: flex;
   flex-shrink: 0;
-  overflow: hidden;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.wordmark-glyph {
+  display: block;
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
   color: var(--color-text);
 }
 
-.wordmark svg {
-  display: block;
-  block-size: var(--text-sm);
-  inline-size: auto;
+/* WEFIK leads; "Dev Docs" follows in a lighter weight. Weight tells the two apart, not colour. */
+.wordmark-name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  white-space: nowrap;
+}
+
+.wordmark-dev {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
 }
 
 .site-header button,
@@ -371,9 +392,9 @@ main {
     display: none;
   }
 
-  /* Leaves "Dev Docs", the short form of the name: WEFIK and the space after it are 4.25 heights wide. */
-  .wordmark svg {
-    margin-inline-start: calc(var(--text-sm) * -4.25);
+  /* Leaves the glyph and "Dev Docs", the short form of the name. */
+  .wordmark-name b {
+    display: none;
   }
 
   h1 {

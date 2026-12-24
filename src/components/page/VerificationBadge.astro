@@ -1,32 +1,47 @@
 ---
 /**
- * How far to trust this page: checked when, against what, and by whom. On every page, above the
- * content. The due date is absolute, so a copy nobody has rebuilt for years still shows its age.
+ * How far to trust this page, as an instrument: the confidence cell, the state in words, what it was
+ * checked against, and a currency meter showing how much verified life is left. On every page, above
+ * the content. Reads without colour (cell shape + words); colour only reinforces.
  */
+import { addDays, corpus, isStale, type Page } from '@/lib/data.ts';
 import { t } from '@/i18n/en.ts';
-import { addDays, corpus, type Page } from '@/lib/data.ts';
+import Cell from './Cell.astro';
 interface Props {
   page: Page;
 }
 const { data } = Astro.props.page;
 const days = corpus().vocab.domains.get(data.domain)?.stalenessDays;
 const source = data.sources?.[0];
-const [symbol, label] =
-  data.confidence === 'verified' ? ['✓', t.verified] : data.confidence === 'inferred' ? ['~', t.inferred] : ['!', t.unverified];
+const label = data.confidence === 'verified' ? t.verified : data.confidence === 'inferred' ? t.inferred : t.unverified;
 const checked = data.last_verified && t.verifiedOn(data.last_verified, (data.verified_against ?? []).join(', '));
-const due = data.last_verified && days && data.lifecycle !== 'historical' && t.verifiedDue(addDays(data.last_verified, days));
+
+// Currency: the share of this page's verified life still ahead of it.
+const dated = data.last_verified && days && data.lifecycle !== 'historical';
+const dueInDays = dated ? Math.round((Date.parse(addDays(data.last_verified!, days!)) - Date.now()) / 86_400_000) : undefined;
+const fraction = dated ? Math.max(0, Math.min(1, dueInDays! / days!)) : undefined;
+const fresh = fraction !== undefined && fraction > 1 / 3;
 ---
 
-<p class={`verification confidence-${data.confidence}`} data-pagefind-ignore>
-  <strong><span aria-hidden="true">{symbol}</span> {label}</strong>{' '}
-  {data.confidence === 'inferred' && t.inferredNote}{' '}
-  {checked} {due}{' '}
+<div class={`verification confidence-${data.confidence}`} data-pagefind-ignore>
+  <p class="verification-state">
+    <Cell state={data.confidence} size={17} />
+    <strong>{label}</strong>
+    <span class="verification-note">
+      {data.confidence === 'inferred' && <Fragment>{t.inferredNote}{' '}</Fragment>}
+      {checked}{' '}
+      {
+        data.confidence === 'unverified' &&
+          (source ? <Fragment>{t.unverifiedNote}{' '}<a href={source.url}>{source.pinned_ref}</a>.</Fragment> : t.unverifiedNoSource)
+      }
+    </span>
+  </p>
   {
-    data.confidence === 'unverified' &&
-      (source ? (
-        <Fragment>{t.unverifiedNote}{' '}<a href={source.url}>{source.pinned_ref}</a>.</Fragment>
-      ) : (
-        t.unverifiedNoSource
-      ))
+    fraction !== undefined && !isStale(corpus(), data) && (
+      <p class="currency" data-state={fresh ? 'fresh' : 'ageing'}>
+        <span class="currency-meter" style={`--fill:${fraction}`} aria-hidden="true" />
+        <span class="currency-note">{dueInDays! > 0 ? t.freshFor(dueInDays!) : t.dueSoon}</span>
+      </p>
+    )
   }
-</p>
+</div>

@@ -38,6 +38,8 @@ export const t = {
   verified: 'Verified',
   verifiedOn: (date: string, against: string) => `Checked ${date} against ${against}.`,
   verifiedDue: (date: string) => `Next check due ${date}.`,
+  freshFor: (days: number) => `Current for ${days} more days`,
+  dueSoon: 'A re-check is due soon',
   inferred: 'Inferred',
   inferredNote: 'Taken from reliable sources, but not confirmed against a primary one.',
   unverified: 'Not verified',
@@ -150,6 +152,7 @@ export const t = {
   coverage: (done: number, total: number) =>
     `${done} of ${total} entities are documented to reference grade.`,
   coverageUnknown: 'Nobody has listed the entities in this topic yet, so its coverage is unknown.',
+  coveragePage: 'Coverage',
 
   searchUi: {
     domain: 'Domain',

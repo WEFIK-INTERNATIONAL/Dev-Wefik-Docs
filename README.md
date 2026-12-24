@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1><img src="assets/brand/wordmark-lockup.svg" alt="WEFIK Dev Docs, dev.wefik.in" width="420"></h1>
+<h1><img src="assets/brand/apple-touch-icon-180.png" alt="" width="72"><br>WEFIK Dev Docs</h1>
 
 **The knowledge layer for software.**
 A single, versioned, machine-readable reference for everything developers need to know —

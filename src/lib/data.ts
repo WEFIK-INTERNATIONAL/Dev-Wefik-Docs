@@ -57,21 +57,54 @@ export function entityRef(id: string): EntityRef {
   return { id, name: page?.data.title ?? name, context, page };
 }
 
-/** Coverage of a topic, or undefined when its entities were never listed (coverage rule C4). */
-export function coverage(key: string): { done: number; total: number } | undefined {
-  const universe = corpus().vocab.universes.get(key);
-  if (!universe) return undefined;
-  const documented = new Set(
+/** The entity ids that a reference-grade page documents. Recomputed per call; the corpus is small. */
+function documentedEntities(): Set<string> {
+  return new Set(
     corpus()
       .pages.filter((page) => page.data.type === 'reference' && gradePage(corpus(), page).level === 'reference')
       .flatMap((page) => page.data.entities ?? []),
   );
+}
+
+/** Coverage of a topic, or undefined when its entities were never listed (coverage rule C4). */
+export function coverage(key: string): { done: number; total: number } | undefined {
+  const universe = corpus().vocab.universes.get(key);
+  if (!universe) return undefined;
+  const documented = documentedEntities();
   const done = universe.entities.filter((entity) => documented.has(`${key}#${entity.name}`)).length;
   return { done, total: universe.universe_size };
 }
 
+export interface CoverageCell {
+  name: string;
+  tranche: number;
+  prominence: number;
+  documented: boolean;
+}
+
+/** Every declared entity in a topic, with whether it is documented — one cell each on the coverage map. */
+export function coverageEntities(key: string): CoverageCell[] | undefined {
+  const universe = corpus().vocab.universes.get(key);
+  if (!universe) return undefined;
+  const documented = documentedEntities();
+  return universe.entities
+    .map((entity) => ({ name: entity.name, tranche: entity.tranche ?? 9, prominence: entity.prominence ?? 0, documented: documented.has(`${key}#${entity.name}`) }))
+    .sort((a, b) => a.tranche - b.tranche || b.prominence - a.prominence);
+}
+
 export const addDays = (date: string, days: number) =>
   new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * A stable hue for a domain, derived from its position in the taxonomy so new domains get one
+ * without a hand-assigned colour. Never the sole carrier of meaning: the domain name is always
+ * shown beside it. The lightness and chroma that turn this into a token live in tokens.css.
+ */
+export function domainHue(domainId: string): number {
+  const ids = [...corpus().vocab.domains.keys()];
+  const i = ids.indexOf(domainId);
+  return i < 0 ? 215 : Math.round(((i * 360) / ids.length + 205) % 360);
+}
 
 /** Escapes text and renders `inline code`, the only markup table cells written in YAML support. */
 export const inlineCode = (text: string) =>
