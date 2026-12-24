@@ -529,7 +529,7 @@ dialog {
   color: var(--color-text);
 }
 
-dialog > form {
+dialog > form[method] {
   text-align: end;
 }
 

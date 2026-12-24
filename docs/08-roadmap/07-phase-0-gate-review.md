@@ -14,9 +14,9 @@ The conditions are the ones in [Phase 0](01-phase-0-foundation.md#exit-gate). Th
 | 3 | All CI gates blocking and green | **Not met** | All gates exist and pass locally. They have not run on GitHub yet, and `main` has no protection rule, so nothing blocks a merge |
 | 4 | Search returns the right page first for each seed entity's exact name | Met | 13 lookups in `tests/e2e/search.spec.ts` |
 | 5 | Symbol search resolves `=>`, `::`, `?.` | Met in part | `=>` and `?.` lead to their entities' topic, because no page documents them yet. `taxonomy/symbols.yaml` declares no entity for `::`, so search says what it is and which languages use it |
-| 6 | Reference pages run 2 KB of JavaScript at most: offline support and the search opener, no framework | Met | 554 bytes. `wefik budget` checks which scripts run, and a browser test records that no script file loads until search is opened. The condition was 0 KB until [ADR-0012](../../adr/0012-content-page-script.md), which a maintainer still has to accept |
+| 6 | Reference pages run 2 KB of JavaScript at most: offline support and the search opener, no framework | Met | 602 bytes. `wefik budget` checks which scripts run, and a browser test records that no script file loads until search is opened. The condition was 0 KB until [ADR-0012](../../adr/0012-content-page-script.md), which a maintainer still has to accept |
 | 7 | Performance budgets met on every seed page | Met | 11 to 16 KB of HTML. A page is about 60 KB with its font, and 140 KB if the reader also searches, of a 200 KB budget |
-| 8 | Lighthouse accessibility 100 on every seed page | Met | 100 on all six, and 100 for performance. One local run per page |
+| 8 | Lighthouse accessibility 100 on every seed page | Met | 100 on all six, in three runs each. Performance is 99 or 100. CI repeats this for every pull request |
 | 9 | axe: no serious or critical violation | Met | No violation of any severity on 16 pages in both themes, nor with the search dialog open, in the engines of Chrome, Firefox and Safari |
 | 10 | Keyboard-only walkthrough | Met by script | `tests/e2e/keyboard.spec.ts`. No person has done one |
 | 11 | Screen-reader walkthrough, NVDA and VoiceOver | **Not met** | Needs a person with both |
@@ -43,7 +43,9 @@ In the order that unblocks the most:
    ([RFC-0003](../../rfcs/0003-corrections-from-phase-0.md), item 22).
 4. **Set up Cloudflare Pages and protect `main`.** The steps are in
    [the deployment runbook](../../tooling/runbooks/failed-deployment.md#first-set-up). That allows
-   conditions 3, 16 and 17 to be finished.
+   conditions 3, 16 and 17 to be finished. A Vercel project connected to the repository already deploys
+   `main` to a public address, which [ADR-0008](../../adr/0008-cloudflare-platform.md) does not foresee.
+   Keep it or disconnect it before the first page is published.
 5. **Test with NVDA in Firefox and VoiceOver in Safari.**
 
 Two proposals are not gate conditions and still come before any content tooling, because each changes a

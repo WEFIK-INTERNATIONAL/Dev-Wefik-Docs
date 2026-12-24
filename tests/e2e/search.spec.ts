@@ -54,6 +54,25 @@ test('a search with no result offers ways on', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Request this page' })).toHaveAttribute('href', /subject=zzxxqq/);
 });
 
+test('Enter without a result leads to the search page, and does nothing in an empty box', async ({ page }) => {
+  await page.goto(CONTENT.concept);
+  let left = 0;
+  page.on('request', (request) => void (left += Number(request.isNavigationRequest())));
+  await page.keyboard.press('/');
+  const box = page.locator('#search-dialog input');
+  const status = page.getByRole('status');
+  await box.fill('zzxxqq');
+  await expect(status).not.toBeEmpty();
+  await box.fill('');
+  await expect(status).toBeEmpty();
+  await box.press('Enter');
+  await box.fill('zzxxqq');
+  await expect(status).not.toBeEmpty();
+  expect(left).toBe(0);
+  await box.press('Enter');
+  await expect(page).toHaveURL('/search/?q=zzxxqq');
+});
+
 test('search does not wait for the screen, which a slow device repaints late', async ({ page }) => {
   await page.goto(CONTENT.concept);
   // From here on no frame is ever drawn, as far as the page can tell.

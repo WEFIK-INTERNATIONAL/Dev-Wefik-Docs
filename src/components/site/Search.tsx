@@ -126,6 +126,14 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
     };
   }, [query, domain, type]);
 
+  /** Enter in the box opens the first result. Without one, the form around the box leads to the search page. */
+  const onEnter = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter') return;
+    const first = root.current!.querySelector<HTMLElement>('a[data-result]');
+    if (first || !query.trim()) event.preventDefault();
+    first?.click();
+  };
+
   /** Arrow keys walk from the box through the results and back. Enter follows the focused link. */
   const onKeyDown = (event: KeyboardEvent) => {
     const dialog = root.current!.closest('dialog');
@@ -161,8 +169,7 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
         {labels.search}
         <input
           ref={input} type="search" name="q" autofocus autocomplete="off" autocapitalize="off" spellcheck={false}
-          value={query} onInput={(event) => setQuery(event.currentTarget.value)}
-          onKeyDown={(event) => event.key === 'Enter' && root.current!.querySelector<HTMLElement>('a[data-result]')?.click()}
+          value={query} onInput={(event) => setQuery(event.currentTarget.value)} onKeyDown={onEnter}
         />
       </label>
       <div class="search-filters">

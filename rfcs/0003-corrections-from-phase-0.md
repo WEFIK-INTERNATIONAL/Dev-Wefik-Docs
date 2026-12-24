@@ -33,7 +33,7 @@ published, because they are part of public addresses or of the schema.
 
 | # | Conflict | What Phase 0 does | Proposed decision |
 |---|---|---|---|
-| 5 | Reference pages ship 0 KB of JavaScript (gate, budget, ADR-0004). The offline app needs a script to start it, and the component inventory gives reference pages a copy button, a scroll-following table of contents, a theme switch and a search dialog, all scripted | One inline script of 554 bytes, for offline support and the search opener ([ADR-0012](../adr/0012-content-page-script.md)). The contents list follows the scroll in CSS. The theme goes through the service worker ([ADR-0011](../adr/0011-network-first-pages.md)). Copy buttons are on tutorials only | Accept ADR-0012. Then either add copy buttons to its list or take them out of the inventory |
+| 5 | Reference pages ship 0 KB of JavaScript (gate, budget, ADR-0004). The offline app needs a script to start it, and the component inventory gives reference pages a copy button, a scroll-following table of contents, a theme switch and a search dialog, all scripted | One inline script of 602 bytes, for offline support and the search opener ([ADR-0012](../adr/0012-content-page-script.md)). The contents list follows the scroll in CSS. The theme goes through the service worker ([ADR-0011](../adr/0011-network-first-pages.md)). Copy buttons are on tutorials only | Accept ADR-0012. Then either add copy buttons to its list or take them out of the inventory |
 | 6 | Visited pages are cache-first. S1 content must be gone within an hour | Network first ([ADR-0011](../adr/0011-network-first-pages.md)) | Accept the ADR and correct `08-offline-and-pwa.md` |
 | 7 | `START-HERE.md` R2 ships drafts with a banner. The data model says drafts are not visible | Drafts appear in preview builds only, with a banner. Production leaves them out | Correct R2 |
 | 8 | A licence violation is unpublished with `status: archived`. The data model keeps archived pages readable | The S1 runbook uses `status: draft` | Correct `01-license-compliance.md` |
@@ -67,7 +67,7 @@ published, because they are part of public addresses or of the schema.
 
 - **Never silently change the frontmatter contract (R3).** No schema file changed. Items 3, 4, 10 and 18
   propose changes to it or to its rules.
-- **Zero JavaScript on reference pages.** Item 5 gives up the zero and keeps a named list of 554 bytes.
+- **Zero JavaScript on reference pages.** Item 5 gives up the zero and keeps a named list of 602 bytes.
   ADR-0012 carries that decision, with an expiry date.
 - **No gate may be weakened to make a build pass.** None is. Item 5 replaces a number with a list that the
   build checks.

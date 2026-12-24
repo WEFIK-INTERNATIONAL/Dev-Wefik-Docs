@@ -119,11 +119,24 @@ test('where the browser blocks storage, single keys are off, and the pages that 
   await expect(page.locator('#offline-intro')).toHaveText(/^No pages are saved yet/);
 });
 
-test('search still opens somewhere when its code cannot be loaded', async ({ page }) => {
+test('a reader who leaves before the search code has arrived gets where they are going', async ({ page }) => {
+  // Never answered, like a request on a slow network. Firefox and Safari cancel it when the reader leaves.
+  await page.route('**/_astro/StartSearch*', () => {});
+  await page.goto(CONTENT.reference);
+  await page.keyboard.press('/');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.locator('header a').first().click();
+  await expect(page).toHaveURL('/');
+});
+
+test('search says so when its code cannot be loaded, and Enter still leads to the search page', async ({ page }) => {
   await page.route('**/_astro/StartSearch*', (route) => route.abort());
   await page.goto(CONTENT.reference);
   await page.keyboard.press('/');
-  await expect(page).toHaveURL(/\/search\/$/);
+  await expect(page.getByRole('status')).toHaveText(/could not load/);
+  await page.keyboard.type('reduce');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/search/?q=reduce');
 });
 
 test('shortcuts stay out of the way while typing', async ({ page }) => {

@@ -19,7 +19,8 @@ const { dialog } = Astro.props;
 {dialog && (
   <dialog id="search-dialog" aria-label={t.search}>
     <form method="dialog"><button>{t.close}</button></form>
-    <SearchBox />
+    {/* A plain form, so that Enter leads to the search page while its code is missing. */}
+    <form action="/search/"><SearchBox /></form>
   </dialog>
 )}
 {dialog && <template id="search-code"><StartSearch /></template>}
@@ -33,7 +34,12 @@ const { dialog } = Astro.props;
     const script = code?.content.querySelector('script')?.cloneNode() as HTMLScriptElement | undefined;
     if (!script) return;
     code!.remove();
-    script.onerror = () => location.assign('/search/');
+    // Says so and stays here. Firefox and Safari also report an error when the reader leaves before the code
+    // has arrived, and going to the search page then would take them away from where they wanted to go.
+    script.onerror = () => {
+      const { labels } = JSON.parse(dialog.querySelector<HTMLElement>('#search-box')!.dataset.props!);
+      dialog.querySelector('.search-status')!.textContent = labels.failed;
+    };
     document.body.append(script);
   };
 
