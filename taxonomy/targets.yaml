@@ -85,11 +85,13 @@ targets:
 
   # ── Browsers ───────────────────────────────────────────────────────
   # Compat data for these comes from mdn/browser-compat-data (CC0).
-  chrome:  { name: "Chrome",          category: browser, version_scheme: major-numeric, upstream: "bcd" }
-  firefox: { name: "Firefox",         category: browser, version_scheme: major-numeric, upstream: "bcd" }
+  # numeric-dotted, not major-numeric: BCD carries real dotted browser versions (Firefox 3.5, IE 5.5)
+  # that a major-only scheme would reject and silently drop. Integer versions stay valid under it.
+  chrome:  { name: "Chrome",          category: browser, version_scheme: numeric-dotted, upstream: "bcd" }
+  firefox: { name: "Firefox",         category: browser, version_scheme: numeric-dotted, upstream: "bcd" }
   safari:  { name: "Safari",          category: browser, version_scheme: numeric-dotted, upstream: "bcd" }
-  edge:    { name: "Edge",            category: browser, version_scheme: major-numeric, upstream: "bcd" }
-  ie:      { name: "Internet Explorer", category: browser, version_scheme: major-numeric,
+  edge:    { name: "Edge",            category: browser, version_scheme: numeric-dotted, upstream: "bcd" }
+  ie:      { name: "Internet Explorer", category: browser, version_scheme: numeric-dotted,
              lifecycle: historical, upstream: "bcd" }
 
   # ── Databases ──────────────────────────────────────────────────────

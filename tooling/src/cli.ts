@@ -1,5 +1,6 @@
 /** The `wefik` command. See tooling/README.md for commands, codes and exit statuses. */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { joinParts } from './assemble.ts';
@@ -24,6 +25,7 @@ const HELP = `Usage: wefik <command>
   licence check                    mode D guard, attribution, dependency licences
   links --internal | --external    link integrity, or liveness of cited sources
   verify:examples [path] [--mode]  run or parse every code sample
+  compat [path] [--check]          import browser-compat-data (CC0) into compat blocks
   budget                           payload budgets and file count on dist/
   assemble <directory>...          join builds of parts of the site into dist/
   grade [--explain] [page-id]      quality grade, and what each page still needs
@@ -43,6 +45,8 @@ const { values: flags, positionals } = parseArgs({
     domain: { type: 'string' },
     handle: { type: 'string' },
     port: { type: 'string' },
+    check: { type: 'boolean' },
+    data: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
   },
 });
@@ -137,6 +141,21 @@ async function main(): Promise<number> {
       const { ran, parsed, excused, unchecked, found } = verifyExamples(loadCorpus(root), { path, mode: flags.mode });
       const other = Object.entries(unchecked).map(([lang, n]) => `${n} ${lang}`).join(', ');
       return report(found, `${ran} ran, ${parsed} parsed, ${excused} marked not verifiable with a reason${other ? `. No parser for: ${other}` : ''}`);
+    }
+    case 'compat': {
+      const { runImport } = await import('./compat/import-pages.ts');
+      let bcd: Record<string, unknown>;
+      try {
+        bcd = flags.data
+          ? JSON.parse(readFileSync(resolve(flags.data), 'utf8'))
+          : createRequire(import.meta.url)('@mdn/browser-compat-data');
+      } catch (error) {
+        throw new ConfigError(`Could not load browser-compat-data. Install it in tooling/ (pnpm --filter @wefik/cli add -D @mdn/browser-compat-data) or pass --data <data.json>.\n  ${error instanceof Error ? error.message : error}`);
+      }
+      const path = rest[0] && repoPath(root, rest[0]);
+      const { changed, findings, summary } = runImport(root, bcd, { path, check: flags.check });
+      for (const file of changed) console.log(`  ${flags.check ? 'would update' : 'updated'} ${file}`);
+      return report(findings, summary);
     }
     case 'budget': {
       needDist();

@@ -207,10 +207,14 @@ sources:
     attribution_required: false
     attribution_text: null
     share_alike: null
-    pinning: { strategy: release }
+    pinning: { strategy: release, current: "8.1.14" }
     notes: >
-      Intended as the principal browser compat input. To be imported weekly
-      with mandatory diff review — never auto-merged.
+      The principal browser compat input. Pinned as the @mdn/browser-compat-data
+      devDependency of @wefik/cli (tooling/) and imported by `wefik compat`, which
+      maps it into compat.targets and reports — never invents — any version BCD
+      cannot state. Imported with mandatory diff review; never auto-merged.
+      licence_verified stays false: a person still confirms CC0 before any page
+      that cites it is published.
 
   endoflife-date:
     name: "endoflife.date"
