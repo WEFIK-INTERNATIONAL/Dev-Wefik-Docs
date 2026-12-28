@@ -22,7 +22,9 @@ record it, the next person will re-litigate it and may reverse it without knowin
 | [0013](0013-visual-identity-v2.md) | A symbol mark, a typeset wordmark, colour, and identity generated from the corpus | proposed |
 | [0014](0014-progressive-offline-search.md) | Progressive offline search: precache the runtime, cache the index as it is used | accepted |
 | [0015](0015-draft-may-defer-its-example.md) | A draft may defer its example (BK010 tracked gap); the content model must not force fabrication | accepted |
+| [0016](0016-machine-verified-facts.md) | A machine verification tier for imported/executed facts (re-checked in CI), so facts-only pages can publish | proposed |
 | [0017](0017-citation-is-not-reproduction.md) | Citation is not reproduction; a cited authority (Mode A) needs no licence clearance | proposed |
+| [0018](0018-vercel-hosting.md) | Vercel for hosting, one deployment tier, and header rules that do not grow with the corpus | proposed |
 
 ## When an ADR is required
 
