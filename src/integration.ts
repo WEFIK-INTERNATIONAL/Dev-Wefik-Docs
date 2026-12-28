@@ -106,9 +106,11 @@ export async function finish(dist: string): Promise<string> {
   return `${pages.length} content pages, ${indexed} searchable, ${count} files saved for offline use`;
 }
 
-// ponytail: one rule per page fits Cloudflare's 100-rule limit until about 95 pages. After that, set
-// these headers in a Pages Function on *.md, which can read them from the file's own frontmatter.
-function headerRules(pages: ReturnType<typeof loadCorpus>['pages']): string {
+// ponytail: one rule per page fits Cloudflare's 100-rule limit until about 95 published pages. Drafts are
+// excluded from the production _headers, so only published pages count toward the cap (checked below).
+// Past ~95 published pages, move these to a Pages Function on *.md, which reads them from the file's own
+// frontmatter (RFC-0005).
+export function headerRules(pages: ReturnType<typeof loadCorpus>['pages']): string {
   const rules: [string, string[]][] = [
     ['/*', [...SECURITY_HEADERS, ...(PREVIEW ? ['X-Robots-Tag: noindex'] : [])]],
     ['/_astro/*', ['Cache-Control: public, max-age=31536000, immutable']],
@@ -125,8 +127,11 @@ function headerRules(pages: ReturnType<typeof loadCorpus>['pages']): string {
       ],
     ]),
   ];
-  if (rules.length > MAX_HEADER_RULES) {
-    throw new Error(`_headers needs ${rules.length} rules, and Cloudflare Pages applies ${MAX_HEADER_RULES}. See the note in src/integration.ts`);
+  // Drafts never reach Cloudflare (the production build excludes them), so only the rules that deploy
+  // count. The preview _headers still lists every page; it is a local artefact Cloudflare never serves.
+  const deployed = rules.length - pages.filter((page) => !isPublic(page.data.status)).length;
+  if (deployed > MAX_HEADER_RULES) {
+    throw new Error(`_headers needs ${deployed} rules, and Cloudflare Pages applies ${MAX_HEADER_RULES}. See the note in src/integration.ts`);
   }
   return rules.map(([path, headers]) => `${path}\n${headers.map((header) => `  ${header}\n`).join('')}`).join('\n');
 }

@@ -120,3 +120,11 @@ carries the security and cache rules.
   Pages Function deferred until the published corpus approaches ~95?
 - Does an accepted version warrant its own ADR amending ADR-0004 and ADR-0008, rather than amendments in
   place?
+
+## Update — 2026-12-28
+
+The owner accepted the **smaller version**. Implemented: the `MAX_HEADER_RULES` check in
+`src/integration.ts` now counts only the pages that deploy (published), so drafts no longer trip it and
+`build:preview` passes again; a unit test in `tests/unit/gates.test.ts` pins the behaviour. The real cap
+is unchanged and still fires once the **published** corpus exceeds ~95 pages. The Pages Function (the
+full proposal above) remains **deferred** until then; the rest of this RFC stays open for that decision.

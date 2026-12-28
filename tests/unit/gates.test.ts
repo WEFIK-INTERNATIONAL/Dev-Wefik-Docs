@@ -12,6 +12,7 @@ import type { Source } from '../../tooling/src/lib/vocab.ts';
 import { checkRegistry } from '../../tooling/src/validate/registry.ts';
 import { checkPage } from '../../tooling/src/validate/rules.ts';
 import { checkStyle } from '../../tooling/src/validate/style.ts';
+import { headerRules } from '../../src/integration.ts';
 
 const corpus = loadCorpus();
 
@@ -170,4 +171,15 @@ test('a content page may run the script ADR-0012 allows, and no other', (t) => {
   assert.deepEqual(check('<script type="module">import("/_astro/tracker.js")</script>'), ['PB003 _astro/tracker.js']);
   // The same file outside a <template> would start the framework on every page.
   assert.deepEqual(check(search.replace(/<\/?template>/g, '')), ['PB003 _astro/StartSearch.astro_x.js, _astro/preact.js']);
+});
+
+test('the _headers cap counts only the pages that deploy, not drafts (RFC-0005)', () => {
+  const page = (status: string) =>
+    ({ url: '/x/', data: { status, schema_version: '1.0.0', confidence: 'unverified', last_verified: null } });
+  const pages = (status: string, n: number) =>
+    Array.from({ length: n }, () => page(status)) as unknown as Parameters<typeof headerRules>[0];
+  // Drafts never reach Cloudflare, so a draft-heavy preview build must not trip the cap.
+  assert.doesNotThrow(() => headerRules(pages('draft', 200)));
+  // More than 100 published pages would overflow the deployed _headers, so that must still throw.
+  assert.throws(() => headerRules(pages('published', 120)), /Cloudflare Pages applies 100/);
 });
