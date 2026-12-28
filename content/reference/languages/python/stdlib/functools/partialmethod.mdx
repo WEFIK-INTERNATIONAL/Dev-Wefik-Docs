@@ -1,0 +1,153 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/functools.rst       ║
+# ║  (partialmethod), check every claim and compat row, and set         ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/partialmethod"
+type: reference
+title: "functools.partialmethod"
+summary: >
+  Like partial, but for a method defined in a class body: it fixes some arguments ahead of time and
+  still binds the instance as self when called.
+slug: "partialmethod"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#partialmethod"
+tags:
+  - "paradigm:functional"
+  - "paradigm:oop"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, class partialmethod"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.partialmethod"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.4"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#partial"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.partialmethod` fixes some of a method's arguments at class-definition time, the way `partial`
+does for a plain function. Unlike `partial`, it follows the descriptor protocol, so the instance is still
+passed as `self` when the method is called.
+
+<Signature lang="python">
+{`partialmethod(func, /, *args, **keywords)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: func
+    type: callable
+    required: true
+    description: The method (or other descriptor or callable) to wrap.
+  - name: args
+    type: any
+    required: false
+    description: Positional arguments fixed ahead of the call. The instance is still supplied as `self`.
+  - name: keywords
+    type: any
+    required: false
+    description: Keyword arguments fixed ahead of the call; a caller may override them.
+</Params>
+
+## Return value
+
+<Returns type="partialmethod">
+A descriptor. Accessed on an instance, it produces a bound call that applies the fixed arguments and
+passes the instance as `self`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Name the states of a setter">
+```python
+from functools import partialmethod
+
+class Cell:
+    def __init__(self): self._on = False
+    def set_state(self, state): self._on = state
+    set_on = partialmethod(set_state, True)
+    set_off = partialmethod(set_state, False)
+
+c = Cell()
+c.set_on()
+print(c._on)
+```
+
+```
+True
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Fix a keyword argument of a method">
+```python
+from functools import partialmethod
+
+class Greeter:
+    def greet(self, name, punct): return f"{name}{punct}"
+    shout = partialmethod(greet, punct="!")
+
+print(Greeter().shout("Hi"))
+```
+
+```
+Hi!
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Use partialmethod, not partial, in a class body">
+A `partial` stored as a class attribute does not implement the descriptor protocol, so it is never bound
+to the instance and `self` is not passed. `partialmethod` is the version that binds correctly.
+</Caveat>
+
+<Performance>
+Binding builds a small wrapper per access; the call itself adds one indirection over calling the method
+directly. Negligible outside hot loops.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#partialmethod" />

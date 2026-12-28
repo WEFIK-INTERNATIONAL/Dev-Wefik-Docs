@@ -1,0 +1,163 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/functools.rst       ║
+# ║  (total_ordering), check every claim and compat row, and set        ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/total_ordering"
+type: reference
+title: "functools.total_ordering"
+summary: >
+  A class decorator that fills in the missing rich-comparison methods from the ones you define, so one
+  ordering method and __eq__ give you all six comparisons.
+slug: "total_ordering"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#total_ordering"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, def total_ordering"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.total_ordering"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.2"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#cmp_to_key"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.total_ordering` is a class decorator that supplies the comparison methods you did not write.
+Define `__eq__` and any one of `__lt__`, `__le__`, `__gt__`, or `__ge__`, and `total_ordering` adds the
+other three, so instances support the full set of ordering operators and work with `sorted`, `min`, and
+`max`.
+
+<Signature lang="python">
+{`@total_ordering
+class C:
+    def __eq__(self, other): ...
+    def __lt__(self, other): ...   # or __le__, __gt__, __ge__`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: cls
+    type: class
+    required: true
+    description: >
+      The decorated class. It must define `__eq__` and at least one of `__lt__`, `__le__`, `__gt__`, or
+      `__ge__`.
+</Params>
+
+## Return value
+
+<Returns type="class">
+The same class, with the missing comparison methods added so all of `<`, `<=`, `>`, `>=`, `==`, and `!=`
+work.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: The class defines none of the four ordering methods
+    throws: ValueError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Define two comparisons, get the rest">
+```python
+from functools import total_ordering
+
+@total_ordering
+class Ver:
+    def __init__(self, n): self.n = n
+    def __eq__(self, other): return self.n == other.n
+    def __lt__(self, other): return self.n < other.n
+
+print(Ver(1) <= Ver(2), Ver(3) > Ver(2))
+```
+
+```
+True True
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Sorting works from the filled-in methods">
+```python
+from functools import total_ordering
+
+@total_ordering
+class Ver:
+    def __init__(self, n): self.n = n
+    def __eq__(self, other): return self.n == other.n
+    def __lt__(self, other): return self.n < other.n
+
+print([v.n for v in sorted([Ver(3), Ver(1), Ver(2)])])
+```
+
+```
+[1, 2, 3]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Define __eq__ and one ordering method">
+Without any ordering method, `total_ordering` raises `ValueError` at decoration time. With only `__eq__`
+you get equality but no ordering.
+</Caveat>
+
+<Caveat title="Hand-written methods are faster">
+The generated methods call your one ordering method and combine it with `__eq__`, so each does a little
+more work than a direct implementation. Write all four yourself if comparison is on a hot path.
+</Caveat>
+
+<Performance>
+Generation happens once, at class-definition time. At runtime a derived comparison may call two of your
+methods instead of one, which is negligible outside tight loops.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#total_ordering" />

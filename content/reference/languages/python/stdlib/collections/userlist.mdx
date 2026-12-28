@@ -1,0 +1,154 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the library, not from a verification     ║
+# ║  pass against it. Every claim and every compat row is provisional   ║
+# ║  until a human checks it.                                           ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open CPython Doc/library/collections.rst (UserList),   ║
+# ║  check every claim below, confirm each compat row, and set          ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/collections/userlist"
+type: reference
+title: "collections.UserList"
+summary: >
+  A list wrapper meant for subclassing. The real contents live in its data attribute, so overrides
+  behave reliably in a way subclassing list directly does not.
+slug: "userlist"
+
+domain: languages
+topic: "python/stdlib/collections"
+entities:
+  - "languages/python/stdlib/collections#UserList"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/collections/__init__.py"
+    pinned_ref: "v3.14.0, Lib/collections/__init__.py, class UserList"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/collections.rst"
+    pinned_ref: "v3.14.0, Doc/library/collections.rst, collections.UserList"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/collections#UserDict"
+  - relation: see_also
+    target: "languages/python/stdlib/collections#UserString"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`collections.UserList` wraps a list and is meant to be subclassed. The contents live in a real list on
+its `.data` attribute, so a subclass can add or override behaviour and still rely on the full list
+interface underneath. Since Python 3, you can subclass the built-in `list` directly, so reach for
+`UserList` when you need to wrap list behaviour rather than inherit it.
+
+<Signature lang="python">
+{`UserList()
+UserList(iterable)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: false
+    description: Initial items, copied into `.data`. Omitted, the list starts empty.
+</Params>
+
+## Return value
+
+<Returns type="UserList">
+An instance that behaves like a list and stores its items in `.data`, a real list you can read or mutate
+directly.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Subclass to add behaviour">
+```python
+from collections import UserList
+
+class Stack(UserList):
+    def push(self, item):
+        self.data.append(item)
+
+s = Stack()
+s.push(1)
+s.push(2)
+print(s.data)
+```
+
+```
+[1, 2]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="The storage is a plain list on .data">
+```python
+from collections import UserList
+
+ul = UserList([1, 2, 3])
+ul.append(4)
+print(ul.data)
+```
+
+```
+[1, 2, 3, 4]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Subclassing list directly is often enough">
+Since Python 3 the built-in `list` can be subclassed, so use `UserList` when you want to wrap a list and
+keep its storage separate from your attributes, or when you need methods that always route through
+`.data`.
+</Caveat>
+
+<Performance>
+Operations go through a Python-level wrapper and then the underlying list, so `UserList` is slower than a
+bare `list`. Use it for the override behaviour, not in a hot path.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/collections#UserList" />

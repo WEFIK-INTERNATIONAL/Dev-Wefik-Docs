@@ -1,0 +1,139 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/functools.rst       ║
+# ║  (Placeholder), check every claim and compat row, and set           ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/placeholder"
+type: reference
+title: "functools.Placeholder"
+summary: >
+  A sentinel, new in Python 3.14, that reserves a positional slot in a partial so the caller fills it
+  while the arguments around it stay fixed.
+slug: "placeholder"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#Placeholder"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, Placeholder"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.Placeholder"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.14"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#partial"
+  - relation: see_also
+    target: "languages/python/stdlib/functools#partialmethod"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.Placeholder` is a sentinel, new in Python 3.14, that reserves a positional slot in a
+`partial` or `partialmethod`. Where you put `Placeholder`, the caller supplies a value at call time, and
+the arguments you fixed around it stay in place. It lets you pin a later positional argument while
+leaving an earlier one open.
+
+<Signature lang="python">
+{`functools.Placeholder`}
+</Signature>
+
+## Usage
+
+<Params>
+  - name: "(positional slot)"
+    type: sentinel
+    required: false
+    description: >
+      `Placeholder` is not called and takes no arguments. You pass it as a positional argument to
+      `partial()` to leave that position to be filled by a positional argument at call time.
+</Params>
+
+## Return value
+
+<Returns type="sentinel">
+The single `Placeholder` object. It is a sentinel used as a marker, not a value to compute with;
+`repr(Placeholder)` is `Placeholder`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Reserve the first positional slot">
+```python
+from functools import partial, Placeholder
+
+replace_dashes = partial(str.replace, Placeholder, "-", "_")
+print(replace_dashes("a-b-c"))
+```
+
+```
+a_b_c
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Placeholder is a sentinel">
+```python
+from functools import Placeholder
+
+print(repr(Placeholder))
+```
+
+```
+Placeholder
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Fill every placeholder at call time">
+Placeholders are filled left to right by the positional arguments you pass when you call the partial, so
+pass at least as many positional arguments as there are placeholders.
+</Caveat>
+
+<Caveat title="New in Python 3.14">
+`Placeholder` does not exist on earlier versions. Guard with a version check, or avoid it, if your code
+must run on Python before 3.14.
+</Caveat>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#Placeholder" />

@@ -1,0 +1,142 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/functools.rst       ║
+# ║  (cmp_to_key), check every claim and compat row, and set            ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/cmp_to_key"
+type: reference
+title: "functools.cmp_to_key"
+summary: >
+  Converts an old-style two-argument comparison function into a key function for sorted, min, max, and
+  list.sort.
+slug: "cmp_to_key"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#cmp_to_key"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, def cmp_to_key"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.cmp_to_key"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.2"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#total_ordering"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.cmp_to_key` turns an old-style comparison function — one that takes two arguments and returns
+a negative number, zero, or a positive number — into a key function you can pass as the `key` argument to
+`sorted`, `min`, `max`, and `list.sort`.
+
+<Signature lang="python">
+{`cmp_to_key(func)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: func
+    type: "callable(a, b) -> int"
+    required: true
+    description: >
+      Returns a negative number when `a` should sort before `b`, zero when they are equal, and a positive
+      number when `a` should sort after `b`.
+</Params>
+
+## Return value
+
+<Returns type="callable">
+A key function of one argument. It produces comparison objects that call `func` when ordered against each
+other, so a comparison-based ordering can be used anywhere a key is expected.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Sort with an old-style comparison">
+```python
+from functools import cmp_to_key
+
+def by_length(a, b):
+    return len(a) - len(b)
+
+print(sorted(["ccc", "a", "bb"], key=cmp_to_key(by_length)))
+```
+
+```
+['a', 'bb', 'ccc']
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Reverse by returning the opposite sign">
+```python
+from functools import cmp_to_key
+
+def desc(a, b):
+    return b - a
+
+print(sorted([1, 3, 2], key=cmp_to_key(desc)))
+```
+
+```
+[3, 2, 1]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Prefer a plain key when you can">
+A direct key function — `key=len` — is clearer and faster, because it is called once per item rather than
+once per comparison. Reach for `cmp_to_key` to port Python 2 `cmp` functions, or when the order genuinely
+depends on both items at once.
+</Caveat>
+
+<Performance>
+The comparison runs on the order of n log n times, and each item is wrapped in a key object, so this is
+slower than a plain key. Fine for porting; avoid it on a hot sort.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#cmp_to_key" />

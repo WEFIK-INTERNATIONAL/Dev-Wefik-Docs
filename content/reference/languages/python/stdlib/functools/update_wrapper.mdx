@@ -1,0 +1,172 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/functools.rst       ║
+# ║  (update_wrapper), check every claim and compat row, and set        ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/update_wrapper"
+type: reference
+title: "functools.update_wrapper"
+summary: >
+  Copies the identifying attributes of a wrapped function onto a wrapper function and links the two,
+  so the wrapper reports as the original under introspection.
+slug: "update_wrapper"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#update_wrapper"
+tags:
+  - "paradigm:functional"
+  - "task:debugging"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, def update_wrapper"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.update_wrapper"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#wraps"
+  - relation: see_also
+    target: "languages/python/stdlib/functools#WRAPPER_ASSIGNMENTS"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.update_wrapper` copies the identifying attributes — name, qualified name, module, docstring,
+and more — from a wrapped function onto the wrapper function, and sets the wrapper's `__wrapped__` to
+point back at the original. The `wraps` decorator is `update_wrapper` applied for you.
+
+<Signature lang="python">
+{`update_wrapper(wrapper, wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: wrapper
+    type: callable
+    required: true
+    description: The function to update — the one your decorator returns.
+  - name: wrapped
+    type: callable
+    required: true
+    description: The original function to copy identity from.
+  - name: assigned
+    type: tuple of str
+    required: false
+    description: Attribute names copied by overwriting. Defaults to `WRAPPER_ASSIGNMENTS`.
+  - name: updated
+    type: tuple of str
+    required: false
+    description: Attribute names merged with `update()` rather than overwritten. Defaults to `WRAPPER_UPDATES`.
+</Params>
+
+## Return value
+
+<Returns type="callable">
+The `wrapper`, so you can `return update_wrapper(wrapper, func)` in one line. The wrapper also gains
+`__wrapped__`, set to `wrapped`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Copy metadata onto a wrapper by hand">
+```python
+import functools
+
+def logged(func):
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+    functools.update_wrapper(wrapper, func)
+    return wrapper
+
+@logged
+def greet():
+    "Say hi."
+    return "hi"
+
+print(greet.__name__, greet.__doc__)
+```
+
+```
+greet Say hi.
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="__wrapped__ points back to the original">
+```python
+import functools
+
+def deco(func):
+    def wrapper(*a, **k):
+        return func(*a, **k)
+    return functools.update_wrapper(wrapper, func)
+
+def original():
+    pass
+
+w = deco(original)
+print(w.__wrapped__ is original)
+```
+
+```
+True
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Prefer the wraps decorator">
+`@wraps(func)` does the same work with less code. Call `update_wrapper` directly only when you cannot
+apply a decorator — for example when wrapping a callable you built at runtime.
+</Caveat>
+
+<Caveat title="Missing attributes are skipped">
+If the wrapped object lacks one of the `assigned` attributes, that attribute is skipped rather than
+raising, so wrapping partials and other non-function callables works.
+</Caveat>
+
+<Performance>
+The copy happens once, at wrap time, and touches a handful of attributes. It adds nothing to each call of
+the wrapped function.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#update_wrapper" />

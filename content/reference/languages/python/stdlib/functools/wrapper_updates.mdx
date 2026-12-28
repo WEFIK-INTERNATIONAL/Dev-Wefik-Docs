@@ -1,0 +1,121 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/functools.rst       ║
+# ║  (WRAPPER_UPDATES), check every claim and compat row, and set       ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/wrapper_updates"
+type: reference
+title: "functools.WRAPPER_UPDATES"
+summary: >
+  The tuple of attribute names that update_wrapper and wraps merge, rather than overwrite, from the
+  wrapped function onto the wrapper. The default for their updated parameter.
+slug: "wrapper_updates"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#WRAPPER_UPDATES"
+tags:
+  - "paradigm:functional"
+  - "task:debugging"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, WRAPPER_UPDATES"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.update_wrapper"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#update_wrapper"
+  - relation: see_also
+    target: "languages/python/stdlib/functools#WRAPPER_ASSIGNMENTS"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.WRAPPER_UPDATES` is the tuple of attribute names that `update_wrapper` — and the `wraps`
+decorator built on it — merge from a wrapped function onto the wrapper by calling `update()` on the
+wrapper's attribute, rather than overwriting it. It is the default value of their `updated` parameter.
+Its one member is `__dict__`, so attributes attached to the original function by other decorators carry
+across to the wrapper.
+
+<Signature lang="python">
+{`functools.WRAPPER_UPDATES`}
+</Signature>
+
+## Members
+
+<Params>
+  - name: "__dict__"
+    type: attribute
+    required: false
+    description: >
+      The wrapper's instance dictionary is updated with the wrapped function's, so entries other
+      decorators added to the original appear on the wrapper too.
+</Params>
+
+## The value
+
+<Returns type="tuple[str, ...]">
+A tuple of attribute-name strings. Its value is `('__dict__',)`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Read the tuple">
+```python
+import functools
+
+print(functools.WRAPPER_UPDATES)
+```
+
+```
+('__dict__',)
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Updated, not assigned">
+Names here are merged with `update()`, so the wrapper keeps its own entries and gains the wrapped
+function's. Contrast `WRAPPER_ASSIGNMENTS`, whose names are overwritten outright.
+</Caveat>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#WRAPPER_UPDATES" />

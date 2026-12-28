@@ -1,0 +1,144 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/functools.rst       ║
+# ║  (WRAPPER_ASSIGNMENTS), check every claim and compat row, and set   ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ║  The member tuple is version-dependent; confirm it against the      ║
+# ║  Python version the page is verified against.                       ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/wrapper_assignments"
+type: reference
+title: "functools.WRAPPER_ASSIGNMENTS"
+summary: >
+  The tuple of attribute names that update_wrapper and wraps copy by overwriting from the wrapped
+  function to the wrapper. The default for their assigned parameter.
+slug: "wrapper_assignments"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#WRAPPER_ASSIGNMENTS"
+tags:
+  - "paradigm:functional"
+  - "task:debugging"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, WRAPPER_ASSIGNMENTS"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.update_wrapper"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#update_wrapper"
+  - relation: see_also
+    target: "languages/python/stdlib/functools#WRAPPER_UPDATES"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.WRAPPER_ASSIGNMENTS` is the tuple of attribute names that `update_wrapper` — and the `wraps`
+decorator built on it — copy from a wrapped function onto the wrapper by overwriting. It is the default
+value of their `assigned` parameter, so you rarely name it directly; you override or extend it when a
+decorator needs to carry a different set of attributes. The exact members have grown across Python
+versions, which is why it is a named default rather than a fixed list in the code.
+
+<Signature lang="python">
+{`functools.WRAPPER_ASSIGNMENTS`}
+</Signature>
+
+## Members
+
+<Params>
+  - name: "__module__"
+    type: attribute
+    required: false
+    description: The module the wrapped function is defined in.
+  - name: "__name__"
+    type: attribute
+    required: false
+    description: The wrapped function's name.
+  - name: "__qualname__"
+    type: attribute
+    required: false
+    description: The wrapped function's qualified (dotted) name.
+  - name: "__doc__"
+    type: attribute
+    required: false
+    description: The wrapped function's docstring.
+  - name: "__annotate__"
+    type: attribute
+    required: false
+    description: The annotations, as the deferred-annotation function introduced in Python 3.14.
+  - name: "__type_params__"
+    type: attribute
+    required: false
+    description: The type parameters, from the type-parameter syntax introduced in Python 3.12.
+</Params>
+
+## The value
+
+<Returns type="tuple[str, ...]">
+A tuple of attribute-name strings. On Python 3.14 it is `('__module__', '__name__', '__qualname__',
+'__doc__', '__annotate__', '__type_params__')`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Read the tuple">
+```python
+import functools
+
+print(functools.WRAPPER_ASSIGNMENTS)
+```
+
+```
+('__module__', '__name__', '__qualname__', '__doc__', '__annotate__', '__type_params__')
+```
+</Example>
+
+## Caveats
+
+<Caveat title="The members are version-dependent">
+The set grows as Python adds function attributes — `__type_params__` in 3.12, `__annotate__` in 3.14. Do
+not hardcode the tuple. Pass `WRAPPER_ASSIGNMENTS` itself, or build on it with
+`assigned=functools.WRAPPER_ASSIGNMENTS + ("extra",)`, so your decorator keeps up with the running
+version.
+</Caveat>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#WRAPPER_ASSIGNMENTS" />

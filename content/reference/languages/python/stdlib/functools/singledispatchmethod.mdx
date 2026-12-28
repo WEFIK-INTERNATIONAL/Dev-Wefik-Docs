@@ -1,0 +1,165 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/functools.rst       ║
+# ║  (singledispatchmethod), check every claim and compat row, and set  ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/singledispatchmethod"
+type: reference
+title: "functools.singledispatchmethod"
+summary: >
+  singledispatch for methods: the implementation is chosen by the type of the first argument after self.
+slug: "singledispatchmethod"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#singledispatchmethod"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, class singledispatchmethod"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.singledispatchmethod"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.8"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#singledispatch"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.singledispatchmethod` is `singledispatch` for methods. It chooses the implementation by the
+type of the first argument after `self`, so a class can offer one method name with type-specific
+behaviour.
+
+<Signature lang="python">
+{`class C:
+    @singledispatchmethod
+    def meth(self, arg): ...
+
+    @meth.register
+    def _(self, arg: SomeType): ...`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: func
+    type: callable
+    required: true
+    description: The default method, used when no registered type matches the first argument after `self`.
+  - name: register
+    type: "meth.register(cls=None)"
+    required: false
+    description: >
+      Registers an implementation for a type, from the argument's annotation or passed explicitly.
+      Returns the undecorated function, so registrations stack.
+</Params>
+
+## Return value
+
+<Returns type="singledispatchmethod">
+A method descriptor. Called on an instance, it dispatches on the type of the first argument after `self`
+and runs the matching implementation.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Dispatch a method on its argument's type">
+```python
+from functools import singledispatchmethod
+
+class Formatter:
+    @singledispatchmethod
+    def format(self, value):
+        return str(value)
+
+    @format.register
+    def _(self, value: bool):
+        return "yes" if value else "no"
+
+f = Formatter()
+print(f.format(42), f.format(True))
+```
+
+```
+42 yes
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Register a type-specific branch">
+```python
+from functools import singledispatchmethod
+
+class Describe:
+    @singledispatchmethod
+    def kind(self, arg): return "other"
+
+    @kind.register
+    def _(self, arg: str): return "text"
+
+d = Describe()
+print(d.kind(1), d.kind("hi"))
+```
+
+```
+other text
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Dispatch skips self">
+The type examined is the first argument after `self`, not `self` itself. For dispatch on a plain
+function's first argument, use `singledispatch`.
+</Caveat>
+
+<Caveat title="bool is its own type for dispatch">
+`bool` is a subclass of `int`, so registering `bool` catches `True` and `False` while plain integers fall
+through to the default or to an `int` registration.
+</Caveat>
+
+<Performance>
+As with `singledispatch`, the implementation for each concrete type is resolved once and cached.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#singledispatchmethod" />

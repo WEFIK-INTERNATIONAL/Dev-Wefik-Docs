@@ -1,0 +1,167 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/functools.rst       ║
+# ║  (singledispatch), check every claim and compat row, and set        ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/singledispatch"
+type: reference
+title: "functools.singledispatch"
+summary: >
+  Turns a function into a generic function whose implementation is chosen by the type of the first
+  argument, with type-specific versions added by register.
+slug: "singledispatch"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#singledispatch"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, def singledispatch"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.singledispatch"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.4"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#singledispatchmethod"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.singledispatch` turns a function into a generic function: the implementation that runs is
+chosen by the type of the first argument. The decorated function is the default, and you add
+type-specific implementations with its `register` attribute.
+
+<Signature lang="python">
+{`@singledispatch
+def func(arg, *args, **kwargs): ...
+
+@func.register
+def _(arg: SomeType, *args, **kwargs): ...`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: func
+    type: callable
+    required: true
+    description: >
+      The default implementation, used when no registered type matches the first argument.
+  - name: register
+    type: "func.register(cls=None)"
+    required: false
+    description: >
+      Registers an implementation for a type. The type comes from the first parameter's annotation, or
+      is passed explicitly as `@func.register(int)`. It returns the undecorated function, so
+      registrations stack.
+</Params>
+
+## Return value
+
+<Returns type="callable">
+A generic function. It gains `register`, `dispatch(cls)` — the implementation that would run for a type —
+and `registry`, a read-only mapping of type to implementation.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Dispatch on the first argument's type">
+```python
+from functools import singledispatch
+
+@singledispatch
+def describe(x):
+    return f"value: {x}"
+
+@describe.register
+def _(x: list):
+    return f"list of {len(x)}"
+
+print(describe(5))
+print(describe([1, 2, 3]))
+```
+
+```
+value: 5
+list of 3
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="register returns the function, so it stacks">
+```python
+from functools import singledispatch
+
+@singledispatch
+def kind(x): return "other"
+
+@kind.register(int)
+@kind.register(float)
+def _(x): return "number"
+
+print(kind(1), kind(1.0), kind("x"))
+```
+
+```
+number number other
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Dispatch is on the first argument only">
+Only the type of the first positional argument selects the implementation; the rest are ignored for
+dispatch. To dispatch on an argument of a method, use `singledispatchmethod`.
+</Caveat>
+
+<Caveat title="Subclasses resolve to the nearest registered base">
+Resolution follows the type's method resolution order, so registering a base type also handles its
+subclasses unless a more specific type is registered.
+</Caveat>
+
+<Performance>
+The implementation for each concrete type is resolved once and cached, so repeated calls with the same
+type do not re-walk the type hierarchy.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#singledispatch" />

@@ -72,7 +72,9 @@ const SCHEMA_CASES: [string, string, (text: string) => string, ((c: Corpus) => v
   ['FM008', 'a version that is not valid for its target', swap('since: "3"\n      source: "bcd"\n    - target: firefox', 'since: "3.x"\n      source: "bcd"\n    - target: firefox')],
   ['FM008', 'a version a spec never had', swap('since: "5"', 'since: "4"')],
   ['FM009', 'a related entity that does not exist', swap('#prototype.map"', '#prototype.mapp"')],
-  ['FM009', 'a related entity nobody has listed', swap('functools#reduce', 'functools#total_ordering'), (c) => c.vocab.universes.delete('languages/python/stdlib/functools')],
+  // A sentinel entity name no page will ever document, so this fixture cannot rot as real
+  // functools entities get pages. With the universe deleted, entityStatus returns 'undeclared'.
+  ['FM009', 'a related entity nobody has listed', swap('functools#reduce', 'functools#nonexistent_symbol'), (c) => c.vocab.universes.delete('languages/python/stdlib/functools')],
   ['FM010', 'an id that does not match its fields', swap('slug: "reduce"', 'slug: "reducer"')],
   ['FM012', 'verified in the future', swap('last_verified: "2027-01-10"', 'last_verified: "2027-02-01"')],
   ['FM012', 'verified before it was written', swap('last_verified: "2027-01-10"', 'last_verified: "2026-01-01"')],
