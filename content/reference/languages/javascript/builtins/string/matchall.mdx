@@ -1,0 +1,88 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/string/matchall"
+type: reference
+title: "String.prototype.matchAll()"
+summary: "`String.prototype.matchAll` — signature and compatibility are imported from source; a verified description is pending."
+slug: "matchall"
+domain: languages
+topic: "javascript/builtins/string"
+entities:
+  - "languages/javascript/builtins/string#prototype.matchAll"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, String (section to be confirmed at verification)"
+    accessed: "2026-12-28"
+compat:
+  targets:
+    - target: node
+      since: "12.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "73"
+      source: "bcd"
+    - target: firefox
+      since: "67"
+      source: "bcd"
+    - target: safari
+      since: "13"
+      source: "bcd"
+    - target: edge
+      since: "79"
+      source: "bcd"
+    - target: ie
+      since: null
+      source: "bcd"
+related: []
+contributors:
+  - handle: "wefik-pipeline"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+The signature and compatibility below are imported from source. A verified description and examples are pending; this page is an unverified draft.
+
+<Signature lang="js">
+{`String.prototype.matchAll(regexp: RegExp): RegExpStringIterator<RegExpExecArray>`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: regexp
+    type: "RegExp"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="RegExpStringIterator<RegExpExecArray>">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/string#prototype.matchAll" />

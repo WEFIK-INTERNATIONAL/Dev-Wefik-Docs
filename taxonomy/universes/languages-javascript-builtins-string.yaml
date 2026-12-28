@@ -1,0 +1,73 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Generated from facts by the import/execute pipeline (wefik signature + compat), 2026-12-28.
+
+schema_version: "1.0.0"
+topic: "languages/javascript/builtins/string"
+declared_by: "wefik-pipeline"
+declared_on: "2026-12-28"
+
+source:
+  type: spec
+  id: ecma262
+  url: "https://tc39.es/ecma262/"
+  pinned_ref: "ECMA-262, String"
+  accessed: "2026-12-28"
+  note: >
+    The members of String whose signatures the TypeScript lib declares and whose compat BCD carries,
+    classified static vs prototype against the running engine. Members with no lib signature (Symbol
+    and legacy accessors) and the value constants are out of scope rather than written from recall.
+
+universe_size: 51
+
+entities:
+  - { name: "prototype.anchor", kind: method, tranche: 1 }
+  - { name: "prototype.at", kind: method, tranche: 1 }
+  - { name: "prototype.big", kind: method, tranche: 1 }
+  - { name: "prototype.blink", kind: method, tranche: 1 }
+  - { name: "prototype.bold", kind: method, tranche: 1 }
+  - { name: "prototype.charAt", kind: method, tranche: 1 }
+  - { name: "prototype.charCodeAt", kind: method, tranche: 1 }
+  - { name: "prototype.codePointAt", kind: method, tranche: 1 }
+  - { name: "prototype.concat", kind: method, tranche: 1 }
+  - { name: "prototype.endsWith", kind: method, tranche: 1 }
+  - { name: "prototype.fixed", kind: method, tranche: 1 }
+  - { name: "prototype.fontcolor", kind: method, tranche: 1 }
+  - { name: "prototype.fontsize", kind: method, tranche: 1 }
+  - { name: "fromCharCode", kind: method, tranche: 1 }
+  - { name: "fromCodePoint", kind: method, tranche: 1 }
+  - { name: "prototype.includes", kind: method, tranche: 1 }
+  - { name: "prototype.indexOf", kind: method, tranche: 1 }
+  - { name: "prototype.isWellFormed", kind: method, tranche: 1 }
+  - { name: "prototype.italics", kind: method, tranche: 1 }
+  - { name: "prototype.lastIndexOf", kind: method, tranche: 1 }
+  - { name: "prototype.link", kind: method, tranche: 1 }
+  - { name: "prototype.localeCompare", kind: method, tranche: 1 }
+  - { name: "prototype.match", kind: method, tranche: 1 }
+  - { name: "prototype.matchAll", kind: method, tranche: 1 }
+  - { name: "prototype.normalize", kind: method, tranche: 1 }
+  - { name: "prototype.padEnd", kind: method, tranche: 1 }
+  - { name: "prototype.padStart", kind: method, tranche: 1 }
+  - { name: "raw", kind: method, tranche: 1 }
+  - { name: "prototype.repeat", kind: method, tranche: 1 }
+  - { name: "prototype.replace", kind: method, tranche: 1 }
+  - { name: "prototype.replaceAll", kind: method, tranche: 1 }
+  - { name: "prototype.search", kind: method, tranche: 1 }
+  - { name: "prototype.slice", kind: method, tranche: 1 }
+  - { name: "prototype.small", kind: method, tranche: 1 }
+  - { name: "prototype.split", kind: method, tranche: 1 }
+  - { name: "prototype.startsWith", kind: method, tranche: 1 }
+  - { name: "prototype.strike", kind: method, tranche: 1 }
+  - { name: "prototype.sub", kind: method, tranche: 1 }
+  - { name: "prototype.substr", kind: method, tranche: 1 }
+  - { name: "prototype.substring", kind: method, tranche: 1 }
+  - { name: "prototype.sup", kind: method, tranche: 1 }
+  - { name: "prototype.toLocaleLowerCase", kind: method, tranche: 1 }
+  - { name: "prototype.toLocaleUpperCase", kind: method, tranche: 1 }
+  - { name: "prototype.toLowerCase", kind: method, tranche: 1 }
+  - { name: "prototype.toUpperCase", kind: method, tranche: 1 }
+  - { name: "prototype.toWellFormed", kind: method, tranche: 1 }
+  - { name: "prototype.trim", kind: method, tranche: 1 }
+  - { name: "prototype.trimEnd", kind: method, tranche: 1 }
+  - { name: "prototype.trimLeft", kind: method, tranche: 1 }
+  - { name: "prototype.trimRight", kind: method, tranche: 1 }
+  - { name: "prototype.trimStart", kind: method, tranche: 1 }
