@@ -50,6 +50,11 @@ test('assembleReference returns null for an entity with no extractable signature
   assert.equal(assembleReference(spec({ signature: null })), null);
 });
 
+test('assembleReference skips a non-method (property) declaration rather than garbling it', () => {
+  // A value member like `Symbol.iterator` is a property, not a callable — skip it, do not emit a mangled page.
+  assert.equal(assembleReference(spec({ signature: 'readonly description: string;' })), null);
+});
+
 test('assembleReference includes an executed example when one is supplied', () => {
   const page = assembleReference(spec({ example: { expression: 'Number.isInteger(42)', output: 'true', target: 'node@22' } }))!;
   assert.match(page, /<Example verify="run" target="node@22"/);

@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existenceFindings, runJsProbe, runPyProbe } from '../../tooling/src/probe/probe.ts';
+import { existenceFindings, runJsProbe, runPyProbe, jsClassName } from '../../tooling/src/probe/probe.ts';
 
 test('existenceFindings flags a declared entity the runtime does not have', () => {
   const findings = existenceFindings('u.mdx', ['from', 'reduce'], [
@@ -31,6 +31,12 @@ test('runJsProbe resolves real builtins by reflection and misses a fabricated on
   assert.equal(by['prototype.reduce']!.arity, 1); // Array.prototype.reduce.length === 1
   assert.equal(by['prototype.Symbol.iterator']!.exists, true);
   assert.equal(by.totallyMadeUp!.exists, false);
+});
+
+test('jsClassName maps builtins whose global name is not a plain capitalisation of the topic', () => {
+  assert.equal(jsClassName('number'), 'Number');
+  assert.equal(jsClassName('regexp'), 'RegExp');
+  assert.equal(jsClassName('json'), 'JSON');
 });
 
 test('runPyProbe resolves real stdlib members by reflection and misses a fabricated one', () => {

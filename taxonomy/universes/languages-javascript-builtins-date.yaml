@@ -1,0 +1,65 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Generated from facts by the import/execute pipeline (wefik signature + compat), 2026-12-28.
+
+schema_version: "1.0.0"
+topic: "languages/javascript/builtins/date"
+declared_by: "wefik-pipeline"
+declared_on: "2026-12-28"
+
+source:
+  type: spec
+  id: ecma262
+  url: "https://tc39.es/ecma262/"
+  pinned_ref: "ECMA-262, Date"
+  accessed: "2026-12-28"
+  note: >
+    The members of Date whose signatures the TypeScript lib declares and whose compat BCD carries,
+    classified static vs prototype against the running engine. Members with no lib signature (Symbol
+    and legacy accessors) and the value constants are out of scope rather than written from recall.
+
+universe_size: 43
+
+entities:
+  - { name: "UTC", kind: method, tranche: 1 }
+  - { name: "prototype.getDate", kind: method, tranche: 1 }
+  - { name: "prototype.getDay", kind: method, tranche: 1 }
+  - { name: "prototype.getFullYear", kind: method, tranche: 1 }
+  - { name: "prototype.getHours", kind: method, tranche: 1 }
+  - { name: "prototype.getMilliseconds", kind: method, tranche: 1 }
+  - { name: "prototype.getMinutes", kind: method, tranche: 1 }
+  - { name: "prototype.getMonth", kind: method, tranche: 1 }
+  - { name: "prototype.getSeconds", kind: method, tranche: 1 }
+  - { name: "prototype.getTime", kind: method, tranche: 1 }
+  - { name: "prototype.getTimezoneOffset", kind: method, tranche: 1 }
+  - { name: "prototype.getUTCDate", kind: method, tranche: 1 }
+  - { name: "prototype.getUTCDay", kind: method, tranche: 1 }
+  - { name: "prototype.getUTCFullYear", kind: method, tranche: 1 }
+  - { name: "prototype.getUTCHours", kind: method, tranche: 1 }
+  - { name: "prototype.getUTCMilliseconds", kind: method, tranche: 1 }
+  - { name: "prototype.getUTCMinutes", kind: method, tranche: 1 }
+  - { name: "prototype.getUTCMonth", kind: method, tranche: 1 }
+  - { name: "prototype.getUTCSeconds", kind: method, tranche: 1 }
+  - { name: "now", kind: method, tranche: 1 }
+  - { name: "parse", kind: method, tranche: 1 }
+  - { name: "prototype.setDate", kind: method, tranche: 1 }
+  - { name: "prototype.setFullYear", kind: method, tranche: 1 }
+  - { name: "prototype.setHours", kind: method, tranche: 1 }
+  - { name: "prototype.setMilliseconds", kind: method, tranche: 1 }
+  - { name: "prototype.setMinutes", kind: method, tranche: 1 }
+  - { name: "prototype.setMonth", kind: method, tranche: 1 }
+  - { name: "prototype.setSeconds", kind: method, tranche: 1 }
+  - { name: "prototype.setTime", kind: method, tranche: 1 }
+  - { name: "prototype.setUTCDate", kind: method, tranche: 1 }
+  - { name: "prototype.setUTCFullYear", kind: method, tranche: 1 }
+  - { name: "prototype.setUTCHours", kind: method, tranche: 1 }
+  - { name: "prototype.setUTCMilliseconds", kind: method, tranche: 1 }
+  - { name: "prototype.setUTCMinutes", kind: method, tranche: 1 }
+  - { name: "prototype.setUTCMonth", kind: method, tranche: 1 }
+  - { name: "prototype.setUTCSeconds", kind: method, tranche: 1 }
+  - { name: "prototype.toDateString", kind: method, tranche: 1 }
+  - { name: "prototype.toISOString", kind: method, tranche: 1 }
+  - { name: "prototype.toJSON", kind: method, tranche: 1 }
+  - { name: "prototype.toLocaleDateString", kind: method, tranche: 1 }
+  - { name: "prototype.toLocaleTimeString", kind: method, tranche: 1 }
+  - { name: "prototype.toTimeString", kind: method, tranche: 1 }
+  - { name: "prototype.toUTCString", kind: method, tranche: 1 }

@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { globSync, readFileSync } from 'node:fs';
+import { jsClassName } from './probe.ts';
 
 export interface SignatureFact {
   name: string;
@@ -118,7 +119,7 @@ export function signaturesForUniverse(universe: SignatureUniverse): { facts: Sig
   const last = parts[parts.length - 1]!;
   if (parts[0] === 'languages' && parts[1] === 'python') return { facts: pySignature(last, names), language: 'python' };
   if (parts[0] === 'languages' && parts[1] === 'javascript') {
-    const className = universe.entities.find((e) => e.kind === 'class' || e.kind === 'namespace')?.name ?? last.charAt(0).toUpperCase() + last.slice(1);
+    const className = universe.entities.find((e) => e.kind === 'class' || e.kind === 'namespace')?.name ?? jsClassName(last);
     return { facts: jsSignature(className, names), language: 'js' };
   }
   return { facts: [], language: 'other' };

@@ -1,0 +1,88 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/promise/any"
+type: reference
+title: "Promise.any()"
+summary: "`Promise.any` — signature and compatibility are imported from source; a verified description is pending."
+slug: "any"
+domain: languages
+topic: "javascript/builtins/promise"
+entities:
+  - "languages/javascript/builtins/promise#any"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Promise (section to be confirmed at verification)"
+    accessed: "2026-12-28"
+compat:
+  targets:
+    - target: node
+      since: "15.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.2"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "85"
+      source: "bcd"
+    - target: firefox
+      since: "79"
+      source: "bcd"
+    - target: safari
+      since: "14"
+      source: "bcd"
+    - target: edge
+      since: "85"
+      source: "bcd"
+    - target: ie
+      since: null
+      source: "bcd"
+related: []
+contributors:
+  - handle: "wefik-pipeline"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+The signature and compatibility below are imported from source. A verified description and examples are pending; this page is an unverified draft.
+
+<Signature lang="js">
+{`Promise.any<T extends readonly unknown[] | []>(values: T): Promise<Awaited<T[number]>>`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: values
+    type: "T"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="Promise<Awaited<T[number]>>">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/promise#any" />

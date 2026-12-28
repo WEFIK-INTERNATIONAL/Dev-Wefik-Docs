@@ -98,7 +98,14 @@ export function existenceFindings(file: string, declared: string[], facts: Probe
 export interface UniverseEntity { name: string; kind?: string; tranche?: number; }
 export interface Universe { topic: string; entities: UniverseEntity[]; }
 
-const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+// Builtins whose global name is not a plain capitalisation of the topic segment.
+const BUILTIN_CASE: Record<string, string> = {
+  regexp: 'RegExp', json: 'JSON', dataview: 'DataView', arraybuffer: 'ArrayBuffer',
+  sharedarraybuffer: 'SharedArrayBuffer', weakmap: 'WeakMap', weakset: 'WeakSet', weakref: 'WeakRef',
+  bigint: 'BigInt', finalizationregistry: 'FinalizationRegistry',
+};
+/** The real global name for a JS builtin topic segment (global/BCD casing). */
+export const jsClassName = (segment: string): string => BUILTIN_CASE[segment] ?? segment.charAt(0).toUpperCase() + segment.slice(1);
 
 /** Probe one universe against its runtime, returning the facts and any non-existent declarations. */
 export function probeUniverse(universe: Universe): { facts: ProbeFact[]; findings: Finding[]; language: 'js' | 'python' | 'other' } {
@@ -106,7 +113,7 @@ export function probeUniverse(universe: Universe): { facts: ProbeFact[]; finding
   const parts = universe.topic.split('/');
   const last = parts[parts.length - 1]!;
   if (parts[0] === 'languages' && parts[1] === 'javascript') {
-    const className = universe.entities.find((e) => e.kind === 'class' || e.kind === 'namespace')?.name ?? capitalize(last);
+    const className = universe.entities.find((e) => e.kind === 'class' || e.kind === 'namespace')?.name ?? jsClassName(last);
     const facts = runJsProbe(className, names);
     return { facts, findings: existenceFindings(universe.topic, names, facts), language: 'js' };
   }

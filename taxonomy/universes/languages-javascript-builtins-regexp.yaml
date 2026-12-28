@@ -1,0 +1,25 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Generated from facts by the import/execute pipeline (wefik signature + compat), 2026-12-28.
+
+schema_version: "1.0.0"
+topic: "languages/javascript/builtins/regexp"
+declared_by: "wefik-pipeline"
+declared_on: "2026-12-28"
+
+source:
+  type: spec
+  id: ecma262
+  url: "https://tc39.es/ecma262/"
+  pinned_ref: "ECMA-262, RegExp"
+  accessed: "2026-12-28"
+  note: >
+    The members of RegExp whose signatures the TypeScript lib declares and whose compat BCD carries,
+    classified static vs prototype against the running engine. Members with no lib signature (Symbol
+    and legacy accessors) and the value constants are out of scope rather than written from recall.
+
+universe_size: 3
+
+entities:
+  - { name: "prototype.compile", kind: method, tranche: 1 }
+  - { name: "prototype.exec", kind: method, tranche: 1 }
+  - { name: "prototype.test", kind: method, tranche: 1 }

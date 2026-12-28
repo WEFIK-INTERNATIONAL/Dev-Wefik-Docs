@@ -36,6 +36,8 @@ domains:
               string:    { name: "String" }
               map-set:   { name: "Map and Set" }
               promise:   { name: "Promise" }
+              date:      { name: "Date" }
+              regexp:    { name: "RegExp" }
           syntax:    { name: "Syntax and operators" }
           async:     { name: "Asynchrony and the event loop" }
           modules:   { name: "Modules" }

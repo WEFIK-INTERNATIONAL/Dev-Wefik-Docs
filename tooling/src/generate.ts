@@ -68,6 +68,8 @@ export function assembleReference(spec: GenSpec): string | null {
   if (!spec.signature) return null;
   const lang = spec.lang ?? 'js';
   const parsed = parseJsSignature(spec.signature);
+  // A JS member whose declaration is not a callable signature (a value property) is skipped, not garbled.
+  if (lang === 'js' && !parsed) return null;
   const sigText = `${spec.qualified}${spec.signature.replace(/^[A-Za-z0-9_$]+/, '').replace(/;\s*$/, '')}`;
   const params = parsed?.params ?? [];
   const paramYaml = params.length
