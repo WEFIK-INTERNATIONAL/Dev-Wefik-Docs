@@ -1,0 +1,152 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the library, not from a verification     ║
+# ║  pass against it. Every claim and every compat row is provisional   ║
+# ║  until a human checks it.                                           ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open CPython Doc/library/collections.rst (OrderedDict),║
+# ║  check every claim below, confirm each compat row, and set          ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/collections/ordereddict"
+type: reference
+title: "collections.OrderedDict"
+summary: >
+  A dict subclass with extra ordering methods and order-sensitive equality. Plain
+  dicts keep insertion order since 3.7, so it is now used for those extras.
+slug: "ordereddict"
+
+domain: languages
+topic: "python/stdlib/collections"
+entities:
+  - "languages/python/stdlib/collections#OrderedDict"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/collections/__init__.py"
+    pinned_ref: "v3.14.0, Lib/collections/__init__.py, class OrderedDict"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/collections.rst"
+    pinned_ref: "v3.14.0, Doc/library/collections.rst, collections.OrderedDict"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.1"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/collections#defaultdict"
+  - relation: see_also
+    target: "languages/python/stdlib/collections#deque"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`collections.OrderedDict` is a subclass of `dict` that remembers the order keys were inserted. Since
+Python 3.7 a plain `dict` does that too, so `OrderedDict` is now reached for when you need its extra
+ordering methods or its order-sensitive equality.
+
+<Signature lang="python">
+{`OrderedDict()
+OrderedDict(mapping_or_iterable)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: mapping_or_iterable
+    type: mapping | iterable
+    required: false
+    description: Initial items, applied in order. Omitted, the dictionary starts empty.
+</Params>
+
+## Return value
+
+<Returns type="OrderedDict">
+An `OrderedDict` instance — a real `dict` that adds `move_to_end(key, last=True)` and
+`popitem(last=True)`, and compares equal to another `OrderedDict` only when the order matches as well.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.12" title="Move a key to the end">
+```python
+from collections import OrderedDict
+
+od = OrderedDict([("a", 1), ("b", 2)])
+od.move_to_end("a")
+print(list(od))
+```
+
+```
+['b', 'a']
+```
+</Example>
+
+<Example verify="run" target="python@3.12" title="Equality respects order">
+```python
+from collections import OrderedDict
+
+print(OrderedDict(a=1, b=2) == OrderedDict(b=2, a=1))
+```
+
+```
+False
+```
+</Example>
+
+## Caveats
+
+<Caveat title="A plain dict already keeps order">
+Since Python 3.7, insertion order is part of the `dict` specification, so `OrderedDict` is no longer
+needed to preserve order. Use it when you need `move_to_end()`, `popitem(last=False)` to pop from the front,
+or equality that distinguishes `{a, b}` from `{b, a}`.
+</Caveat>
+
+<Caveat title="Equality differs from a plain dict">
+Two `OrderedDict`s are equal only if their keys are in the same order; two plain `dict`s are equal
+regardless of order. Comparing an `OrderedDict` to a plain `dict` is order-insensitive, which can surprise
+when only one side is ordered.
+</Caveat>
+
+<Performance>
+Lookup, insertion, and deletion are O(1) on average, as for `dict`, with a little more memory for the
+linked list that tracks order. `move_to_end()` and `popitem()` are O(1).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/collections#OrderedDict" />

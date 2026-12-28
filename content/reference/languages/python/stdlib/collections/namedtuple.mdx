@@ -1,0 +1,168 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the library, not from a verification     ║
+# ║  pass against it. Every claim and every compat row is provisional   ║
+# ║  until a human checks it.                                           ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open CPython Doc/library/collections.rst (namedtuple), ║
+# ║  check every claim below, confirm each compat row, and set          ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/collections/namedtuple"
+type: reference
+title: "collections.namedtuple"
+summary: >
+  A factory that builds a tuple subclass whose fields can be read by name as
+  well as by index.
+slug: "namedtuple"
+
+domain: languages
+topic: "python/stdlib/collections"
+entities:
+  - "languages/python/stdlib/collections#namedtuple"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/collections/__init__.py"
+    pinned_ref: "v3.14.0, Lib/collections/__init__.py, def namedtuple"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/collections.rst"
+    pinned_ref: "v3.14.0, Doc/library/collections.rst, collections.namedtuple"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/collections#Counter"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`collections.namedtuple` is a factory function: you call it with a type name and field names, and it
+returns a new subclass of `tuple` whose elements can be read by name as well as by index. The result is a
+lightweight, immutable record with readable field access and the full behaviour of a tuple.
+
+<Signature lang="python">
+{`namedtuple(typename, field_names, *, rename=False, defaults=None, module=None)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: typename
+    type: str
+    required: true
+    description: The name of the generated class, used in its `repr`.
+  - name: field_names
+    type: sequence | str
+    required: true
+    description: >
+      The field names, as a list of strings or a single string of names separated by spaces or commas.
+  - name: rename
+    type: bool
+    required: false
+    default: "False"
+    description: Replace invalid or duplicate field names with positional names like `_1` instead of raising.
+  - name: defaults
+    type: iterable | None
+    required: false
+    default: None
+    description: Default values applied to the rightmost fields.
+</Params>
+
+## Return value
+
+<Returns type="type">
+A new subclass of `tuple`. Its instances support field access by name (`p.x`) and by index (`p[0]`),
+unpacking, and the helpers `_make()`, `_asdict()`, `_replace()`, and `_fields`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.12" title="Fields by name and by index">
+```python
+from collections import namedtuple
+
+Point = namedtuple("Point", ["x", "y"])
+p = Point(1, 2)
+print(p.x, p.y)
+print(p)
+```
+
+```
+1 2
+Point(x=1, y=2)
+```
+</Example>
+
+<Example verify="run" target="python@3.12" title="Convert to a dict">
+```python
+from collections import namedtuple
+
+Point = namedtuple("Point", "x y")
+print(Point(1, 2)._asdict())
+```
+
+```
+{'x': 1, 'y': 2}
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It is immutable, like the tuple it is">
+A named tuple cannot be changed in place. To produce a modified copy, use `_replace(field=value)`, which
+returns a new instance. When you need mutability or type annotations, a `dataclass` or `typing.NamedTuple`
+is usually a better fit than reaching for the helper methods here.
+</Caveat>
+
+<Caveat title="defaults fill from the right">
+The `defaults` iterable is applied to the rightmost fields, so with fields `(a, b, c)` and
+`defaults=(1, 2)`, `b` defaults to 1 and `c` to 2 while `a` stays required. This mirrors how default
+arguments work in a function signature.
+</Caveat>
+
+<Performance>
+Building the class happens once and is relatively expensive because the code is generated; do it at module
+load, not in a hot loop. Each instance is as small and fast as a plain `tuple`, and name access resolves
+through a property to the right index.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/collections#namedtuple" />

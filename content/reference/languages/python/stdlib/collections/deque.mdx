@@ -1,0 +1,169 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the library, not from a verification     ║
+# ║  pass against it. Every claim and every compat row is provisional   ║
+# ║  until a human checks it.                                           ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open CPython Doc/library/collections.rst (deque),      ║
+# ║  check every claim below, confirm each compat row, and set          ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/collections/deque"
+type: reference
+title: "collections.deque"
+summary: >
+  A double-ended queue with fast appends and pops at both ends, and an optional
+  maximum length that discards from the far end.
+slug: "deque"
+
+domain: languages
+topic: "python/stdlib/collections"
+entities:
+  - "languages/python/stdlib/collections#deque"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/collections/__init__.py"
+    pinned_ref: "v3.14.0, Modules/_collectionsmodule.c and Lib/collections/__init__.py, class deque"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/collections.rst"
+    pinned_ref: "v3.14.0, Doc/library/collections.rst, collections.deque"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/collections#OrderedDict"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`collections.deque` ("deck") is a list-like sequence built for adding and removing at both ends. Appending
+or popping from either end is O(1), which a `list` cannot offer at the front. It is the right structure
+for queues, sliding windows, and anything that grows and shrinks at its edges.
+
+<Signature lang="python">
+{`deque()
+deque(iterable)
+deque(iterable, maxlen)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: false
+    description: Elements to fill the deque with, left to right. Omitted, the deque starts empty.
+  - name: maxlen
+    type: int | None
+    required: false
+    default: None
+    description: >
+      A bound on the length. When the deque is full, adding to one end discards an element from the other,
+      which makes a fixed-size sliding window. `None` means unbounded.
+</Params>
+
+## Return value
+
+<Returns type="deque">
+A `deque` instance. Beyond the sequence operations, it adds `appendleft()`, `popleft()`, `extendleft()`,
+and `rotate()` for working at the left end and rotating the contents.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: pop() or popleft() is called on an empty deque
+    throws: IndexError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="python@3.12" title="Add and remove at both ends">
+```python
+from collections import deque
+
+d = deque([1, 2, 3])
+d.appendleft(0)
+d.append(4)
+print(d)
+```
+
+```
+deque([0, 1, 2, 3, 4])
+```
+</Example>
+
+<Example verify="run" target="python@3.12" title="A bounded deque is a sliding window">
+```python
+from collections import deque
+
+d = deque([1, 2, 3], maxlen=3)
+d.append(4)
+print(d)
+```
+
+```
+deque([2, 3, 4], maxlen=3)
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Fast at the ends, slow in the middle">
+Appending and popping at either end is O(1), but reading or inserting at an arbitrary index is O(n),
+because a deque is not laid out contiguously like a list. Use a `list` when you need fast random access,
+and a `deque` when the work happens at the ends.
+</Caveat>
+
+<Caveat title="maxlen discards silently">
+On a full bounded deque, every `append` drops an element from the opposite end with no error. That is the
+point for a sliding window, but it means a bounded deque can quietly lose data if `maxlen` is smaller than
+you intended.
+</Caveat>
+
+<Performance>
+`append`, `appendleft`, `pop`, `popleft`, and `rotate` by one are O(1). `rotate(n)` is O(k) in the number
+of steps. A `deque` is the standard answer to "a `list` whose `pop(0)` / `insert(0, …)` is too slow",
+since those are O(n) on a list.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/collections#deque" />
