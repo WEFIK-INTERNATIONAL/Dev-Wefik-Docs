@@ -27,6 +27,7 @@ const HELP = `Usage: wefik <command>
   verify:examples [path] [--mode]  run or parse every code sample
   compat [path] [--check]          import browser-compat-data (CC0) into compat blocks
   probe [topic]                    check declared entities exist in their runtime
+  signature [topic]                extract real signatures (inspect / TypeScript lib)
   budget                           payload budgets and file count on dist/
   assemble <directory>...          join builds of parts of the site into dist/
   grade [--explain] [page-id]      quality grade, and what each page still needs
@@ -172,6 +173,24 @@ async function main(): Promise<number> {
         findings.push(...found);
       }
       return report(findings, `${probed} universes probed against their runtimes; every declared entity exists`);
+    }
+    case 'signature': {
+      const { signaturesForUniverse } = await import('./probe/signature.ts');
+      const corpus = loadCorpus(root);
+      const only = rest[0];
+      const findings: Finding[] = [];
+      let verified = 0;
+      for (const universe of corpus.vocab.universes.values()) {
+        if (only && !universe.topic.includes(only)) continue;
+        const { facts, language } = signaturesForUniverse(universe);
+        if (language === 'other') continue;
+        for (const fact of facts) {
+          if (fact.unverified) {
+            findings.push({ code: 'SG001', level: 'warning', file: universe.topic, message: `${fact.name}: no signature in ${language === 'python' ? 'inspect' : 'the TypeScript lib'}, left unverified` });
+          } else verified++;
+        }
+      }
+      return report(findings, `${verified} signatures extracted from source; the unverified ones are left for a person or a typed source`);
     }
     case 'budget': {
       needDist();
