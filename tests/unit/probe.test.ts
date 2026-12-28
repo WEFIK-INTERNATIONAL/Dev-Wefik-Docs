@@ -1,0 +1,42 @@
+/**
+ * The runtime prober. Structural facts (does the entity exist, what is its arity) come from executing
+ * the runtime, never from recall. The existence check turns a fabricated or mistyped entity name into
+ * a hard error, because the runtime it claims to describe does not have it.
+ */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { existenceFindings, runJsProbe, runPyProbe } from '../../tooling/src/probe/probe.ts';
+
+test('existenceFindings flags a declared entity the runtime does not have', () => {
+  const findings = existenceFindings('u.mdx', ['from', 'reduce'], [
+    { name: 'from', exists: true },
+    { name: 'reduce', exists: false },
+  ]);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0]!.level, 'error');
+  assert.match(findings[0]!.message, /reduce/);
+});
+
+test('existenceFindings is clean when every declared entity exists in the runtime', () => {
+  assert.deepEqual(existenceFindings('u.mdx', ['from'], [{ name: 'from', exists: true }]), []);
+});
+
+test('runJsProbe resolves real builtins by reflection and misses a fabricated one', () => {
+  const facts = runJsProbe('Array', ['Array', 'from', 'prototype.reduce', 'prototype.Symbol.iterator', 'totallyMadeUp']);
+  const by = Object.fromEntries(facts.map((f) => [f.name, f]));
+  assert.equal(by.Array!.exists, true);
+  assert.equal(by.from!.exists, true);
+  assert.equal(by.from!.arity, 1); // Array.from.length === 1
+  assert.equal(by['prototype.reduce']!.exists, true);
+  assert.equal(by['prototype.reduce']!.arity, 1); // Array.prototype.reduce.length === 1
+  assert.equal(by['prototype.Symbol.iterator']!.exists, true);
+  assert.equal(by.totallyMadeUp!.exists, false);
+});
+
+test('runPyProbe resolves real stdlib members by reflection and misses a fabricated one', () => {
+  const facts = runPyProbe('functools', ['reduce', 'lru_cache', 'totallyMadeUp']);
+  const by = Object.fromEntries(facts.map((f) => [f.name, f]));
+  assert.equal(by.reduce!.exists, true);
+  assert.equal(by.lru_cache!.exists, true);
+  assert.equal(by.totallyMadeUp!.exists, false);
+});

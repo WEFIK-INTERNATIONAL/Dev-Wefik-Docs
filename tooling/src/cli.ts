@@ -26,6 +26,7 @@ const HELP = `Usage: wefik <command>
   links --internal | --external    link integrity, or liveness of cited sources
   verify:examples [path] [--mode]  run or parse every code sample
   compat [path] [--check]          import browser-compat-data (CC0) into compat blocks
+  probe [topic]                    check declared entities exist in their runtime
   budget                           payload budgets and file count on dist/
   assemble <directory>...          join builds of parts of the site into dist/
   grade [--explain] [page-id]      quality grade, and what each page still needs
@@ -156,6 +157,21 @@ async function main(): Promise<number> {
       const { changed, findings, summary } = runImport(root, bcd, { path, check: flags.check });
       for (const file of changed) console.log(`  ${flags.check ? 'would update' : 'updated'} ${file}`);
       return report(findings, summary);
+    }
+    case 'probe': {
+      const { probeUniverse } = await import('./probe/probe.ts');
+      const corpus = loadCorpus(root);
+      const only = rest[0];
+      const findings: Finding[] = [];
+      let probed = 0;
+      for (const universe of corpus.vocab.universes.values()) {
+        if (only && !universe.topic.includes(only)) continue;
+        const { findings: found, language } = probeUniverse(universe);
+        if (language === 'other') continue;
+        probed++;
+        findings.push(...found);
+      }
+      return report(findings, `${probed} universes probed against their runtimes; every declared entity exists`);
     }
     case 'budget': {
       needDist();
