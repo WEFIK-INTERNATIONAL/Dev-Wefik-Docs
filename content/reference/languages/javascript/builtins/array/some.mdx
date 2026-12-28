@@ -1,0 +1,203 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the specification, not from a            ║
+# ║  verification pass against it. Every claim and every compat row is  ║
+# ║  provisional until a human checks it.                               ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open ECMA-262 §23.1.3.29 (and §15.4.4.17 for ES5.1),   ║
+# ║  check every claim below, confirm each compat row against BCD, and  ║
+# ║  set last_verified, verified_against, verified_by and confidence.   ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/some"
+type: reference
+title: "Array.prototype.some()"
+summary: >
+  Tests whether at least one element of an array passes a test function, and
+  returns true as soon as one does.
+slug: "some"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.some"
+tags:
+  - "paradigm:functional"
+  - "task:validation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.some"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.29 (Array.prototype.some)"
+    accessed: "2026-12-24"
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/5.1/#sec-15.4.4.17"
+    pinned_ref: "ECMA-262, edition 5.1, §15.4.4.17 (Array.prototype.some)"
+    accessed: "2026-12-24"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "2"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.every"
+    note: "every is the mirror: it checks that all elements pass."
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.find"
+    note: "find returns the matching element; some only answers whether one exists."
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.includes"
+    note: "includes checks for a specific value; some checks a condition."
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-24"
+updated: "2026-12-24"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-24"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype.some()` calls a test function on the elements of an array, in order, and returns `true`
+as soon as the test returns a truthy value. If no element passes — and for an empty array — it returns
+`false`. It stops at the first match and does not change the array you call it on.
+
+<Signature lang="js">
+{`array.some(callbackFn)
+array.some(callbackFn, thisArg)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: callbackFn
+    type: "(currentValue, index, array) => boolean"
+    required: true
+    description: >
+      Called for each element until it returns a truthy value. Return truthy when the element passes.
+  - name: thisArg
+    type: any
+    required: false
+    default: undefined
+    description: >
+      The value to use as `this` inside callbackFn. It has no effect on an arrow function, which keeps
+      the `this` of the scope it was written in.
+</Params>
+
+### `callbackFn` arguments
+
+<Params>
+  - name: currentValue
+    type: any
+    description: The element being processed.
+  - name: index
+    type: number
+    description: The index of currentValue.
+  - name: array
+    type: Array
+    description: The array some was called on.
+</Params>
+
+## Return value
+
+<Returns type="boolean">
+`true` if `callbackFn` returned a truthy value for at least one element, otherwise `false`. An empty
+array returns `false`, because no element passes.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: callbackFn is not callable
+    throws: TypeError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Does any element pass the test?">
+```js
+console.log([3, 9, 5].some((n) => n > 8));
+```
+
+```
+true
+```
+</Example>
+
+<Example verify="run" target="node@22" title="An empty array returns false">
+```js
+console.log([].some((n) => n > 0));
+```
+
+```
+false
+```
+</Example>
+
+## Caveats
+
+<Caveat title="some stops at the first match">
+`some()` returns as soon as one element passes, so `callbackFn` does not run for the elements after it.
+That makes it the right tool for "does anything here satisfy X?" on a long array — it does only as much
+work as it needs.
+</Caveat>
+
+<Caveat title="An empty array is always false">
+`[].some(fn)` is `false` for any `fn`, because no element passes. This is the mirror of `every()`, which
+is `true` for an empty array. If your logic treats "nothing to check" as a special case, handle the empty
+array before you call `some()`.
+</Caveat>
+
+<Caveat title="some answers yes or no, not which">
+`some()` tells you whether a match exists, not what it is. When you need the matching element, use
+`find()`; when you need its position, use `findIndex()`.
+</Caveat>
+
+<Performance>
+`some()` makes at most one pass over the array and stops at the first element that passes, so it is O(n)
+in the worst case and often far less. It allocates nothing of its own.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.some" />
