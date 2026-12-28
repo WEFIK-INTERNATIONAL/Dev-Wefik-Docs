@@ -121,6 +121,15 @@ button:hover {
   box-shadow: var(--focus-ring);
 }
 
+/* A reader who asks for more contrast gets stronger borders and full-strength secondary text. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: var(--color-border-strong);
+    --color-text-muted: var(--color-text);
+    --color-text-subtle: var(--color-text);
+  }
+}
+
 main:focus {
   outline: none;
   box-shadow: none;

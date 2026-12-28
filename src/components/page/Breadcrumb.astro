@@ -5,12 +5,15 @@ interface Props {
   crumbs: Crumb[];
   /** Name of the page itself, shown last without a link. */
   current?: string;
+  /** The domain, for a small systematic marker in its hue. The domain name is always beside it. */
+  domain?: string;
 }
-const { crumbs, current } = Astro.props;
+const { crumbs, current, domain } = Astro.props;
 ---
 
-<nav class="breadcrumb" aria-label={t.breadcrumb} data-pagefind-ignore>
+<nav class="breadcrumb" aria-label={t.breadcrumb} data-pagefind-ignore data-domain={domain}>
   <ol>
+    {domain !== undefined && <li class="breadcrumb-mark" aria-hidden="true"></li>}
     {crumbs.map((crumb) => <li><a href={crumb.url}>{crumb.name}</a></li>)}
     {current && <li aria-current="page">{current}</li>}
   </ol>

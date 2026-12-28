@@ -12,6 +12,7 @@ import Interactive from '@/components/site/Interactive.astro';
 import SiteFooter from '@/components/site/SiteFooter.astro';
 import SiteHeader from '@/components/site/SiteHeader.astro';
 import { t } from '@/i18n/en.ts';
+import { domainAccentCss } from '@/lib/data.ts';
 import { ogImage, PREVIEW, SITE, WEFIK } from '@/lib/site.ts';
 
 interface Props {
@@ -58,6 +59,8 @@ const publisher = { '@type': 'Organization', name: 'WEFIK', url: WEFIK };
     <meta property="og:image:alt" content={t.siteName} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonLd, publisher }).replace(/</g, '\\u003c')} />
+    {/* Per-domain accent hues. A hashed inline style, so a page sets its accent with data-domain, not an inline style attribute the CSP forbids. */}
+    <style is:inline set:html={domainAccentCss()}></style>
     <slot name="head" />
   </head>
   <!-- Without the ignore, a site with no published page yet would have its indexes and this shell searched. -->

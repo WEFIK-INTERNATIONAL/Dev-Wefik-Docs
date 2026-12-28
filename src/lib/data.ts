@@ -106,6 +106,17 @@ export function domainHue(domainId: string): number {
   return i < 0 ? 215 : Math.round(((i * 360) / ids.length + 205) % 360);
 }
 
+/**
+ * Maps every domain to its hue as static CSS, so a page sets its accent with a `data-domain`
+ * attribute instead of an inline `style` — the site's CSP forbids inline style attributes.
+ * Rendered once in a hashed `<style>`; the hue stays derived from {@link domainHue}.
+ */
+export function domainAccentCss(): string {
+  return [...corpus().vocab.domains.keys()]
+    .map((id) => `[data-domain="${id}"]{--domain-h:${domainHue(id)}}`)
+    .join('');
+}
+
 /** Escapes text and renders `inline code`, the only markup table cells written in YAML support. */
 export const inlineCode = (text: string) =>
   text

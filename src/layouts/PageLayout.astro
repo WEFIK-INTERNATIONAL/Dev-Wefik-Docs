@@ -63,7 +63,7 @@ const jsonLd = {
     <main id="content" tabindex="-1">
       <article data-pagefind-body={data.status === 'archived' ? undefined : true}>
         <header class="page-header">
-          <Breadcrumb crumbs={crumbs} />
+          <Breadcrumb crumbs={crumbs} domain={data.domain} />
           <h1 data-pagefind-meta="title">{data.title.split(/(?<=\.)/).map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</h1>
           <p class="summary">{data.summary}</p>
           <VerificationBadge page={page} />
