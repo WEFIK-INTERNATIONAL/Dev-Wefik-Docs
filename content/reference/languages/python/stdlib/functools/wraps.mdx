@@ -1,0 +1,166 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the library, not from a verification     ║
+# ║  pass against it. Every claim and every compat row is provisional   ║
+# ║  until a human checks it.                                           ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open CPython Doc/library/functools.rst (wraps), check  ║
+# ║  every claim below, confirm each compat row, and set last_verified, ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/wraps"
+type: reference
+title: "functools.wraps"
+summary: >
+  A decorator for writing decorators: it copies a wrapped function's name,
+  docstring, and other metadata onto the wrapper.
+slug: "wraps"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#wraps"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, def wraps"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.wraps"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#partial"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.wraps` is a helper for writing decorators. Applied to the inner wrapper function, it copies the
+wrapped function's identifying metadata — its `__name__`, `__doc__`, `__module__`, `__qualname__`, and
+more — onto the wrapper, so the decorated function still looks like itself to tools, documentation, and
+tracebacks.
+
+<Signature lang="python">
+{`@wraps(wrapped)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: wrapped
+    type: callable
+    required: true
+    description: The original function whose metadata should be copied onto the wrapper.
+</Params>
+
+## Return value
+
+<Returns type="callable">
+A decorator that, applied to the wrapper function, updates it in place and returns it. The wrapper also
+gains `__wrapped__`, a reference back to the original function.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.12" title="Keep the decorated function's name and docstring">
+```python
+from functools import wraps
+
+def log(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+    return wrapper
+
+@log
+def greet():
+    """Say hello."""
+
+print(greet.__name__)
+print(greet.__doc__)
+```
+
+```
+greet
+Say hello.
+```
+</Example>
+
+<Example verify="run" target="python@3.12" title="The wrapped function still runs normally">
+```python
+from functools import wraps
+
+def tag(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+    return wrapper
+
+@tag
+def area(width, height):
+    return width * height
+
+print(area(3, 4))
+print(area.__name__)
+```
+
+```
+12
+area
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Without wraps, the wrapper hides the function">
+A decorator that does not use `wraps` leaves the result named `wrapper` with no docstring, which breaks
+`help()`, documentation generators, and clear tracebacks. Using `@wraps(func)` on the inner function is the
+standard fix and costs nothing.
+</Caveat>
+
+<Performance>
+`wraps` runs once, when the decorator is applied, and only copies a handful of attributes. It has no effect
+on how fast the decorated function runs.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#wraps" />

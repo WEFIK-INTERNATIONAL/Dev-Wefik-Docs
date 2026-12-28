@@ -1,0 +1,152 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the library, not from a verification     ║
+# ║  pass against it. Every claim and every compat row is provisional   ║
+# ║  until a human checks it.                                           ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open CPython Doc/library/functools.rst                 ║
+# ║  (cached_property), check every claim below, confirm each compat    ║
+# ║  row, and set last_verified, verified_against, verified_by,         ║
+# ║  confidence. See docs/06-governance/02-quality-bar.                 ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/cached_property"
+type: reference
+title: "functools.cached_property"
+summary: >
+  A decorator that turns a method into a property whose value is computed once on
+  first access and stored on the instance.
+slug: "cached_property"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#cached_property"
+tags:
+  - "paradigm:oop"
+  - "task:caching"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, class cached_property"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.cached_property"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.8"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#lru_cache"
+    note: "lru_cache memoizes a function by its arguments; cached_property caches one value per instance."
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.cached_property` turns a method into a property that is computed once, on first access, and
+then stored on the instance under the same name. Every later access reads the stored value without running
+the method again. It is for an attribute that is expensive to compute and does not change over the life of
+the object.
+
+<Signature lang="python">
+{`@cached_property
+def attribute(self):
+    ...`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: method
+    type: "callable(self)"
+    required: true
+    description: The method to wrap. It takes only `self` and returns the value to cache.
+</Params>
+
+## Return value
+
+<Returns type="cached_property">
+A descriptor that behaves like a property on first read and like a plain stored attribute afterwards. The
+cached value lives in the instance's `__dict__` under the attribute's name.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.12" title="Compute once, then reuse">
+```python
+from functools import cached_property
+
+class Circle:
+    def __init__(self, radius):
+        self.radius = radius
+
+    @cached_property
+    def area(self):
+        print("computing")
+        return round(3.14159 * self.radius ** 2, 2)
+
+c = Circle(2)
+print(c.area)
+print(c.area)
+```
+
+```
+computing
+12.57
+12.57
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It needs a writable instance __dict__">
+`cached_property` stores the value on the instance, so the class must have a normal `__dict__`. A class
+using `__slots__` without a `__dict__` slot raises `TypeError` on first access. A plain `property` works
+there instead, without the caching.
+</Caveat>
+
+<Caveat title="The cache does not refresh">
+The value is computed once and never recomputed, so it goes stale if what it depends on changes. To force
+a recompute, delete the attribute with `del instance.area`; the next access runs the method again. When the
+value can change, a plain `property` that recomputes is the safer choice.
+</Caveat>
+
+<Performance>
+First access pays the full cost of the method; every access after is a plain attribute read, O(1). This is
+the point: trade one computation for cheap reads, as long as the value is stable.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#cached_property" />

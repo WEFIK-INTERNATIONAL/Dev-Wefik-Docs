@@ -1,0 +1,159 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the library, not from a verification     ║
+# ║  pass against it. Every claim and every compat row is provisional   ║
+# ║  until a human checks it.                                           ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open CPython Doc/library/functools.rst (partial),      ║
+# ║  check every claim below, confirm each compat row, and set          ║
+# ║  last_verified, verified_against, verified_by and confidence.       ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/functools/partial"
+type: reference
+title: "functools.partial"
+summary: >
+  Builds a callable from an existing function with some of its arguments fixed in
+  advance.
+slug: "partial"
+
+domain: languages
+topic: "python/stdlib/functools"
+entities:
+  - "languages/python/stdlib/functools#partial"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/functools.py"
+    pinned_ref: "v3.14.0, Lib/functools.py, class partial"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
+    pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.partial"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/functools#reduce"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`functools.partial` takes a function and some of its arguments and returns a new callable that already
+has those arguments filled in. Calling the result runs the original function with the fixed arguments
+plus whatever you pass at call time. It is the standard way to specialise a general function.
+
+<Signature lang="python">
+{`partial(func, /, *args, **keywords)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: func
+    type: callable
+    required: true
+    description: The function to specialise.
+  - name: args
+    type: any
+    required: false
+    description: Positional arguments to fix. They are placed before any positional arguments given at call time.
+  - name: keywords
+    type: any
+    required: false
+    description: Keyword arguments to fix. A keyword passed at call time overrides the fixed one.
+</Params>
+
+## Return value
+
+<Returns type="partial">
+A callable `partial` object. Calling it invokes `func(*fixed_args, *call_args, **{**fixed_kw, **call_kw})`.
+It also exposes `.func`, `.args`, and `.keywords` for inspection.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.12" title="Fix a keyword argument">
+```python
+from functools import partial
+
+to_binary_int = partial(int, base=2)
+print(to_binary_int("1010"))
+```
+
+```
+10
+```
+</Example>
+
+<Example verify="run" target="python@3.12" title="Fix a positional argument">
+```python
+from functools import partial
+
+def power(base, exponent):
+    return base ** exponent
+
+square = partial(power, exponent=2)
+print(square(5))
+```
+
+```
+25
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Fixed positionals go on the left">
+Positional arguments you fix are placed before the ones supplied at call time, so `partial(f, 1)(2)` calls
+`f(1, 2)`. You cannot fix a later positional while leaving an earlier one open — fix it by keyword
+instead, or use a `lambda` when the shape does not fit.
+</Caveat>
+
+<Caveat title="A fixed keyword can be overridden">
+A keyword fixed in the `partial` is a default, not a lock: passing the same keyword at call time replaces
+it. A fixed positional cannot be overridden that way.
+</Caveat>
+
+<Performance>
+Creating the `partial` is cheap and done once; calling it adds a small constant overhead over calling the
+function directly. For binding `self` on a method, use `partialmethod`, which is designed for that.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/functools#partial" />
