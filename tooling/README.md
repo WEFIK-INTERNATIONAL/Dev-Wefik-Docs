@@ -45,6 +45,7 @@ status.
 | `BK001` | The blocks the page type requires are present |
 | `BK002` | Component data is valid, and the body is valid MDX |
 | `BK003` | One h1, and no skipped heading level |
+| `BK010` | A verified example is present, or — on a draft only — its absence is a tracked gap, not a blocker |
 | `EX001` | `verify="none"` states a reason |
 | `EX002` | Every example has code, a known verify mode, and a version to run on |
 | `EX003` | Files an example `requires` exist |

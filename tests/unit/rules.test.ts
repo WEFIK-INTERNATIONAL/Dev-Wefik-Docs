@@ -18,6 +18,12 @@ const swap = (from: string | RegExp, to: string) => (text: string) => {
   return next;
 };
 const chain = (...edits: ((text: string) => string)[]) => (text: string) => edits.reduce((t, edit) => edit(t), text);
+/** Remove every <Example> block, so the page has no example at all. */
+const stripExamples = (text: string) => {
+  const next = text.replace(/<Example[\s\S]*?<\/Example>/g, 'See the parameters above.');
+  assert.notEqual(next, text, 'the fixture has no <Example> to strip');
+  return next;
+};
 
 /** The reference seed as it would look once a person had verified it. */
 const PUBLISHED = chain(
@@ -103,6 +109,7 @@ const SCHEMA_CASES: [string, string, (text: string) => string, ((c: Corpus) => v
   ['EX003', 'a sample that asks for a folder', swap('verify="run" target="node@22" title="Sum', 'verify="run" target="node@22" requires=".." title="Sum')],
   ['LN001', 'a link to nowhere', swap('## Caveats', 'See [nothing](/languages/nothing/).\n\n## Caveats')],
   ['ST001', 'a banned word', swap('makes one pass', 'simply makes one pass')],
+  ['BK010', 'a published reference page with no verified example', stripExamples],
 ];
 for (const [code, what, edit, setup] of SCHEMA_CASES) {
   test(`${code} rejects ${what}`, () => {
@@ -137,6 +144,13 @@ test('a draft may be incomplete, but never cite a forbidden source', () => {
   assert.deepEqual(errors(incomplete), []);
   assert.deepEqual(incomplete.map((f) => f.code).sort(), ['CV006', 'LC002']);
   assert.ok(errors(check(chain(draft, swap('id: "ecma262"', 'id: "stackoverflow"')))).includes('LC001'));
+});
+
+test('a draft may defer its example (BK010 is a tracked gap, not a blocker); a published page may not', () => {
+  const found = check(chain(swap('status: published', 'status: draft'), stripExamples));
+  assert.deepEqual(errors(found), [], 'a draft without an example must not be blocked');
+  assert.ok(found.map((f) => f.code).includes('BK010'), 'the missing example is tracked as a BK010 gap');
+  assert.ok(errors(check(stripExamples)).includes('BK010'), 'a published page without an example is still rejected');
 });
 
 test('the repository itself has no errors', () => {

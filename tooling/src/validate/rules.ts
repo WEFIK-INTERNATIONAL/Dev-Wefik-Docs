@@ -224,7 +224,13 @@ export function checkPage(corpus: Corpus, page: Page, now = today()): Finding[] 
   // Tutorials teach through "Step 1 …" sections rather than a <Steps> list.
   if (body.headings.some((heading) => /^Step \d+/.test(heading.text))) present.add('steps');
   for (const group of REQUIRED_BLOCKS[data.type] ?? []) {
-    if (!group.some((type) => present.has(type))) {
+    if (group.some((type) => present.has(type))) continue;
+    // A verified example may not exist yet. A draft may defer it, but the gap is tracked (BK010) so it is
+    // never silently absent or filled with an invented one; a published page must have one. Every other
+    // required block stays a hard error — those come from import or spec and are always available.
+    if (group.length === 1 && group[0] === 'example') {
+      unlessDraft('BK010', `a ${data.type} page needs a verified example; a draft may defer it until one can be executed`);
+    } else {
       error('BK001', `a ${data.type} page needs a ${group.join(' or ')} block`);
     }
   }
