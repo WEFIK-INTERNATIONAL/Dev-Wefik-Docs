@@ -1,0 +1,148 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §23.1.3.11, check every claim, ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/findlast"
+type: reference
+title: "Array.prototype.findLast()"
+summary: >
+  Returns the last element that satisfies a test function, searching from the end, or undefined when none
+  does.
+slug: "findlast"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.findLast"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.findlast"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.11 (Array.prototype.findLast)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2023"
+      source: "ecma262"
+    - target: node
+      since: "18.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.16.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "97"
+      source: "bcd"
+    - target: firefox
+      since: "104"
+      source: "bcd"
+    - target: safari
+      since: "15.4"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.find"
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.findLastIndex"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype.findLast()` walks the array from the last element to the first and returns the first
+element for which the test function returns a truthy value. When nothing matches it returns `undefined`.
+It is `find()` searching from the other end.
+
+<Signature lang="js">
+{`array.findLast(callback)
+array.findLast(callback, thisArg)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: callback
+    type: "function(element, index, array)"
+    required: true
+    description: Tested against each element from the end; the search stops at the first truthy result.
+  - name: thisArg
+    type: any
+    required: false
+    description: The `this` value inside `callback`.
+</Params>
+
+## Return value
+
+<Returns type="any">
+The last element that passes the test, or `undefined` when none does.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Find the last odd number">
+```js
+console.log([1, 2, 3, 4].findLast(x => x % 2 === 1));
+```
+
+```
+3
+```
+</Example>
+
+<Example verify="run" target="node@22" title="undefined when nothing matches">
+```js
+console.log([2, 4].findLast(x => x > 10));
+```
+
+```
+undefined
+```
+</Example>
+
+## Caveats
+
+<Caveat title="undefined is ambiguous">
+A return of `undefined` can mean "no match" or "the matching element was `undefined`". When the array may
+hold `undefined`, use `findLastIndex` and check for `-1` instead.
+</Caveat>
+
+<Performance>
+`findLast` scans from the end and stops at the first match, so it is O(n) worst case but often less when a
+late element matches.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.findLast" />

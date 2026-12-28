@@ -1,0 +1,146 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §23.1.2.3, check every claim,  ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/isarray"
+type: reference
+title: "Array.isArray()"
+summary: >
+  Reports whether a value is an array, working correctly even across realms where instanceof Array can
+  give the wrong answer.
+slug: "isarray"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#isArray"
+tags:
+  - "paradigm:functional"
+  - "task:validation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.isarray"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.2.3 (Array.isArray)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "4"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#Array"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.isArray()` returns `true` when its argument is an array and `false` otherwise. Prefer it to
+`value instanceof Array`, which is fooled by arrays created in another realm (such as an iframe or a
+worker) because they have a different `Array` constructor.
+
+<Signature lang="js">
+{`Array.isArray(value)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: value
+    type: any
+    required: true
+    description: The value to test.
+</Params>
+
+## Return value
+
+<Returns type="boolean">
+`true` if `value` is an array, `false` for everything else — including array-like objects, typed arrays,
+and strings.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Arrays are true, other values are false">
+```js
+console.log(Array.isArray([1, 2]), Array.isArray("nope"));
+```
+
+```
+true false
+```
+</Example>
+
+<Example verify="run" target="node@22" title="An array from the constructor counts too">
+```js
+console.log(Array.isArray(new Array(3)));
+```
+
+```
+true
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Use it instead of instanceof across realms">
+An array passed from an iframe, worker, or VM context is a real array but not an `instanceof` the current
+realm's `Array`. `Array.isArray()` checks the internal kind, so it answers correctly regardless of realm.
+</Caveat>
+
+<Caveat title="Array-likes are not arrays">
+A typed array, a `NodeList`, `arguments`, or `{ length: 0 }` all return `false`. Convert with
+`Array.from()` first if you need real array methods.
+</Caveat>
+
+<Performance>
+`Array.isArray()` is a constant-time check of the value's internal kind.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#isArray" />

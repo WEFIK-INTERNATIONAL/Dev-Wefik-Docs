@@ -1,0 +1,143 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §23.1.3.40, check every claim, ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/symbol.iterator"
+type: reference
+title: "Array.prototype[Symbol.iterator]()"
+summary: >
+  The array's default iterator method. It is the same function as values(), and is what for...of and the
+  spread syntax call.
+slug: "symbol.iterator"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.Symbol.iterator"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype-@@iterator"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.40 (Array.prototype[@@iterator])"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "0.12.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "38"
+      source: "bcd"
+    - target: firefox
+      since: "17"
+      source: "bcd"
+    - target: safari
+      since: "10"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.values"
+    note: "Array.prototype[Symbol.iterator] is the same function object as Array.prototype.values."
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype[Symbol.iterator]()` is the array's default iterator. It returns an iterator over the
+array's values, and is the method the language calls for `for...of`, the spread syntax (`[...arr]`), and
+destructuring. On arrays it is the very same function as `values()`.
+
+<Signature lang="js">
+{`array[Symbol.iterator]()`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (none)
+    type: "—"
+    required: false
+    description: This method takes no arguments.
+</Params>
+
+## Return value
+
+<Returns type="Array Iterator">
+A new iterator yielding each element of the array in order — the same result as `values()`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Step the iterator by hand">
+```js
+const it = [1, 2][Symbol.iterator]();
+console.log(it.next());
+```
+
+```
+{ value: 1, done: false }
+```
+</Example>
+
+<Example verify="run" target="node@22" title="It is the same function as values()">
+```js
+console.log([10, 20][Symbol.iterator] === Array.prototype.values);
+```
+
+```
+true
+```
+</Example>
+
+## Caveats
+
+<Caveat title="You rarely call it directly">
+`for...of`, spread, and destructuring all invoke this method for you. Call it explicitly only when you
+need to drive the iterator step by step with `.next()`.
+</Caveat>
+
+<Performance>
+Creating the iterator is O(1); it yields values lazily, so consuming it is O(n) and an early stop skips the
+rest.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.Symbol.iterator" />

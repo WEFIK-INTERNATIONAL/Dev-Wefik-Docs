@@ -1,0 +1,160 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §23.1.4.1, check every claim,  ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/length"
+type: reference
+title: "Array.prototype.length"
+summary: >
+  A writable property greater than every index. For a dense array it is the element count; assigning a
+  smaller value truncates and a larger value adds empty slots.
+slug: "length"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#length"
+tags:
+  - "paradigm:imperative"
+  - "concern:correctness"
+difficulty: foundational
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-properties-of-array-instances-length"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.4.1 (Array instances: length)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "3"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.push"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`length` is a data property of every array, holding a non-negative integer greater than every index in the
+array. For a dense array it equals the element count — one more than the last index — but it can be set
+higher. It is writable: assigning a smaller number drops the elements at and above it, and assigning a
+larger number extends the array with empty slots.
+
+<Signature lang="js">
+{`array.length
+array.length = newLength`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (assigned value)
+    type: number
+    required: false
+    description: >
+      An integer from 0 to 2**32 - 1. A smaller value than the current length truncates the array; a
+      larger value adds empty slots at the end. A non-integer or out-of-range value throws.
+</Params>
+
+## Return value
+
+<Returns type="number">
+A non-negative integer, one past the highest index. It updates automatically as elements are added or
+removed.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: Assigned a value that is not an integer in the range 0 to 2**32 - 1
+    throws: RangeError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="length is one past the highest index">
+```js
+console.log([10, 20, 30].length);
+```
+
+```
+3
+```
+</Example>
+
+<Example verify="run" target="node@22" title="Setting length truncates">
+```js
+const a = [1, 2, 3, 4];
+a.length = 2;
+console.log(a);
+```
+
+```
+[ 1, 2 ]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Lowering length deletes elements">
+Setting `length` to a number below the current one removes every element at that index and beyond, for
+good. `a.length = 0` empties the array in place.
+</Caveat>
+
+<Caveat title="Raising length adds holes, not undefined">
+Extending `length` creates empty slots, which iteration methods skip. The elements are not `undefined`
+values until you assign them.
+</Caveat>
+
+<Performance>
+Reading `length` is O(1). Truncating is proportional to the number of elements removed; extending is O(1)
+because the new slots are empty.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#length" />

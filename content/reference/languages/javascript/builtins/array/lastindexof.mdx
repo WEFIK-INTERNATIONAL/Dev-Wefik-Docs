@@ -1,0 +1,145 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §23.1.3.20, check every claim, ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/lastindexof"
+type: reference
+title: "Array.prototype.lastIndexOf()"
+summary: >
+  Returns the last index at which a value is found using strict equality, searching from the end, or -1
+  when it is absent.
+slug: "lastindexof"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.lastIndexOf"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.lastindexof"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.20 (Array.prototype.lastIndexOf)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "2"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.indexOf"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype.lastIndexOf()` searches the array from the end toward the start and returns the index of
+the last element strictly equal (`===`) to the value, or `-1` if none matches. It is `indexOf()` run
+backwards.
+
+<Signature lang="js">
+{`array.lastIndexOf(searchElement)
+array.lastIndexOf(searchElement, fromIndex)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: searchElement
+    type: any
+    required: true
+    description: The value to look for, compared with strict equality.
+  - name: fromIndex
+    type: number
+    required: false
+    description: The index to start searching back from. Defaults to the last index. Negative counts from the end.
+</Params>
+
+## Return value
+
+<Returns type="number">
+The index of the last matching element, or `-1` if the value is not present.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Find the last match">
+```js
+console.log([1, 2, 3, 2, 1].lastIndexOf(2));
+```
+
+```
+3
+```
+</Example>
+
+<Example verify="run" target="node@22" title="-1 when the value is absent">
+```js
+console.log([1, 2, 3].lastIndexOf(9));
+```
+
+```
+-1
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Strict equality, so NaN is never found">
+Matching uses `===`, so `[NaN].lastIndexOf(NaN)` is `-1`. Use `findLastIndex(Number.isNaN)` to locate a
+`NaN`.
+</Caveat>
+
+<Performance>
+`lastIndexOf` scans from the end until it finds a match, O(n) in the worst case.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.lastIndexOf" />

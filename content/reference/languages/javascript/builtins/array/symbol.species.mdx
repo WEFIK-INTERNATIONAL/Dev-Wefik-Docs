@@ -1,0 +1,147 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §23.1.2.6, check every claim,  ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/symbol.species"
+type: reference
+title: "Array[Symbol.species]"
+summary: >
+  A static accessor giving the constructor that copying methods such as map and slice use to build their
+  result. Defaults to Array; a subclass can override it.
+slug: "symbol.species"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#Symbol.species"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-get-array-@@species"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.2.6 (get Array[@@species])"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "6.5.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "51"
+      source: "bcd"
+    - target: firefox
+      since: "48"
+      source: "bcd"
+    - target: safari
+      since: "10"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#Array"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array[Symbol.species]` is a static accessor property that returns the constructor the copying methods —
+`map`, `filter`, `slice`, `concat`, `flat`, and others — use to build their result array. By default it
+returns `Array` itself. A subclass of `Array` can override it to control what those methods return.
+
+<Signature lang="js">
+{`Array[Symbol.species]`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (none)
+    type: "—"
+    required: false
+    description: >
+      This is a getter, not a callable. Define `static get [Symbol.species]()` on a subclass to change the
+      value it returns.
+</Params>
+
+## Return value
+
+<Returns type="Constructor">
+The constructor used to create arrays returned by copying methods. For `Array` itself it is `Array`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="The default species is Array">
+```js
+console.log(Array[Symbol.species] === Array);
+```
+
+```
+true
+```
+</Example>
+
+<Example verify="run" target="node@22" title="A subclass can redirect what derived methods build">
+```js
+class MyArr extends Array {
+  static get [Symbol.species]() { return Array; }
+}
+console.log(new MyArr(1, 2).map(x => x) instanceof MyArr);
+```
+
+```
+false
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It is a specialist hook">
+Most code never touches `Symbol.species`. It matters only when you subclass `Array` and care whether
+derived methods return your subclass or a plain array. Overriding it to return `Array` opts a subclass out
+of that inheritance.
+</Caveat>
+
+<Performance>
+Reading the accessor is a constant-time property get; it runs once per call of a copying method, to choose
+the result's constructor.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#Symbol.species" />

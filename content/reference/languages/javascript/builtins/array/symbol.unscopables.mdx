@@ -1,0 +1,143 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §23.1.3.41, check every claim, ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/symbol.unscopables"
+type: reference
+title: "Array.prototype[Symbol.unscopables]"
+summary: >
+  An object listing the newer array method names, so a with statement does not let them shadow variables
+  in code written before those methods existed.
+slug: "symbol.unscopables"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.Symbol.unscopables"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype-@@unscopables"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.41 (Array.prototype[@@unscopables])"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "0.12.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "38"
+      source: "bcd"
+    - target: firefox
+      since: "48"
+      source: "bcd"
+    - target: safari
+      since: "10"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.flat"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype[Symbol.unscopables]` is an object whose keys are the names of array methods added in
+ES2015 and later. A `with` statement consults it and skips those names, so a method added to the language
+cannot start shadowing a same-named variable in code written before the method existed. You never read or
+set it directly; it exists for backward compatibility.
+
+<Signature lang="js">
+{`Array.prototype[Symbol.unscopables]`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (none)
+    type: "—"
+    required: false
+    description: This is a data property, not a callable, and takes no arguments.
+</Params>
+
+## Return value
+
+<Returns type="object">
+A `null`-prototype object whose keys are newer method names (such as `flat`, `includes`, `keys`), each set
+to `true`. Older methods such as `push` are absent.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Newer methods are listed, older ones are not">
+```js
+console.log(Array.prototype[Symbol.unscopables].flat, Array.prototype[Symbol.unscopables].push);
+```
+
+```
+true undefined
+```
+</Example>
+
+<Example verify="run" target="node@22" title="It is a plain object">
+```js
+console.log(typeof Array.prototype[Symbol.unscopables]);
+```
+
+```
+object
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It exists only for the with statement">
+The `with` statement is forbidden in strict mode and in modules, so almost no modern code is affected by
+this property. It protects legacy sloppy-mode code that uses `with` on an array.
+</Caveat>
+
+<Performance>
+It is a plain property read, consulted by the `with` statement when resolving a name. It has no cost in
+code that does not use `with`.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.Symbol.unscopables" />

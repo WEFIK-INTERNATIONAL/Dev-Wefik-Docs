@@ -1,0 +1,154 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §23.1.3.4, check every claim,  ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/copywithin"
+type: reference
+title: "Array.prototype.copyWithin()"
+summary: >
+  Copies a run of elements to another position in the same array, in place, overwriting what was there
+  and leaving the length unchanged.
+slug: "copywithin"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.copyWithin"
+tags:
+  - "paradigm:imperative"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.copywithin"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.4 (Array.prototype.copyWithin)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "4.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "45"
+      source: "bcd"
+    - target: firefox
+      since: "32"
+      source: "bcd"
+    - target: safari
+      since: "9"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.fill"
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.slice"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype.copyWithin()` copies a sequence of elements within the array to another position,
+overwriting the existing values. It changes the array in place, returns the same array, and never changes
+its length. Negative indices count back from the end.
+
+<Signature lang="js">
+{`array.copyWithin(target)
+array.copyWithin(target, start)
+array.copyWithin(target, start, end)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: target
+    type: number
+    required: true
+    description: The index to start pasting at. Negative counts from the end.
+  - name: start
+    type: number
+    required: false
+    description: The index to start copying from. Defaults to 0. Negative counts from the end.
+  - name: end
+    type: number
+    required: false
+    description: The index to stop copying before. Defaults to the length. Negative counts from the end.
+</Params>
+
+## Return value
+
+<Returns type="Array">
+The same array, modified in place.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Copy part of the array over itself">
+```js
+console.log([1, 2, 3, 4, 5].copyWithin(0, 3));
+```
+
+```
+[ 4, 5, 3, 4, 5 ]
+```
+</Example>
+
+<Example verify="run" target="node@22" title="It mutates and returns the same array">
+```js
+const a = [1, 2, 3, 4, 5];
+console.log(a.copyWithin(0, 3) === a);
+```
+
+```
+true
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It overwrites in place">
+`copyWithin` does not insert or grow the array — it pastes over the elements already there, so data at the
+target positions is lost. The length stays the same.
+</Caveat>
+
+<Performance>
+`copyWithin` moves a block of elements in one pass, O(k) in the number copied, with no allocation. It is a
+low-level tool from the typed-array world; for everyday code `slice` and `splice` are usually clearer.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.copyWithin" />

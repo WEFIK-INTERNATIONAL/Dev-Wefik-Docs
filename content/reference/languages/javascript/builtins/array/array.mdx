@@ -1,0 +1,167 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §23.1.1, check every claim,    ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/array"
+type: reference
+title: "Array() constructor"
+summary: >
+  Creates a new array. Called with one number it sets the length and leaves the slots empty; with any
+  other arguments it fills the array with them.
+slug: "array"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#Array"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array-constructor"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.1 (The Array Constructor)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "3"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#of"
+    note: "Array.of always treats its arguments as elements, with no single-number special case."
+  - relation: see_also
+    target: "languages/javascript/builtins/array#from"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+The `Array()` constructor creates a new array. With two or more arguments, or one non-number argument, it
+makes an array holding those values. With exactly one number, it instead creates an empty array of that
+length. It works the same with or without `new`. For literal data, prefer the array literal `[...]`.
+
+<Signature lang="js">
+{`new Array()
+new Array(arrayLength)
+new Array(element0, element1, /* … */ elementN)
+Array(/* same arguments */)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: arrayLength
+    type: number
+    required: false
+    description: >
+      When it is the only argument and is an integer in range, the new array has that `length` and no
+      elements. A value that is not a valid length throws.
+  - name: element0, …, elementN
+    type: any
+    required: false
+    description: >
+      Two or more arguments (or one non-number argument) become the elements of the new array, in order.
+</Params>
+
+## Return value
+
+<Returns type="Array">
+A new `Array`. With a single numeric argument it has that `length` and empty slots; otherwise it holds
+the given arguments as elements.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: The single numeric argument is not an integer in the range 0 to 2**32 - 1
+    throws: RangeError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Several arguments become elements">
+```js
+console.log(Array("a", "b", "c"));
+```
+
+```
+[ 'a', 'b', 'c' ]
+```
+</Example>
+
+<Example verify="run" target="node@22" title="One number sets the length instead">
+```js
+console.log(Array(3).length, Array(3, 4).length);
+```
+
+```
+3 2
+```
+</Example>
+
+## Caveats
+
+<Caveat title="One number is a length, not an element">
+`Array(3)` is an empty array of length 3, while `Array(3, 4)` is `[3, 4]`. This single-argument special
+case is a common source of bugs. Use `Array.of(3)` to get `[3]`, or an array literal for fixed data.
+</Caveat>
+
+<Caveat title="Empty slots are not undefined">
+The slots created by `new Array(n)` are holes, which most iteration methods skip. Use `Array(n).fill(x)`
+or `Array.from({ length: n }, …)` to get a dense array.
+</Caveat>
+
+<Performance>
+Constructing with a known length lets the engine pre-size the backing store, which can help before a loop
+that fills every slot. The array literal `[...]` is the idiomatic choice for fixed data.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#Array" />
