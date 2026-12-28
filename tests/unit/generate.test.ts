@@ -1,0 +1,72 @@
+/**
+ * The page generator assembles a draft reference page from facts only: the real lib/inspect signature,
+ * the imported BCD compat, and honest "pending" prose. It never invents: no example is written unless one
+ * was executed, and an entity with no extractable signature is skipped (signature is a hard-required block)
+ * rather than given a guessed one.
+ */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { parseJsSignature, assembleReference, type GenSpec } from '../../tooling/src/generate.ts';
+import { loadCorpus, parsePage, type Corpus } from '../../tooling/src/lib/corpus.ts';
+import { checkPage } from '../../tooling/src/validate/rules.ts';
+
+test('parseJsSignature reads parameter names, optionality and the return type from a lib declaration', () => {
+  assert.deepEqual(parseJsSignature('parseInt(string: string, radix?: number): number;'), {
+    params: [{ name: 'string', type: 'string', optional: false }, { name: 'radix', type: 'number', optional: true }],
+    returns: 'number',
+  });
+  assert.deepEqual(parseJsSignature('valueOf(): number;'), { params: [], returns: 'number' });
+});
+
+const spec = (over: Partial<GenSpec> = {}): GenSpec => ({
+  domain: 'languages',
+  topic: 'javascript/builtins/number',
+  slug: 'isinteger',
+  title: 'Number.isInteger()',
+  entity: 'languages/javascript/builtins/number#isInteger',
+  qualified: 'Number.isInteger',
+  signature: 'isInteger(number: unknown): boolean;',
+  compatTargets: [{ target: 'chrome', since: '25', source: 'bcd' }],
+  sources: [{ type: 'spec', id: 'ecma262', url: 'https://tc39.es/ecma262/', pinned_ref: '§21.1.2.3', accessed: '2026-12-28' }],
+  handle: 'wefik-pipeline',
+  date: '2026-12-28',
+  ...over,
+});
+
+test('assembleReference emits the real signature and imported compat, and no example when none was executed', () => {
+  const page = assembleReference(spec())!;
+  assert.match(page, /status: draft/);
+  assert.match(page, /confidence: unverified/);
+  assert.match(page, /<Signature lang="js">/);
+  assert.match(page, /isInteger\(number: unknown\): boolean/);
+  assert.match(page, /## Compatibility/);
+  assert.match(page, /- target: chrome\n {6}since: "25"/);
+  assert.doesNotMatch(page, /<Example/); // never an invented example
+  assert.doesNotMatch(page, /replace this sample/); // never the template placeholder
+});
+
+test('assembleReference returns null for an entity with no extractable signature, never guessing one', () => {
+  // signature is a hard-required block; an entity the source does not declare is skipped, not faked.
+  assert.equal(assembleReference(spec({ signature: null })), null);
+});
+
+test('assembleReference includes an executed example when one is supplied', () => {
+  const page = assembleReference(spec({ example: { expression: 'Number.isInteger(42)', output: 'true', target: 'node@22' } }))!;
+  assert.match(page, /<Example verify="run" target="node@22"/);
+  assert.match(page, /Number\.isInteger\(42\)/);
+});
+
+test('an assembled page validates as a clean draft: no errors, only the deferred-example gap', () => {
+  const repo = loadCorpus();
+  const vocab = { ...repo.vocab, topics: new Map(repo.vocab.topics), universes: new Map(repo.vocab.universes) };
+  const key = 'languages/javascript/builtins/number';
+  vocab.topics.set(key, { path: key, domain: 'languages', name: 'Number', children: [], requiredTargets: [] });
+  vocab.universes.set(key, { file: 'x', topic: key, source: { id: 'ecma262', pinned_ref: 'x' }, universe_size: 1, entities: [{ name: 'isInteger', kind: 'method', tranche: 1 }] });
+  const page = assembleReference(spec({ compatTargets: [{ target: 'chrome', since: '25', source: 'bcd' }, { target: 'node', since: '0.10.0', source: 'bcd' }] }))!;
+  const parsed = parsePage('content/reference/languages/javascript/builtins/number/isinteger.mdx', page);
+  const corpus: Corpus = { root: repo.root, vocab, pages: [...repo.pages, parsed] };
+  const found = checkPage(corpus, parsed);
+  const errors = found.filter((f) => f.level === 'error');
+  assert.deepEqual(errors, [], `generated page has errors:\n${errors.map((e) => `${e.code} ${e.message}`).join('\n')}`);
+  assert.ok(found.some((f) => f.code === 'BK010'), 'the deferred example is tracked as a BK010 gap');
+});
