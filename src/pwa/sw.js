@@ -47,12 +47,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   if (request.mode === 'navigate') event.respondWith(servePage(event, url));
-  else if (PRECACHE.includes(url.pathname) || url.pathname.startsWith('/_astro/')) {
+  else if (PRECACHE.includes(url.pathname) || url.pathname.startsWith('/_astro/') || url.pathname.startsWith('/pagefind/')) {
     event.respondWith(serveAsset(event));
   }
 });
 
-/** Files in the shell belong to one build, and /_astro/ names contain a hash, so neither can go stale. */
+/**
+ * Shell files belong to one build and /_astro/ names carry a hash. Pagefind index and fragment files
+ * are not precached; they are cached here on first fetch into the same versioned shell, so searching
+ * online makes those results available offline and a new build clears them. None can go stale.
+ */
 async function serveAsset(event) {
   const { request } = event;
   const shell = await caches.open(SHELL);

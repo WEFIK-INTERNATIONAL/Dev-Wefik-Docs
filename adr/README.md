@@ -20,6 +20,7 @@ record it, the next person will re-litigate it and may reverse it without knowin
 | [0011](0011-network-first-pages.md) | Pages come from the network first, and the service worker carries the theme | proposed |
 | [0012](0012-content-page-script.md) | A content page may run one script of 2 KB, for offline support and search (until 2027-06-30) | proposed |
 | [0013](0013-visual-identity-v2.md) | A symbol mark, a typeset wordmark, colour, and identity generated from the corpus | proposed |
+| [0014](0014-progressive-offline-search.md) | Progressive offline search: precache the runtime, cache the index as it is used | accepted |
 
 ## When an ADR is required
 

@@ -136,13 +136,16 @@ export function headerRules(pages: ReturnType<typeof loadCorpus>['pages']): stri
   return rules.map(([path, headers]) => `${path}\n${headers.map((header) => `  ${header}\n`).join('')}`).join('\n');
 }
 
-/** Saves the shell and the whole search index, so search works offline from the first visit. */
+/** Saves the shell and the search runtime; the index itself is cached as it is used (RFC-0003, item 21). */
 function writeServiceWorker(dist: string): number {
   const shell = ['index.html', 'search/index.html', 'offline/index.html', 'theme/index.html', 'search/symbols.json', 'manifest.webmanifest'];
-  // ponytail: saves the entire index, about 5 KB a page. `wefik budget` stops the build at 500 KB, near 60
-  // pages. By then, save index files as they are used (RFC-0003, item 21).
+  // The precache is near-constant in corpus size: the per-page index/ and fragment/ files are fetched
+  // and cached on demand (sw.js), so a reader searches offline for anything they searched for online.
   const { files: searchScripts } = weigh(dist, 'search/index.html').scripts;
-  const files = [...shell, ...searchScripts, ...globSync(['_astro/*.woff2', '_astro/favicon*', 'pagefind/**/*.*'], { cwd: dist })].sort();
+  // Precache the pagefind runtime (pagefind/*.*: loader, wasm, meta, entry) but NOT its index/ and
+  // fragment/ subdirs, whose size grows with the corpus. Those are cached on fetch instead (sw.js), so
+  // the offline payload stays near-constant and search works offline for queries already run online.
+  const files = [...shell, ...searchScripts, ...globSync(['_astro/*.woff2', '_astro/favicon*', 'pagefind/*.*'], { cwd: dist })].sort();
   const hash = createHash('sha256');
   for (const file of files) hash.update(file).update(readFileSync(join(dist, file)));
   const urls = files.map((file) => `/${file.replace(/(^|\/)index\.html$/, '$1')}`);

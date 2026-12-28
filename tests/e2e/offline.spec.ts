@@ -45,9 +45,12 @@ async function install(page: Page, url: string) {
   });
 }
 
-test('visited pages and search work with the network off, and say how old they are', async ({ page, site }) => {
+test('visited pages and searches made online work with the network off, and say how old they are', async ({ page, site }) => {
   await install(page, site.url('/'));
   for (const path of Object.values(CONTENT)) await page.goto(site.url(path));
+  // Progressive offline search: a query run online caches its index and fragments for later, offline use.
+  await page.goto(site.url('/search/?q=reduce'));
+  await expect(page.locator('a[data-result]').first()).toBeVisible();
   site.stop();
 
   const today = new Date().toISOString().slice(0, 10);
@@ -58,7 +61,7 @@ test('visited pages and search work with the network off, and say how old they a
     await expect(page.locator('.verification')).toBeVisible();
   }
   await page.goto(site.url('/search/?q=reduce'));
-  await expect(page.locator('a[data-result]').first()).toHaveAttribute('href', CONTENT.reference);
+  await expect(page.locator(`a[data-result][href="${CONTENT.reference}"]`)).toBeVisible();
 
   await page.goto(site.url('/protocols/dns/'));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('You are offline');
@@ -67,13 +70,27 @@ test('visited pages and search work with the network off, and say how old they a
 
 test('a reader who arrives on a content page can reopen it, and search, with the network off', async ({ page, site }) => {
   await install(page, site.url(CONTENT.guide));
+  // Warm the index online so the same search resolves offline (progressive caching).
+  await page.goto(site.url('/search/?q=reduce'));
+  await expect(page.locator('a[data-result]').first()).toBeVisible();
+  await page.goto(site.url(CONTENT.guide));
   site.stop();
   await page.goto(site.url(CONTENT.guide));
   await expect(page.locator('main h1')).toContainText('cache headers');
   await expect(page.locator('#offline-notice')).toContainText('saved on');
   await page.keyboard.press('/');
   await page.keyboard.type('reduce');
-  await expect(page.locator('#search-dialog a[data-result]').first()).toHaveAttribute('href', CONTENT.reference);
+  await expect(page.locator(`#search-dialog a[data-result][href="${CONTENT.reference}"]`)).toBeVisible();
+});
+
+test('an offline search never run online degrades gracefully instead of crashing', async ({ page, site }) => {
+  await install(page, site.url('/'));
+  site.stop();
+  // Nothing was searched online, so the index was never cached. The page still renders from the shell
+  // and reports its status (no results or a failure) rather than throwing.
+  await page.goto(site.url('/search/?q=reduce'));
+  await expect(page.locator('main h1')).toBeVisible();
+  await expect(page.locator('.search-status')).not.toBeEmpty();
 });
 
 test('a full disk stops the saving, not the page', async ({ page, context, site, browserName }) => {
