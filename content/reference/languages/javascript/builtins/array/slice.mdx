@@ -1,0 +1,176 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the specification, not from a            ║
+# ║  verification pass against it. Every claim and every compat row is  ║
+# ║  provisional until a human checks it.                               ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open ECMA-262 §23.1.3.28 (and §15.4.4.10 for ES5.1),   ║
+# ║  check every claim below, confirm each compat row against BCD, and  ║
+# ║  set last_verified, verified_against, verified_by and confidence.   ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/slice"
+type: reference
+title: "Array.prototype.slice()"
+summary: >
+  Returns a new array holding a shallow copy of part of an array, selected from
+  a start index up to but not including an end index.
+slug: "slice"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.slice"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.slice"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.28 (Array.prototype.slice)"
+    accessed: "2026-12-28"
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/5.1/#sec-15.4.4.10"
+    pinned_ref: "ECMA-262, edition 5.1, §15.4.4.10 (Array.prototype.slice)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "3"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.splice"
+    note: "splice changes the array in place; slice returns a copy and leaves it alone."
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.concat"
+    note: "concat with no arguments is another way to make a shallow copy."
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype.slice()` returns a new array holding a shallow copy of a portion of an array, from a
+start index up to but not including an end index. It does not change the array you call it on.
+
+<Signature lang="js">
+{`array.slice()
+array.slice(start)
+array.slice(start, end)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: start
+    type: number
+    required: false
+    default: 0
+    description: >
+      The index to begin copying from. A negative value counts back from the end of the array. Omitted,
+      the copy starts at 0.
+  - name: end
+    type: number
+    required: false
+    description: >
+      The index to stop before — the element at `end` is not included. A negative value counts back from
+      the end. Omitted, the copy runs to the end of the array.
+</Params>
+
+## Return value
+
+<Returns type="Array">
+A new array with the selected elements. The original array is unchanged, and when `start` is at or past
+`end` the result is empty.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Copy a range">
+```js
+const part = [1, 2, 3, 4, 5].slice(1, 3);
+console.log(part);
+```
+
+```
+[ 2, 3 ]
+```
+</Example>
+
+<Example verify="run" target="node@22" title="Negative indices count from the end">
+```js
+const lastTwo = [1, 2, 3, 4, 5].slice(-2);
+console.log(lastTwo);
+```
+
+```
+[ 4, 5 ]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="The copy is shallow">
+`slice()` copies the array, not the elements inside it. Objects in the result are the same references as
+in the original, so changing a nested object through one is visible through the other. `end` is
+exclusive: `slice(1, 3)` takes indices 1 and 2, not 3.
+</Caveat>
+
+<Caveat title="slice() is a shallow copy of the whole array">
+Called with no arguments, `slice()` returns a shallow copy of the entire array — one of the common ways
+to duplicate an array before changing it, alongside `[...array]` and `Array.from(array)`.
+</Caveat>
+
+<Performance>
+`slice()` is O(k) in the number of elements it copies, and it allocates one new array of that length. It
+reads the source without changing it.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.slice" />
