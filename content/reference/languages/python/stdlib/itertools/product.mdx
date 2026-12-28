@@ -1,0 +1,144 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (product), check every claim and compat row, and set last_verified,║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/product"
+type: reference
+title: "itertools.product"
+summary: >
+  Returns an iterator over the Cartesian product of several iterables — every combination of one element
+  from each, as tuples.
+slug: "product"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#product"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, product"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.product"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#permutations"
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#combinations"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.product` returns an iterator over the Cartesian product of the input iterables: every way of
+picking one element from the first, one from the second, and so on, as a tuple. It is the iterator form
+of a set of nested `for` loops. The `repeat` keyword takes the product of an iterable with itself.
+
+<Signature lang="python">
+{`product(*iterables)
+product(*iterables, repeat=1)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterables
+    type: iterable
+    required: false
+    description: The iterables to combine. The rightmost advances fastest, like the innermost nested loop.
+  - name: repeat
+    type: int
+    required: false
+    description: Repeat the given iterables this many times, so `product(a, repeat=2)` is `product(a, a)`.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator of tuples, one per combination, in lexicographic order of the input positions.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Every pairing of two iterables">
+```python
+from itertools import product
+
+print(list(product([1, 2], ["a", "b"])))
+```
+
+```
+[(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Repeat an iterable with itself">
+```python
+from itertools import product
+
+print(list(product([0, 1], repeat=2)))
+```
+
+```
+[(0, 0), (0, 1), (1, 0), (1, 1)]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It reads every input into memory first">
+`product` materialises each input iterable into a pool before yielding, so the inputs must be finite.
+Passing an infinite iterator such as `count()` hangs.
+</Caveat>
+
+<Caveat title="The output grows multiplicatively">
+The number of tuples is the product of the input lengths (raised to `repeat`). A handful of medium lists
+produces an enormous sequence, so bound or filter the result rather than listing it blindly.
+</Caveat>
+
+<Performance>
+Setup reads the inputs, O(total input length). Each tuple is then yielded in O(k) for k iterables, with
+memory holding the input pools.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#product" />

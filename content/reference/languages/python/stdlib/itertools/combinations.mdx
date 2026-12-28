@@ -1,0 +1,141 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (combinations), check every claim and compat row, set last_verified║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/combinations"
+type: reference
+title: "itertools.combinations"
+summary: >
+  Returns an iterator over all length-r subsequences of an iterable, in input order, with no element
+  reused within a tuple.
+slug: "combinations"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#combinations"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, combinations"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.combinations"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#permutations"
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#combinations_with_replacement"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.combinations` returns an iterator over all length-`r` subsequences of an iterable. Order does
+not matter and no element is used twice within a tuple, so it answers "which groups of `r` can I pick".
+Tuples come out in the order the elements appear in the input.
+
+<Signature lang="python">
+{`combinations(iterable, r)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: true
+    description: The source of elements, read into a pool first, so it must be finite.
+  - name: r
+    type: int
+    required: true
+    description: The size of each combination.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator of `r`-length tuples, each a subset of the input in input order, with no repeated position.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="All pairs, order ignored">
+```python
+from itertools import combinations
+
+print(list(combinations([1, 2, 3], 2)))
+```
+
+```
+[(1, 2), (1, 3), (2, 3)]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Single-element combinations">
+```python
+from itertools import combinations
+
+print(list(combinations("ABC", 1)))
+```
+
+```
+[('A',), ('B',), ('C',)]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Positions, not values, make an element distinct">
+As with `permutations`, elements are unique by position. A repeated value in the input yields tuples that
+look like duplicates.
+</Caveat>
+
+<Caveat title="r larger than the input yields nothing">
+If `r` exceeds the number of elements, the iterator is empty rather than an error.
+</Caveat>
+
+<Performance>
+Each tuple is produced in O(r); the total is n! / (r! (n - r)!). The input pool is held in memory.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#combinations" />

@@ -1,0 +1,142 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (repeat), check every claim and compat row, and set last_verified, ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/repeat"
+type: reference
+title: "itertools.repeat"
+summary: >
+  Returns an iterator that yields the same value over and over — endlessly, or a fixed number of times
+  when given a count.
+slug: "repeat"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#repeat"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, repeat"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.repeat"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#count"
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#cycle"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.repeat` returns an iterator that yields the same object again and again. With a `times`
+argument it stops after that many values; without one it is infinite. Its common use is to supply a
+constant argument to `map` or `zip`.
+
+<Signature lang="python">
+{`repeat(object)
+repeat(object, times)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: object
+    type: any
+    required: true
+    description: The value yielded each time. The same object is returned, not a copy.
+  - name: times
+    type: int
+    required: false
+    description: How many times to yield it. Omitted, the iterator is infinite.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator yielding `object`, either `times` times or endlessly.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Repeat a value a fixed number of times">
+```python
+from itertools import repeat
+
+print(list(repeat("x", 3)))
+```
+
+```
+['x', 'x', 'x']
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Feed a constant argument to map">
+```python
+from itertools import repeat
+
+print(list(map(pow, range(4), repeat(2))))
+```
+
+```
+[0, 1, 4, 9]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Without times it is infinite">
+`repeat(x)` never stops. Give a `times` count, or bound it, when the result is collected into a list.
+</Caveat>
+
+<Caveat title="It yields the same object">
+Every value is the identical object, not a copy. Repeating a mutable object (`repeat([], 3)`) yields three
+references to one list.
+</Caveat>
+
+<Performance>
+`repeat` is O(1) per value and constant memory; it holds one reference to the object.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#repeat" />

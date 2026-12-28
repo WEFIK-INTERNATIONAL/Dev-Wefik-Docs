@@ -1,0 +1,135 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (starmap), check every claim and compat row, set last_verified,    ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/starmap"
+type: reference
+title: "itertools.starmap"
+summary: >
+  Returns an iterator that calls a function with each element of an iterable unpacked as the arguments —
+  like map, but for pre-grouped argument tuples.
+slug: "starmap"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#starmap"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, starmap"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.starmap"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#repeat"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.starmap` returns an iterator that applies `function` to each element of an iterable, unpacking
+that element as the function's arguments. Use it when the arguments are already grouped into tuples:
+`starmap(f, [(1, 2), (3, 4)])` calls `f(1, 2)` then `f(3, 4)`. It is `map` for argument tuples.
+
+<Signature lang="python">
+{`starmap(function, iterable)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: function
+    type: callable
+    required: true
+    description: Called once per element, with that element unpacked as its positional arguments.
+  - name: iterable
+    type: iterable
+    required: true
+    description: An iterable of argument tuples (or other iterables), one per call.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator of the function's return values, one per element, in order.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Call a function with argument tuples">
+```python
+from itertools import starmap
+
+print(list(starmap(pow, [(2, 3), (3, 2)])))
+```
+
+```
+[8, 9]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="With a two-argument lambda">
+```python
+from itertools import starmap
+
+print(list(starmap(lambda a, b: a + b, [(1, 2), (3, 4)])))
+```
+
+```
+[3, 7]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="starmap unpacks; map zips">
+Use `map(f, a, b)` when the arguments are in separate iterables. Use `starmap(f, pairs)` when they are
+already grouped into tuples. `starmap(f, pairs)` is `map(lambda t: f(*t), pairs)`.
+</Caveat>
+
+<Performance>
+`starmap` calls the function once per element and yields lazily; a single pass, O(n) in calls.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#starmap" />

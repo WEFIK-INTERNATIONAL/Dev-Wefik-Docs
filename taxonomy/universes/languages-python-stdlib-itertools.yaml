@@ -1,0 +1,45 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/itertools"
+declared_by: "wefik-planning"
+declared_on: "2026-12-28"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+  pinned_ref: "v3.14.0"
+  accessed: "2026-12-28"
+  note: >
+    itertools is implemented in C and defines no __all__. The entities are the module's public
+    attributes in a running Python 3.14.4, cross-checked against the documented Itertool functions
+    in Doc/library/itertools.rst. chain.from_iterable is documented under chain, not as a separate name.
+
+universe_size: 20
+
+entities:
+  - { name: "count",                         kind: function, tranche: 1 }
+  - { name: "cycle",                         kind: function, tranche: 1 }
+  - { name: "repeat",                        kind: function, tranche: 1 }
+  - { name: "accumulate",                    kind: function, tranche: 1 }
+  - { name: "batched",                       kind: function, tranche: 1 }
+  - { name: "chain",                         kind: function, tranche: 1 }
+  - { name: "compress",                      kind: function, tranche: 2 }
+  - { name: "dropwhile",                     kind: function, tranche: 2 }
+  - { name: "filterfalse",                   kind: function, tranche: 2 }
+  - { name: "groupby",                       kind: function, tranche: 1 }
+  - { name: "islice",                        kind: function, tranche: 1 }
+  - { name: "pairwise",                      kind: function, tranche: 1 }
+  - { name: "starmap",                       kind: function, tranche: 2 }
+  - { name: "takewhile",                     kind: function, tranche: 2 }
+  - { name: "tee",                           kind: function, tranche: 2 }
+  - { name: "zip_longest",                   kind: function, tranche: 1 }
+  - { name: "product",                       kind: function, tranche: 1 }
+  - { name: "permutations",                  kind: function, tranche: 1 }
+  - { name: "combinations",                  kind: function, tranche: 1 }
+  - { name: "combinations_with_replacement", kind: function, tranche: 2 }
+
+# DRAFT TRANCHES. An AI agent proposed them, and the domain owner decides:
+#   1 — appears in ordinary application code
+#   2 — useful, and less often reached for

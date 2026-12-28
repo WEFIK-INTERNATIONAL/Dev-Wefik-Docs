@@ -1,0 +1,146 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (tee), check every claim and compat row, set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/tee"
+type: reference
+title: "itertools.tee"
+summary: >
+  Splits one iterable into several independent iterators. Once teed, stop using the original iterator and
+  do not let the branches diverge far.
+slug: "tee"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#tee"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, tee"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.tee"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#cycle"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.tee` returns `n` independent iterators from a single iterable, so you can traverse the same
+data more than once. It works by buffering elements that one branch has consumed but another has not, so
+the branches must be read at roughly the same pace to keep that buffer small.
+
+<Signature lang="python">
+{`tee(iterable)
+tee(iterable, n=2)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: true
+    description: The source to split. Do not use it directly again after teeing it.
+  - name: n
+    type: int
+    required: false
+    description: How many independent iterators to return. Defaults to 2.
+</Params>
+
+## Return value
+
+<Returns type="tuple of iterators">
+A tuple of `n` independent iterators over the same elements.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Two iterators over the same data">
+```python
+from itertools import tee
+
+a, b = tee([1, 2, 3])
+print(list(a), list(b))
+```
+
+```
+[1, 2, 3] [1, 2, 3]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="The branches advance independently">
+```python
+from itertools import tee
+
+it = iter([10, 20, 30])
+a, b = tee(it, 2)
+print(next(a), next(b), next(a))
+```
+
+```
+10 10 20
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Do not use the original iterator after teeing">
+`tee` takes over the source iterator. Advancing the original after teeing it skips elements for the
+branches and corrupts the split. Use only the returned iterators.
+</Caveat>
+
+<Caveat title="Diverging branches buffer everything between them">
+`tee` holds every element that one branch has read but another has not. If one branch races far ahead,
+the buffer grows to that gap. When you need the whole thing twice and can afford it, a `list` is simpler
+and cheaper than letting branches diverge widely.
+</Caveat>
+
+<Performance>
+Each branch yields in O(1), but memory is O(gap) — the largest distance between the fastest and slowest
+branch — so balanced consumption keeps it small.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#tee" />

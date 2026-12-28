@@ -1,0 +1,140 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (takewhile), check every claim and compat row, set last_verified,  ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/takewhile"
+type: reference
+title: "itertools.takewhile"
+summary: >
+  Returns an iterator that yields elements while a predicate is true and stops for good the moment it
+  first fails.
+slug: "takewhile"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#takewhile"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, takewhile"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.takewhile"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#dropwhile"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.takewhile` returns an iterator that yields elements from the start as long as `predicate` is
+true, and stops entirely the first time it fails — ignoring everything after, even elements that would
+match. It is `dropwhile`'s complement.
+
+<Signature lang="python">
+{`takewhile(predicate, iterable)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: predicate
+    type: "callable(element)"
+    required: true
+    description: Tested on each element; the first falsy result ends iteration.
+  - name: iterable
+    type: iterable
+    required: true
+    description: The source of elements.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator over the leading run of elements that satisfy the predicate.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Take the leading run that matches">
+```python
+from itertools import takewhile
+
+print(list(takewhile(lambda x: x < 3, [1, 2, 3, 1, 2])))
+```
+
+```
+[1, 2]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Take leading digits">
+```python
+from itertools import takewhile
+
+print(list(takewhile(str.isdigit, "123abc")))
+```
+
+```
+['1', '2', '3']
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It stops at the first failure">
+`takewhile` returns only the leading run. Later matching elements are not reached — note the trailing
+`1, 2` is dropped in the first example. To keep every matching element, use `filter`.
+</Caveat>
+
+<Caveat title="The failing element is consumed">
+On a shared iterator, `takewhile` consumes the element that fails the test in order to examine it, so that
+element is gone from the underlying iterator.
+</Caveat>
+
+<Performance>
+`takewhile` tests and yields each element once and stops early; a lazy pass, O(k) in the length of the run.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#takewhile" />

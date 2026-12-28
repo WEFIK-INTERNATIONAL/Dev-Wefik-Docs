@@ -1,0 +1,144 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (count), check every claim and compat row, and set last_verified,  ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/count"
+type: reference
+title: "itertools.count"
+summary: >
+  Returns an iterator of evenly spaced values starting at a number and stepping by a fixed amount. It
+  never stops on its own.
+slug: "count"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#count"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, count"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.count"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#cycle"
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#repeat"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.count` returns an iterator that yields evenly spaced values, beginning at `start` and
+increasing by `step` each time. It is an infinite iterator — it never raises `StopIteration` — so you
+bound it with `islice`, `zip`, or a `break`. It is the usual way to attach a running index to an
+iterable.
+
+<Signature lang="python">
+{`count(start=0, step=1)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: start
+    type: number
+    required: false
+    description: The first value. Defaults to 0.
+  - name: step
+    type: number
+    required: false
+    description: Added to produce each next value. Defaults to 1. May be negative or a float.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An infinite iterator yielding `start`, `start + step`, `start + 2*step`, and so on.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Count from 10 in steps of 2">
+```python
+from itertools import count, islice
+
+print(list(islice(count(10, 2), 4)))
+```
+
+```
+[10, 12, 14, 16]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Draw values one at a time">
+```python
+from itertools import count
+
+c = count()
+print(next(c), next(c), next(c))
+```
+
+```
+0 1 2
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It never stops">
+`count` is infinite. `list(count())` runs until it exhausts memory. Always bound it — `islice(count(), n)`,
+`zip(count(), data)`, or a loop with `break`.
+</Caveat>
+
+<Caveat title="Floating-point steps drift">
+A float `step` accumulates rounding error over many values. For exact spacing, count with integers and
+scale: `(start + i * step for i in count())`.
+</Caveat>
+
+<Performance>
+`count` yields each value in O(1) time and constant memory.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#count" />

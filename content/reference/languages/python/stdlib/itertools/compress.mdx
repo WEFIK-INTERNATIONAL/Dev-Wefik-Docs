@@ -1,0 +1,140 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (compress), check every claim and compat row, set last_verified,   ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/compress"
+type: reference
+title: "itertools.compress"
+summary: >
+  Returns an iterator of the elements of one iterable where the matching element of a second selector
+  iterable is truthy.
+slug: "compress"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#compress"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, compress"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.compress"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.1"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#filterfalse"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.compress` returns an iterator that yields the elements of `data` for which the element at the
+same position in `selectors` is truthy. It is a mask: keep an element where the selector says `1` (or
+`True`), drop it where the selector says `0`. It stops at whichever iterable runs out first.
+
+<Signature lang="python">
+{`compress(data, selectors)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: data
+    type: iterable
+    required: true
+    description: The elements to filter.
+  - name: selectors
+    type: iterable
+    required: true
+    description: Aligned with `data`; a truthy value keeps the corresponding element, a falsy one drops it.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator of the kept elements, in order, ending when either `data` or `selectors` is exhausted.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Keep elements where the mask is truthy">
+```python
+from itertools import compress
+
+print(list(compress("ABCDEF", [1, 0, 1, 0, 1, 1])))
+```
+
+```
+['A', 'C', 'E', 'F']
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="A short selector stops early">
+```python
+from itertools import compress
+
+print(list(compress(range(5), [True, False, True])))
+```
+
+```
+[0, 2]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It stops at the shorter of the two">
+Iteration ends when either `data` or `selectors` runs out. A selector shorter than the data silently
+drops the tail of the data, as in the second example.
+</Caveat>
+
+<Caveat title="Use it when you already have a mask">
+`compress` shines when the mask exists as a separate sequence. When the condition is a function of the
+element, `filter` (keep) or `filterfalse` (drop) is clearer.
+</Caveat>
+
+<Performance>
+`compress` is a single lazy pass, O(n), holding nothing beyond the current pair.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#compress" />

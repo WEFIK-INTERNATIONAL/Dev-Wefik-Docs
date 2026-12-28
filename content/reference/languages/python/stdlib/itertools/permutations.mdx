@@ -1,0 +1,143 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (permutations), check every claim and compat row, set last_verified║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/permutations"
+type: reference
+title: "itertools.permutations"
+summary: >
+  Returns an iterator over all ordered arrangements of a given length drawn from an iterable, without
+  reusing a position.
+slug: "permutations"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#permutations"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, permutations"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.permutations"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#combinations"
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#product"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.permutations` returns an iterator over all ordered arrangements of length `r` drawn from an
+iterable, where order matters and no position is reused. With no `r`, each permutation uses every element.
+
+<Signature lang="python">
+{`permutations(iterable)
+permutations(iterable, r)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: true
+    description: The source of elements. It is read into a pool first, so it must be finite.
+  - name: r
+    type: int | None
+    required: false
+    description: The length of each permutation. Defaults to the number of elements.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator of `r`-length tuples, in lexicographic order of the input positions.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="All ordered pairs from three items">
+```python
+from itertools import permutations
+
+print(list(permutations([1, 2, 3], 2)))
+```
+
+```
+[(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Full-length permutations">
+```python
+from itertools import permutations
+
+print(list(permutations("AB")))
+```
+
+```
+[('A', 'B'), ('B', 'A')]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Positions, not values, make an element distinct">
+Elements are treated as unique by their position, not their value. `permutations("AA")` yields two
+tuples that look identical, because the two `A`s are different positions.
+</Caveat>
+
+<Caveat title="The count explodes">
+The number of permutations is n! / (n - r)!. For a fixed small `r` that is polynomial, O(n**r); as `r`
+approaches `n` it becomes factorial, reaching n! when `r` is omitted. Either way a modest input can
+produce far more tuples than you want to materialise; filter or sample instead.
+</Caveat>
+
+<Performance>
+Each tuple is produced in O(r); the total is the permutation count above. The input pool is held in memory.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#permutations" />

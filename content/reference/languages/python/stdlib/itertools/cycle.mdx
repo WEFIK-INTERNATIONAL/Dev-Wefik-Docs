@@ -1,0 +1,139 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (cycle), check every claim and compat row, and set last_verified,  ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/cycle"
+type: reference
+title: "itertools.cycle"
+summary: >
+  Returns an iterator that repeats the elements of an iterable endlessly, keeping a saved copy so it can
+  repeat a one-pass source.
+slug: "cycle"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#cycle"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, cycle"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.cycle"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#count"
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#repeat"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.cycle` returns an iterator that yields the elements of an iterable in order, then starts again
+from the beginning, forever. As it yields the first pass it saves a copy of each element, so it can keep
+cycling even when the source is a one-pass iterator.
+
+<Signature lang="python">
+{`cycle(iterable)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: true
+    description: The elements to repeat. A copy is kept so the cycle survives after the source is exhausted.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An infinite iterator repeating the elements of `iterable` in order.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Repeat a sequence, bounded by islice">
+```python
+from itertools import cycle, islice
+
+print(list(islice(cycle("AB"), 5)))
+```
+
+```
+['A', 'B', 'A', 'B', 'A']
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Draw values one at a time">
+```python
+from itertools import cycle
+
+c = cycle([1, 2])
+print(next(c), next(c), next(c))
+```
+
+```
+1 2 1
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It stores every element">
+To repeat after the source runs out, `cycle` keeps a copy of all elements it has seen, so memory grows
+with the length of the iterable. It suits small sequences; cycling a huge or truly unbounded source holds
+it all in memory.
+</Caveat>
+
+<Caveat title="It never stops">
+`cycle` is infinite. Bound it with `islice` or a `break`, or it loops forever.
+</Caveat>
+
+<Performance>
+After the first pass each value is O(1). Memory is O(n) in the number of elements, which are all retained.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#cycle" />

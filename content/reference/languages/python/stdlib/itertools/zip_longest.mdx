@@ -1,0 +1,142 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (zip_longest), check every claim and compat row, set last_verified,║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/zip_longest"
+type: reference
+title: "itertools.zip_longest"
+summary: >
+  Zips several iterables together like zip, but runs to the longest one, filling missing values from the
+  shorter iterables with a fill value.
+slug: "zip_longest"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#zip_longest"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, zip_longest"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.zip_longest"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#chain"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.zip_longest` combines several iterables into tuples the way the built-in `zip` does, but it
+keeps going until the **longest** iterable is exhausted rather than stopping at the shortest. Missing
+values from the iterables that ran out are filled with `fillvalue`.
+
+<Signature lang="python">
+{`zip_longest(*iterables)
+zip_longest(*iterables, fillvalue=None)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterables
+    type: iterable
+    required: false
+    description: The iterables to zip together, column by column.
+  - name: fillvalue
+    type: any
+    required: false
+    description: The value used in place of missing elements from exhausted iterables. Defaults to `None`.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator of tuples, one per position, running to the length of the longest input, padded with
+`fillvalue`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Pad the shorter iterable with None">
+```python
+from itertools import zip_longest
+
+print(list(zip_longest([1, 2, 3], ["a", "b"])))
+```
+
+```
+[(1, 'a'), (2, 'b'), (3, None)]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Choose the fill value">
+```python
+from itertools import zip_longest
+
+print(list(zip_longest([1, 2, 3], ["a"], fillvalue="?")))
+```
+
+```
+[(1, 'a'), (2, '?'), (3, '?')]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="A single fill value for every column">
+`fillvalue` is shared across all iterables. When different columns need different defaults, pad each
+iterable separately before zipping, or post-process the tuples.
+</Caveat>
+
+<Caveat title="An infinite input never ends">
+Because it runs to the longest, pairing a finite iterable with an infinite one (such as `count()`) never
+terminates. Bound the result with `islice`.
+</Caveat>
+
+<Performance>
+`zip_longest` is a single lazy pass, O(total length of the longest input), holding one element per column.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#zip_longest" />

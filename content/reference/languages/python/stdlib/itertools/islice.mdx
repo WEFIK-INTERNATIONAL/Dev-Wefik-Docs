@@ -1,0 +1,163 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (islice), check every claim and compat row, and set last_verified, ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/islice"
+type: reference
+title: "itertools.islice"
+summary: >
+  Returns an iterator over a slice of another iterable — like sequence slicing, but for any iterable and
+  without building a list. Indices cannot be negative.
+slug: "islice"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#islice"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, islice"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.islice"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#chain"
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#count"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.islice` returns an iterator over a portion of another iterable, chosen by start, stop, and
+step — the iterator equivalent of `seq[start:stop:step]`. It works on any iterable, including infinite
+ones, and produces its output lazily rather than building a list. The indices must be non-negative.
+
+<Signature lang="python">
+{`islice(iterable, stop)
+islice(iterable, start, stop)
+islice(iterable, start, stop, step)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: true
+    description: The source to slice.
+  - name: start
+    type: int
+    required: false
+    description: Index of the first element to yield. Defaults to 0.
+  - name: stop
+    type: int | None
+    required: true
+    description: Index to stop before. `None` means run to the end of the iterable.
+  - name: step
+    type: int
+    required: false
+    description: Take every `step`-th element. Defaults to 1.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator over the selected elements, produced lazily.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: start or stop is negative
+    throws: ValueError
+  - condition: step is zero or negative (it must be a positive integer or None)
+    throws: ValueError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Slice with start, stop, and step">
+```python
+from itertools import islice
+
+print(list(islice(range(10), 2, 8, 2)))
+```
+
+```
+[2, 4, 6]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Take the first few of any iterable">
+```python
+from itertools import islice
+
+print(list(islice("ABCDEFG", 3)))
+```
+
+```
+['A', 'B', 'C']
+```
+</Example>
+
+## Caveats
+
+<Caveat title="No negative indices">
+Unlike list slicing, `islice` rejects negative `start`, `stop`, or `step` with `ValueError`, because it
+cannot count from the end of an arbitrary iterable. To take the last n items, use
+`collections.deque(iterable, maxlen=n)`.
+</Caveat>
+
+<Caveat title="It consumes the source">
+`islice` advances the underlying iterator as it goes — up to `stop`. Elements it skips are consumed and
+gone; the source is partially drained after use.
+</Caveat>
+
+<Performance>
+`islice` advances the source up to `stop`, so it is O(stop) in elements consumed, with lazy output and
+constant overhead.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#islice" />

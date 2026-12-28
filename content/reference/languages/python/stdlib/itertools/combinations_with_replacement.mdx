@@ -1,0 +1,141 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (combinations_with_replacement), check every claim and compat row, ║
+# ║  set last_verified, verified_against, verified_by and confidence.   ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/combinations_with_replacement"
+type: reference
+title: "itertools.combinations_with_replacement"
+summary: >
+  Returns an iterator over all length-r combinations of an iterable where an element may be chosen more
+  than once.
+slug: "combinations_with_replacement"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#combinations_with_replacement"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, combinations_with_replacement"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.combinations_with_replacement"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.1"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#combinations"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.combinations_with_replacement` returns an iterator over all length-`r` combinations of an
+iterable in which the same element may appear more than once in a tuple. Order within a tuple still does
+not matter, so `(1, 2)` appears but `(2, 1)` does not.
+
+<Signature lang="python">
+{`combinations_with_replacement(iterable, r)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: true
+    description: The source of elements, read into a pool first, so it must be finite.
+  - name: r
+    type: int
+    required: true
+    description: The size of each combination. May exceed the input length, since elements repeat.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator of `r`-length tuples, each a non-decreasing selection of input positions, allowing repeats.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Pairs allowing a repeat">
+```python
+from itertools import combinations_with_replacement as cwr
+
+print(list(cwr([1, 2], 2)))
+```
+
+```
+[(1, 1), (1, 2), (2, 2)]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Over characters">
+```python
+from itertools import combinations_with_replacement as cwr
+
+print(list(cwr("AB", 2)))
+```
+
+```
+[('A', 'A'), ('A', 'B'), ('B', 'B')]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="r may exceed the input length">
+Because elements repeat, `r` can be larger than the number of elements — unlike `combinations`, which
+yields nothing in that case.
+</Caveat>
+
+<Caveat title="Positions, not values, make an element distinct">
+As with the other combinatoric tools, elements are unique by position, so repeated input values produce
+look-alike tuples.
+</Caveat>
+
+<Performance>
+Each tuple is produced in O(r); the total is the multiset-coefficient count (n + r - 1)! / (r! (n - 1)!).
+The input pool is held in memory.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#combinations_with_replacement" />

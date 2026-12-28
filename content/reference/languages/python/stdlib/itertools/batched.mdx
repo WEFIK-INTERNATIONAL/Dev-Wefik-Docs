@@ -1,0 +1,157 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (batched), check every claim and compat row, set last_verified,    ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/batched"
+type: reference
+title: "itertools.batched"
+summary: >
+  Returns an iterator that groups an iterable into tuples of a fixed length, with a shorter final tuple
+  when the count does not divide evenly.
+slug: "batched"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#batched"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, batched"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.batched"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.12"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#islice"
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#pairwise"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.batched` groups the elements of an iterable into tuples of length `n`, in order. It yields
+batches lazily; the last batch is shorter when the number of elements is not a multiple of `n`. It was
+added in Python 3.12.
+
+<Signature lang="python">
+{`batched(iterable, n)
+batched(iterable, n, *, strict=False)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: true
+    description: The elements to batch, taken in order.
+  - name: n
+    type: int
+    required: true
+    description: The batch size. Must be at least 1.
+  - name: strict
+    type: bool
+    required: false
+    description: >
+      When `True`, raise `ValueError` if the final batch is short. Keyword-only, added in Python 3.13.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator of tuples, each of length `n` except possibly the last.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: n is less than 1
+    throws: ValueError
+  - condition: strict is True and the final batch is shorter than n
+    throws: ValueError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Batch into tuples of three">
+```python
+from itertools import batched
+
+print(list(batched("ABCDEFG", 3)))
+```
+
+```
+[('A', 'B', 'C'), ('D', 'E', 'F'), ('G',)]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="A short final batch">
+```python
+from itertools import batched
+
+print(list(batched(range(5), 2)))
+```
+
+```
+[(0, 1), (2, 3), (4,)]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="The last batch can be short">
+Unless you pass `strict=True`, a count that is not a multiple of `n` leaves a shorter final tuple. Check
+its length, or use `strict` to turn the mismatch into an error.
+</Caveat>
+
+<Caveat title="New in Python 3.12">
+`batched` does not exist before 3.12, and `strict` before 3.13. On older versions, batch by hand with
+`islice` in a loop.
+</Caveat>
+
+<Performance>
+`batched` is a single lazy pass, O(n elements); each batch holds at most `n` items in a tuple.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#batched" />

@@ -1,0 +1,137 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
+# ║  (chain), check every claim and compat row, and set last_verified,  ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/itertools/chain"
+type: reference
+title: "itertools.chain"
+summary: >
+  Returns an iterator that yields the elements of several iterables in turn, treating them as one
+  continuous sequence.
+slug: "chain"
+
+domain: languages
+topic: "python/stdlib/itertools"
+entities:
+  - "languages/python/stdlib/itertools#chain"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Modules/itertoolsmodule.c"
+    pinned_ref: "v3.14.0, Modules/itertoolsmodule.c, chain"
+    accessed: "2026-12-28"
+  - type: vendor-doc
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
+    pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.chain"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: python
+      since: "3.0"
+      source: "cpython"
+
+related:
+  - relation: see_also
+    target: "languages/python/stdlib/itertools#islice"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`itertools.chain` returns an iterator that yields every element of its first iterable, then every element
+of the next, and so on — letting you treat several iterables as one without copying them into a single
+list. The classmethod `chain.from_iterable` does the same for a single iterable of iterables.
+
+<Signature lang="python">
+{`chain(*iterables)
+chain.from_iterable(iterable)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterables
+    type: iterable
+    required: false
+    description: Zero or more iterables, yielded one after another in the order given.
+</Params>
+
+## Return value
+
+<Returns type="iterator">
+An iterator over the elements of each iterable in turn.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Join several iterables">
+```python
+from itertools import chain
+
+print(list(chain([1, 2], [3, 4])))
+```
+
+```
+[1, 2, 3, 4]
+```
+</Example>
+
+<Example verify="run" target="python@3.14" title="Flatten one level with from_iterable">
+```python
+from itertools import chain
+
+print(list(chain.from_iterable([[1, 2], [3], [4, 5]])))
+```
+
+```
+[1, 2, 3, 4, 5]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Use from_iterable for a lazy source of iterables">
+`chain(*groups)` unpacks `groups` immediately, which consumes it if it is an iterator. When the iterables
+themselves come from a generator, use `chain.from_iterable(groups)`, which stays lazy.
+</Caveat>
+
+<Caveat title="It flattens only one level">
+`chain` concatenates its iterables; it does not recurse. Flattening a deeply nested structure needs a
+recursive helper, not `chain`.
+</Caveat>
+
+<Performance>
+`chain` yields each element once, O(1) per element, and holds nothing beyond the current iterable.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/itertools#chain" />
