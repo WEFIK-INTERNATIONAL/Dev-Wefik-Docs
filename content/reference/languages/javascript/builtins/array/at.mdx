@@ -1,0 +1,152 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the specification, not from a            ║
+# ║  verification pass against it. Every claim and every compat row is  ║
+# ║  provisional until a human checks it.                               ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open ECMA-262 §23.1.3.1, check every claim below,      ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/at"
+type: reference
+title: "Array.prototype.at()"
+summary: >
+  Returns the element at an integer index, counting from the end when the index
+  is negative, or undefined when the index is out of range.
+slug: "at"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.at"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.at"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.1 (Array.prototype.at)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2022"
+      source: "ecma262"
+    - target: node
+      since: "16.6.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "92"
+      source: "bcd"
+    - target: firefox
+      since: "90"
+      source: "bcd"
+    - target: safari
+      since: "15"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.slice"
+    note: "at reads one element; slice copies a range, and also accepts negative indices."
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype.at()` returns the element at a given index. A negative index counts back from the end,
+so `at(-1)` is the last element. When the index is out of range it returns `undefined`. It does not
+change the array.
+
+<Signature lang="js">
+{`array.at(index)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: index
+    type: number
+    required: true
+    description: >
+      The position to read. Zero and positive values count from the start; negative values count back
+      from the end. A non-integer is truncated toward zero.
+</Params>
+
+## Return value
+
+<Returns type="any">
+The element at the resolved index, or `undefined` when the index is outside the array.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Read the last element">
+```js
+console.log([1, 2, 3].at(-1));
+```
+
+```
+3
+```
+</Example>
+
+<Example verify="run" target="node@22" title="A positive index reads from the start">
+```js
+console.log([1, 2, 3].at(0));
+```
+
+```
+1
+```
+</Example>
+
+## Caveats
+
+<Caveat title="at exists for the negative index">
+For a non-negative index, `array.at(i)` and `array[i]` are the same. `at()` earns its place with negative
+indices: `array.at(-1)` is clearer and shorter than `array[array.length - 1]`, and does not evaluate the
+array twice.
+</Caveat>
+
+<Performance>
+`at()` is O(1): it resolves the index and reads one element. It allocates nothing and does not change the
+array.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.at" />
