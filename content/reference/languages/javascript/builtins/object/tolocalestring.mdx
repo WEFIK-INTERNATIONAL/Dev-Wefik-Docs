@@ -1,0 +1,130 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.3, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/tolocalestring"
+type: reference
+title: "Object.prototype.toLocaleString()"
+summary: >
+  Returns a locale-sensitive string for an object. The base version only calls toString; built-ins like
+  Number, Date, and Array override it.
+slug: "tolocalestring"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#prototype.toLocaleString"
+tags:
+  - "paradigm:oop"
+  - "task:serialization"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.tolocalestring"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.3 (Object.prototype.toLocaleString)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "3"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#prototype.toString"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.prototype.toLocaleString()` is a hook for a locale-sensitive string form of an object. The base
+implementation only calls the object's `toString`, so it adds nothing on a plain object; `Number`,
+`Date`, `BigInt`, and `Array` override it to format for the current locale.
+
+<Signature lang="js">
+{`obj.toLocaleString()`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (none)
+    type: "—"
+    required: false
+    description: >
+      The base method takes no arguments. Overriding types (Number, Date) accept `locales` and `options`.
+</Params>
+
+## Return value
+
+<Returns type="string">
+A locale-sensitive string. For a plain object this is only the result of `toString`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="On a plain object it defers to toString">
+```js
+console.log(({}).toLocaleString());
+```
+
+```
+[object Object]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Only overriding types do anything locale-aware">
+On a plain object `toLocaleString` equals `toString`. The locale behaviour lives in the overrides on
+`Number`, `Date`, `BigInt`, and `Array`.
+</Caveat>
+
+<Performance>
+The base `toLocaleString` delegates to `toString`, O(1) beyond that call.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#prototype.toLocaleString" />

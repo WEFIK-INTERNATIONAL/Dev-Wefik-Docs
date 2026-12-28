@@ -1,0 +1,141 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/seal"
+type: reference
+title: "Object.seal()"
+summary: >
+  Seals an object — blocks adding or removing properties, but still allows changing the values of
+  existing writable ones — and returns it.
+slug: "seal"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#seal"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.seal"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.seal)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "6"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#isSealed"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#freeze"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.seal()` seals an object and returns it. A sealed object rejects adding new properties and
+removing existing ones, and its properties become non-configurable — but values of existing writable
+properties can still change. It sits between `preventExtensions` (weakest) and `freeze` (strongest).
+
+<Signature lang="js">
+{`Object.seal(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object to seal. It is modified in place and returned.
+</Params>
+
+## Return value
+
+<Returns type="object">
+The same object, now sealed.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Change existing yes, add new no">
+```js
+const o = Object.seal({ a: 1 });
+o.a = 9;
+try { o.b = 2; } catch (e) { console.log(e.constructor.name); }
+console.log(o.a, "b" in o);
+```
+
+```
+TypeError
+9 false
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Values of existing properties can still change">
+Sealing fixes the set of properties, not their values. To make the values immutable too, use
+`Object.freeze`.
+</Caveat>
+
+<Caveat title="Adding throws in strict mode">
+Adding a property to a sealed object throws a `TypeError` in strict mode and in modules; in sloppy mode it
+fails silently.
+</Caveat>
+
+<Performance>
+`Object.seal` marks the object non-extensible and each own property non-configurable, O(n) in own
+properties.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#seal" />

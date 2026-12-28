@@ -1,0 +1,142 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.3, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/tostring"
+type: reference
+title: "Object.prototype.toString()"
+summary: >
+  Returns a string representation of an object. Called via Object.prototype.toString.call(x) it is a
+  classic way to read a value's internal type tag.
+slug: "tostring"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#prototype.toString"
+tags:
+  - "paradigm:oop"
+  - "task:serialization"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.tostring"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.3 (Object.prototype.toString)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "3"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#prototype.valueOf"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.prototype.toString()` returns a string representation of the object — by default the form
+`[object Type]`. Most built-in types override it, but calling the base version explicitly with
+`Object.prototype.toString.call(value)` reads the value's internal type tag, which is how code
+distinguishes arrays, `null`, dates, and the like.
+
+<Signature lang="js">
+{`obj.toString()
+Object.prototype.toString.call(value)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (none)
+    type: "—"
+    required: false
+    description: This method takes no arguments.
+</Params>
+
+## Return value
+
+<Returns type="string">
+By default, `"[object Type]"` where `Type` is the internal tag (`Object`, `Array`, `Null`, …). Subclasses
+and built-ins typically override it with something more useful.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="The default form">
+```js
+console.log(({}).toString());
+```
+
+```
+[object Object]
+```
+</Example>
+
+<Example verify="run" target="node@22" title="Reading the internal type tag">
+```js
+console.log(Object.prototype.toString.call([]), Object.prototype.toString.call(null));
+```
+
+```
+[object Array] [object Null]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Most types override it">
+Arrays, numbers, dates, and others replace `toString`, so `[1,2].toString()` is `"1,2"`, not
+`"[object Array]"`. Use `.call()` on the base method to get the tag.
+</Caveat>
+
+<Performance>
+The default `toString` builds a short fixed-form string, O(1).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#prototype.toString" />

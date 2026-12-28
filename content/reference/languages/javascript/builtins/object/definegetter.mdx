@@ -1,0 +1,134 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §B.2.2, confirm the claims and ║
+# ║  each compat row against BCD, and set the verification fields.      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/definegetter"
+type: reference
+title: "Object.prototype.__defineGetter__()"
+summary: >
+  A legacy method that binds a getter function to a property. Standardised in Annex B; prefer
+  Object.defineProperty or a get accessor.
+slug: "definegetter"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#prototype.__defineGetter__"
+tags:
+  - "paradigm:oop"
+  - "status:deprecated"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.__defineGetter__"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §B.2.2 (Object.prototype.__defineGetter__)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#defineProperty"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#prototype.__defineSetter__"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.prototype.__defineGetter__()` binds a function as the getter for a property on an object. It is a
+legacy method kept in Annex B for backward compatibility; `Object.defineProperty` with a `get`, or a
+`get` accessor in an object literal or class, is the modern way.
+
+<Signature lang="js">
+{`obj.__defineGetter__(prop, getterFn)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: prop
+    type: string | symbol
+    required: true
+    description: The property key to attach the getter to.
+  - name: getterFn
+    type: function
+    required: true
+    description: Called with no arguments when the property is read; its return value is the property value.
+</Params>
+
+## Return value
+
+<Returns type="undefined">
+Always `undefined`. The call works by side effect on the object.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Bind a getter the legacy way">
+```js
+const o = {};
+o.__defineGetter__("x", () => 42);
+console.log(o.x);
+```
+
+```
+42
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Deprecated — use defineProperty or a get accessor">
+Prefer `Object.defineProperty(o, "x", { get() { … } })`, or `{ get x() { … } }` in a literal. They are
+the normative API and give control over `enumerable` and `configurable`, which this method leaves as its
+own defaults.
+</Caveat>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#prototype.__defineGetter__" />

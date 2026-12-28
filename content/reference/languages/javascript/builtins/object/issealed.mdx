@@ -1,0 +1,127 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/issealed"
+type: reference
+title: "Object.isSealed()"
+summary: >
+  Reports whether an object is sealed — not extensible and with every own property non-configurable.
+slug: "issealed"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#isSealed"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.issealed"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.isSealed)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "6"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#seal"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.isSealed()` returns `true` when an object is sealed: it is not extensible and all of its own
+properties are non-configurable. A primitive argument returns `true`.
+
+<Signature lang="js">
+{`Object.isSealed(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object (or value) to test.
+</Params>
+
+## Return value
+
+<Returns type="boolean">
+`true` if the object is sealed, `false` otherwise.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Sealed versus ordinary">
+```js
+console.log(Object.isSealed(Object.seal({})), Object.isSealed({}));
+```
+
+```
+true false
+```
+</Example>
+
+## Caveats
+
+<Caveat title="A frozen object is also sealed">
+Freezing is stricter than sealing, so `Object.isSealed` is `true` for any frozen object. The reverse does
+not hold: a sealed object whose values can still change is not frozen.
+</Caveat>
+
+<Performance>
+`Object.isSealed` checks extensibility and each own property's configurability, O(n) in own properties.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#isSealed" />

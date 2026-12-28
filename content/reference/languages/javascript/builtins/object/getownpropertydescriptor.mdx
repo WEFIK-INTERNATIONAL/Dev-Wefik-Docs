@@ -1,0 +1,135 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/getownpropertydescriptor"
+type: reference
+title: "Object.getOwnPropertyDescriptor()"
+summary: >
+  Returns the full property descriptor of one own property — its value and flags, or getter/setter — or
+  undefined if the property is not own.
+slug: "getownpropertydescriptor"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#getOwnPropertyDescriptor"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.getownpropertydescriptor"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.getOwnPropertyDescriptor)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "5"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getOwnPropertyDescriptors"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#defineProperty"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.getOwnPropertyDescriptor()` returns the descriptor of a single own property — an object with
+`value` and `writable` (or `get` and `set`), plus `enumerable` and `configurable`. It returns `undefined`
+when the property is inherited or absent.
+
+<Signature lang="js">
+{`Object.getOwnPropertyDescriptor(obj, prop)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object to inspect.
+  - name: prop
+    type: string | symbol
+    required: true
+    description: The property key.
+</Params>
+
+## Return value
+
+<Returns type="object | undefined">
+The property's descriptor, or `undefined` if it is not an own property.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="The descriptor of a plain property">
+```js
+console.log(Object.getOwnPropertyDescriptor({ a: 1 }, "a"));
+```
+
+```
+{ value: 1, writable: true, enumerable: true, configurable: true }
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Own properties only">
+An inherited property returns `undefined`. Walk the prototype chain with `Object.getPrototypeOf` if you
+need a descriptor from further up.
+</Caveat>
+
+<Performance>
+`Object.getOwnPropertyDescriptor` is a single own-property lookup, O(1).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#getOwnPropertyDescriptor" />

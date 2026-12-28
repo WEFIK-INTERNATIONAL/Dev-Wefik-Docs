@@ -1,0 +1,149 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/setprototypeof"
+type: reference
+title: "Object.setPrototypeOf()"
+summary: >
+  Sets the prototype of an object to another object or null, and returns it. Slow — prefer Object.create
+  when you can choose the prototype up front.
+slug: "setprototypeof"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#setPrototypeOf"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.setprototypeof"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.setPrototypeOf)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "0.12.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "34"
+      source: "bcd"
+    - target: firefox
+      since: "31"
+      source: "bcd"
+    - target: safari
+      since: "9"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getPrototypeOf"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#create"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.setPrototypeOf()` changes an object's prototype to another object (or `null`) and returns the
+object. It is the standard replacement for writing `__proto__`, but changing an existing object's
+prototype is a slow operation in every engine.
+
+<Signature lang="js">
+{`Object.setPrototypeOf(obj, proto)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object whose prototype is set. It is modified in place and returned.
+  - name: proto
+    type: object | null
+    required: true
+    description: The new prototype, or `null` for none.
+</Params>
+
+## Return value
+
+<Returns type="object">
+The same object, with its prototype changed.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: obj is null or undefined
+    throws: TypeError
+  - condition: proto is neither an object nor null
+    throws: TypeError
+  - condition: obj is non-extensible
+    throws: TypeError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Give an object a new prototype">
+```js
+const o = {};
+Object.setPrototypeOf(o, { greet() { return "hi"; } });
+console.log(o.greet());
+```
+
+```
+hi
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It is slow — set the prototype at creation instead">
+Mutating an existing object's prototype deoptimises access to it in every major engine. When you can
+choose the prototype up front, use `Object.create(proto)` or a class, which is far faster.
+</Caveat>
+
+<Performance>
+The call itself is O(1), but it forces engines to discard optimisations for the object, so repeated
+property access afterwards is slower.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#setPrototypeOf" />

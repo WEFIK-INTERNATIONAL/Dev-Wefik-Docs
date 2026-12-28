@@ -1,0 +1,135 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/defineproperties"
+type: reference
+title: "Object.defineProperties()"
+summary: >
+  Defines or reconfigures several properties at once from a map of descriptors, and returns the object.
+slug: "defineproperties"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#defineProperties"
+tags:
+  - "paradigm:oop"
+  - "task:configuration"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.defineproperties"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.defineProperties)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "5"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#defineProperty"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.defineProperties()` defines or reconfigures several own properties in one call, from an object
+that maps each key to a property descriptor. It is `Object.defineProperty` applied to many properties,
+and returns the object.
+
+<Signature lang="js">
+{`Object.defineProperties(obj, descriptors)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object to define the properties on.
+  - name: descriptors
+    type: object
+    required: true
+    description: A map from property key to descriptor, each descriptor as in `Object.defineProperty`.
+</Params>
+
+## Return value
+
+<Returns type="object">
+The same object, with the properties defined.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Enumerable and non-enumerable at once">
+```js
+const o = {};
+Object.defineProperties(o, { x: { value: 1, enumerable: true }, y: { value: 2 } });
+console.log(o.x, o.y, Object.keys(o));
+```
+
+```
+1 2 [ 'x' ]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Omitted flags default to false">
+As with `defineProperty`, each flag left out of a descriptor defaults to `false`. Here `y` is
+non-enumerable, so it does not appear in `Object.keys`.
+</Caveat>
+
+<Performance>
+`Object.defineProperties` configures each listed property, O(n) in the number of descriptors, in a single
+call.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#defineProperties" />

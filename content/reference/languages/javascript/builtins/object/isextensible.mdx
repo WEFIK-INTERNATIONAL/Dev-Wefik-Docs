@@ -1,0 +1,128 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/isextensible"
+type: reference
+title: "Object.isExtensible()"
+summary: >
+  Reports whether new properties can still be added to an object.
+slug: "isextensible"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#isExtensible"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.isextensible"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.isExtensible)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "6"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#preventExtensions"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.isExtensible()` returns `true` when an object can still have new properties added to it — the
+default for a fresh object — and `false` once `preventExtensions`, `seal`, or `freeze` has locked it. A
+primitive argument returns `false`.
+
+<Signature lang="js">
+{`Object.isExtensible(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object (or value) to test.
+</Params>
+
+## Return value
+
+<Returns type="boolean">
+`true` if the object is extensible, `false` otherwise.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Ordinary versus locked">
+```js
+console.log(Object.isExtensible({}), Object.isExtensible(Object.preventExtensions({})));
+```
+
+```
+true false
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Sealed and frozen objects are not extensible">
+`seal` and `freeze` both make an object non-extensible, so `isExtensible` is `false` for them as well as
+for a plain `preventExtensions` object.
+</Caveat>
+
+<Performance>
+`Object.isExtensible` reads one internal flag, O(1).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#isExtensible" />

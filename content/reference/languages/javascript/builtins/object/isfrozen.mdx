@@ -1,0 +1,129 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/isfrozen"
+type: reference
+title: "Object.isFrozen()"
+summary: >
+  Reports whether an object is frozen — not extensible, with every own property non-configurable and
+  every own data property non-writable.
+slug: "isfrozen"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#isFrozen"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.isfrozen"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.isFrozen)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "6"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#freeze"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.isFrozen()` returns `true` when an object is frozen: it is not extensible and all of its own
+properties are non-configurable, and every own data property is non-writable. A primitive argument returns `true`, since primitives
+are immutable.
+
+<Signature lang="js">
+{`Object.isFrozen(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object (or value) to test.
+</Params>
+
+## Return value
+
+<Returns type="boolean">
+`true` if the object is frozen, `false` otherwise.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Frozen versus ordinary">
+```js
+console.log(Object.isFrozen(Object.freeze({})), Object.isFrozen({}));
+```
+
+```
+true false
+```
+</Example>
+
+## Caveats
+
+<Caveat title="An empty non-extensible object is frozen">
+An object with no own properties counts as frozen as soon as it is non-extensible, because there are no
+writable or configurable properties to worry about.
+</Caveat>
+
+<Performance>
+`Object.isFrozen` checks extensibility and each own property's flags, O(n) in own properties.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#isFrozen" />

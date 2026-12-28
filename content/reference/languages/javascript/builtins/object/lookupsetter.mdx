@@ -1,0 +1,128 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §B.2.2, confirm the claims and ║
+# ║  each compat row against BCD, and set the verification fields.      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/lookupsetter"
+type: reference
+title: "Object.prototype.__lookupSetter__()"
+summary: >
+  A legacy method that returns the setter function bound to a property, searching the prototype chain.
+  Prefer Object.getOwnPropertyDescriptor.
+slug: "lookupsetter"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#prototype.__lookupSetter__"
+tags:
+  - "paradigm:oop"
+  - "status:deprecated"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.__lookupSetter__"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §B.2.2 (Object.prototype.__lookupSetter__)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getOwnPropertyDescriptor"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#prototype.__lookupGetter__"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.prototype.__lookupSetter__()` returns the setter function bound to a named property, searching up
+the prototype chain, or `undefined` if the property has no setter. It is a legacy Annex B method;
+`Object.getOwnPropertyDescriptor(obj, prop).set` is the modern equivalent for own properties.
+
+<Signature lang="js">
+{`obj.__lookupSetter__(prop)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: prop
+    type: string | symbol
+    required: true
+    description: The property key whose setter is looked up.
+</Params>
+
+## Return value
+
+<Returns type="function | undefined">
+The setter function for the property, or `undefined` if there is none.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Retrieve a property's setter">
+```js
+const o = { set x(v) {} };
+console.log(typeof o.__lookupSetter__("x"));
+```
+
+```
+function
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Deprecated — use a descriptor">
+Prefer `Object.getOwnPropertyDescriptor(o, "x").set`. It reports the setter for an own property directly,
+and a chain walk via `Object.getPrototypeOf` makes the lookup explicit.
+</Caveat>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#prototype.__lookupSetter__" />

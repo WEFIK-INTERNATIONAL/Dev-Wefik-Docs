@@ -1,0 +1,62 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/javascript/builtins/object"
+declared_by: "wefik-planning"
+declared_on: "2026-12-28"
+
+source:
+  type: spec
+  id: ecma262
+  url: "https://262.ecma-international.org/17.0/#sec-object-objects"
+  pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1"
+  accessed: "2026-12-28"
+  note: >
+    The own properties of Object and Object.prototype in a running Node.js 24+ (checked on 22.23.2),
+    cross-checked against §20.1. Array iterator internals and the `constructor` property are left out.
+    The five __proto__/__defineGetter__/__defineSetter__/__lookupGetter__/__lookupSetter__ members are
+    the Annex B legacy accessors.
+
+universe_size: 35
+
+entities:
+  - { name: "Object",                        kind: class,  tranche: 1 }
+  - { name: "keys",                          kind: method, tranche: 1 }
+  - { name: "values",                        kind: method, tranche: 1 }
+  - { name: "entries",                       kind: method, tranche: 1 }
+  - { name: "fromEntries",                   kind: method, tranche: 1 }
+  - { name: "assign",                        kind: method, tranche: 1 }
+  - { name: "hasOwn",                        kind: method, tranche: 1 }
+  - { name: "is",                            kind: method, tranche: 1 }
+  - { name: "create",                        kind: method, tranche: 1 }
+  - { name: "getPrototypeOf",                kind: method, tranche: 1 }
+  - { name: "freeze",                        kind: method, tranche: 1 }
+  - { name: "isFrozen",                      kind: method, tranche: 2 }
+  - { name: "seal",                          kind: method, tranche: 2 }
+  - { name: "isSealed",                      kind: method, tranche: 2 }
+  - { name: "preventExtensions",             kind: method, tranche: 2 }
+  - { name: "isExtensible",                  kind: method, tranche: 2 }
+  - { name: "setPrototypeOf",                kind: method, tranche: 2 }
+  - { name: "defineProperty",                kind: method, tranche: 2 }
+  - { name: "defineProperties",              kind: method, tranche: 2 }
+  - { name: "getOwnPropertyDescriptor",      kind: method, tranche: 2 }
+  - { name: "getOwnPropertyDescriptors",     kind: method, tranche: 2 }
+  - { name: "getOwnPropertyNames",           kind: method, tranche: 2 }
+  - { name: "getOwnPropertySymbols",         kind: method, tranche: 2 }
+  - { name: "groupBy",                       kind: method, tranche: 2 }
+  - { name: "prototype.hasOwnProperty",      kind: method, tranche: 2 }
+  - { name: "prototype.isPrototypeOf",       kind: method, tranche: 2 }
+  - { name: "prototype.propertyIsEnumerable", kind: method, tranche: 3 }
+  - { name: "prototype.toString",            kind: method, tranche: 2 }
+  - { name: "prototype.valueOf",             kind: method, tranche: 2 }
+  - { name: "prototype.toLocaleString",      kind: method, tranche: 3 }
+  - { name: "prototype.__proto__",           kind: method, tranche: 3 }
+  - { name: "prototype.__defineGetter__",    kind: method, tranche: 3 }
+  - { name: "prototype.__defineSetter__",    kind: method, tranche: 3 }
+  - { name: "prototype.__lookupGetter__",    kind: method, tranche: 3 }
+  - { name: "prototype.__lookupSetter__",    kind: method, tranche: 3 }
+
+# DRAFT TRANCHES. An AI agent proposed them, and the domain owner decides:
+#   1 — appears in ordinary application code
+#   2 — useful, and less often reached for
+#   3 — descriptor internals, or legacy Annex B accessors kept for compatibility

@@ -1,0 +1,153 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/defineproperty"
+type: reference
+title: "Object.defineProperty()"
+summary: >
+  Defines or reconfigures a single property with a full descriptor — control over value, writability,
+  enumerability, configurability, or getter/setter.
+slug: "defineproperty"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#defineProperty"
+tags:
+  - "paradigm:oop"
+  - "task:configuration"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.defineproperty"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.defineProperty)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "5"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#defineProperties"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getOwnPropertyDescriptor"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.defineProperty()` defines a new own property, or reconfigures an existing one, with a full
+property descriptor. Unlike plain assignment, it lets you set a property that is non-enumerable,
+read-only, or backed by a getter and setter, and it returns the object.
+
+<Signature lang="js">
+{`Object.defineProperty(obj, prop, descriptor)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object to define the property on.
+  - name: prop
+    type: string | symbol
+    required: true
+    description: The property key.
+  - name: descriptor
+    type: object
+    required: true
+    description: >
+      A data descriptor (`value`, `writable`) or accessor descriptor (`get`, `set`), plus `enumerable`
+      and `configurable`. Each flag defaults to `false` for a new property.
+</Params>
+
+## Return value
+
+<Returns type="object">
+The same object, with the property defined.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: The descriptor mixes value/writable with get/set
+    throws: TypeError
+  - condition: It makes an incompatible change to a non-configurable property (a new value on a non-writable one, or a changed writability, enumerability, configurability, or accessor type)
+    throws: TypeError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="A non-enumerable property is hidden from keys()">
+```js
+const o = {};
+Object.defineProperty(o, "x", { value: 42, enumerable: false });
+console.log(o.x, Object.keys(o));
+```
+
+```
+42 []
+```
+</Example>
+
+## Caveats
+
+<Caveat title="New-property flags default to false">
+Any flag you omit defaults to `false`, so a property defined with only `{ value: 1 }` is non-writable,
+non-enumerable, and non-configurable — unlike assignment, where all three are `true`.
+</Caveat>
+
+<Performance>
+`Object.defineProperty` configures one property, O(1), though adding many properties one call at a time is
+slower than a single `Object.defineProperties`.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#defineProperty" />

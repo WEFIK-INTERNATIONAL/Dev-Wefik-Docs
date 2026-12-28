@@ -1,0 +1,140 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/freeze"
+type: reference
+title: "Object.freeze()"
+summary: >
+  Makes an object immutable — no properties can be added, removed, or changed — and returns it. The
+  freeze is shallow.
+slug: "freeze"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#freeze"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.freeze"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.freeze)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "6"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#isFrozen"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#seal"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.freeze()` makes an object immutable and returns the same object. After freezing, you cannot add,
+remove, or change any own property, and you cannot reconfigure or redefine them. The freeze is shallow:
+objects referenced by the frozen object can still be changed.
+
+<Signature lang="js">
+{`Object.freeze(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object to freeze. It is modified in place and returned.
+</Params>
+
+## Return value
+
+<Returns type="object">
+The same object, now frozen. `Object.isFrozen` on it returns `true`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="A write is rejected (and throws in strict mode)">
+```js
+const o = Object.freeze({ a: 1 });
+try { o.a = 2; } catch (e) { console.log(e.constructor.name); }
+console.log(o.a);
+```
+
+```
+TypeError
+1
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Strict mode throws; sloppy mode is silent">
+Writing to a frozen object throws a `TypeError` in strict mode and in modules (as above); in sloppy mode
+the write fails silently. Either way the value does not change.
+</Caveat>
+
+<Caveat title="The freeze is shallow">
+`Object.freeze` only freezes the object's own properties. A nested object it points to stays mutable —
+freeze those too (a recursive "deep freeze") when you need full immutability.
+</Caveat>
+
+<Performance>
+`Object.freeze` marks the object non-extensible and each own property non-configurable — data properties also non-writable — O(n) in the
+number of own properties.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#freeze" />

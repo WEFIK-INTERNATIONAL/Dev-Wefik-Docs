@@ -1,0 +1,138 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/hasown"
+type: reference
+title: "Object.hasOwn()"
+summary: >
+  Reports whether an object has a given property as its own (not inherited). The modern, safe replacement
+  for hasOwnProperty.
+slug: "hasown"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#hasOwn"
+tags:
+  - "paradigm:functional"
+  - "task:validation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.hasown"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.hasOwn)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2022"
+      source: "ecma262"
+    - target: node
+      since: "16.9.0"
+      source: "bcd"
+    - target: deno
+      since: "1.13.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "93"
+      source: "bcd"
+    - target: firefox
+      since: "92"
+      source: "bcd"
+    - target: safari
+      since: "15.4"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#prototype.hasOwnProperty"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.hasOwn()` returns `true` when an object has the named property as its own — defined directly on
+it rather than inherited through the prototype chain. It is the recommended replacement for
+`obj.hasOwnProperty(key)`, which breaks on objects that override that method or that have no prototype.
+
+<Signature lang="js">
+{`Object.hasOwn(obj, prop)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object to test.
+  - name: prop
+    type: string | symbol
+    required: true
+    description: The property key to look for.
+</Params>
+
+## Return value
+
+<Returns type="boolean">
+`true` if `prop` is an own property of `obj` (even if its value is `undefined`), otherwise `false`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Own versus absent">
+```js
+console.log(Object.hasOwn({ a: 1 }, "a"), Object.hasOwn({ a: 1 }, "b"));
+```
+
+```
+true false
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Prefer it to obj.hasOwnProperty">
+`Object.hasOwn(obj, key)` works even when `obj` is `Object.create(null)` (no prototype) or has its own
+`hasOwnProperty` property, both of which break `obj.hasOwnProperty(key)`.
+</Caveat>
+
+<Caveat title="Own, not inherited">
+`hasOwn` is `false` for inherited properties such as `toString`. Use the `in` operator to include the
+prototype chain.
+</Caveat>
+
+<Performance>
+`Object.hasOwn` is a single own-property lookup, O(1).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#hasOwn" />

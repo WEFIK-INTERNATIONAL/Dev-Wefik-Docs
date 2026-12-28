@@ -1,0 +1,132 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.3, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/propertyisenumerable"
+type: reference
+title: "Object.prototype.propertyIsEnumerable()"
+summary: >
+  Reports whether a named own property exists and is enumerable.
+slug: "propertyisenumerable"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#prototype.propertyIsEnumerable"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.propertyisenumerable"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.3 (Object.prototype.propertyIsEnumerable)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "3"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getOwnPropertyDescriptor"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.prototype.propertyIsEnumerable()` returns `true` when the named property is both an own property
+of the object and marked enumerable. It is `false` for inherited properties and for own properties
+defined as non-enumerable.
+
+<Signature lang="js">
+{`obj.propertyIsEnumerable(prop)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: prop
+    type: string | symbol
+    required: true
+    description: The property key to test.
+</Params>
+
+## Return value
+
+<Returns type="boolean">
+`true` if the property is an own, enumerable property, otherwise `false`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Enumerable own versus non-enumerable own">
+```js
+const o = {};
+Object.defineProperty(o, "hidden", { value: 1, enumerable: false });
+o.shown = 2;
+console.log(o.propertyIsEnumerable("shown"), o.propertyIsEnumerable("hidden"));
+```
+
+```
+true false
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Own and enumerable, both required">
+It returns `false` for an inherited property even if that property is enumerable up the chain, and
+`false` for a non-enumerable own property. It rarely beats reading a descriptor with
+`Object.getOwnPropertyDescriptor`.
+</Caveat>
+
+<Performance>
+`propertyIsEnumerable` is a single own-property lookup, O(1).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#prototype.propertyIsEnumerable" />

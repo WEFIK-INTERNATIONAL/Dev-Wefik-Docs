@@ -1,0 +1,156 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/create"
+type: reference
+title: "Object.create()"
+summary: >
+  Creates a new object with a chosen prototype, optionally defining properties at the same time. Pass
+  null for an object with no prototype.
+slug: "create"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#create"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.create"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.create)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "5"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getPrototypeOf"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#defineProperties"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.create()` makes a new object whose prototype is the object you pass. A second argument defines
+own properties at creation, using the same descriptor shape as `Object.defineProperties`. Passing `null`
+gives an object with no prototype at all — handy for a clean dictionary.
+
+<Signature lang="js">
+{`Object.create(proto)
+Object.create(proto, propertyDescriptors)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: proto
+    type: object | null
+    required: true
+    description: The prototype for the new object, or `null` for no prototype.
+  - name: propertyDescriptors
+    type: object
+    required: false
+    description: Own properties to define, as a descriptor map (like `Object.defineProperties`).
+</Params>
+
+## Return value
+
+<Returns type="object">
+A new object with the given prototype and any defined properties.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: proto is neither an object nor null
+    throws: TypeError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Inherit from a chosen prototype">
+```js
+const proto = { greet() { return "hi"; } };
+const o = Object.create(proto);
+console.log(o.greet());
+```
+
+```
+hi
+```
+</Example>
+
+<Example verify="run" target="node@22" title="null gives an object with no prototype">
+```js
+console.log(Object.getPrototypeOf(Object.create(null)));
+```
+
+```
+null
+```
+</Example>
+
+## Caveats
+
+<Caveat title="A null-prototype object has no Object methods">
+`Object.create(null)` has no `toString`, `hasOwnProperty`, and so on. That makes it a safe lookup map,
+but you must use `Object.hasOwn(o, k)` and `Object.keys(o)` rather than methods on the object.
+</Caveat>
+
+<Performance>
+`Object.create` allocates one object and links its prototype, O(1), plus the cost of any descriptors you
+define.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#create" />

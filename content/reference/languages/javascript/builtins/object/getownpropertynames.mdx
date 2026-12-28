@@ -1,0 +1,131 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/getownpropertynames"
+type: reference
+title: "Object.getOwnPropertyNames()"
+summary: >
+  Returns an array of all own string-keyed property names, including non-enumerable ones, but not
+  symbols.
+slug: "getownpropertynames"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#getOwnPropertyNames"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.getownpropertynames"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.getOwnPropertyNames)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "5"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#keys"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getOwnPropertySymbols"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.getOwnPropertyNames()` returns an array of all own string-keyed property names of an object,
+including non-enumerable ones. Unlike `Object.keys`, it does not skip non-enumerable properties; like it,
+it ignores symbol keys.
+
+<Signature lang="js">
+{`Object.getOwnPropertyNames(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object to inspect.
+</Params>
+
+## Return value
+
+<Returns type="string[]">
+An array of all own string-keyed property names, enumerable or not.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="All own string keys">
+```js
+console.log(Object.getOwnPropertyNames({ a: 1, b: 2 }));
+```
+
+```
+[ 'a', 'b' ]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Includes non-enumerable, excludes symbols">
+This is the difference from `Object.keys`, which lists only enumerable keys. For symbol keys use
+`Object.getOwnPropertySymbols`; for everything, combine the two or use `Reflect.ownKeys`.
+</Caveat>
+
+<Performance>
+`Object.getOwnPropertyNames` builds a new array over the own string keys, O(n).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#getOwnPropertyNames" />

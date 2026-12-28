@@ -1,0 +1,134 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/preventextensions"
+type: reference
+title: "Object.preventExtensions()"
+summary: >
+  Blocks adding new properties to an object, while still allowing existing ones to be changed or removed,
+  and returns it.
+slug: "preventextensions"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#preventExtensions"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.preventextensions"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.preventExtensions)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "6"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#isExtensible"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#seal"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.preventExtensions()` stops new properties from being added to an object and returns it. Existing
+properties can still be changed, reconfigured, or deleted — only growth is blocked. It is the weakest of
+the three lock-down operations, below `seal` and `freeze`.
+
+<Signature lang="js">
+{`Object.preventExtensions(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object to make non-extensible. It is modified in place and returned.
+</Params>
+
+## Return value
+
+<Returns type="object">
+The same object, now non-extensible.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Adding is blocked; existing stays mutable">
+```js
+const o = Object.preventExtensions({ a: 1 });
+try { o.b = 2; } catch (e) { console.log(e.constructor.name); }
+console.log("b" in o, Object.isExtensible(o));
+```
+
+```
+TypeError
+false false
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Only growth is blocked">
+Existing properties can still be written, reconfigured, and deleted. To also fix the set of properties,
+use `seal`; to also fix their values, use `freeze`.
+</Caveat>
+
+<Performance>
+`Object.preventExtensions` sets one internal flag, O(1).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#preventExtensions" />

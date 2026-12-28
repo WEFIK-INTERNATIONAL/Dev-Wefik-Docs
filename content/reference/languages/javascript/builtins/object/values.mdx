@@ -1,0 +1,133 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, check every claim,    ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/values"
+type: reference
+title: "Object.values()"
+summary: >
+  Returns an array of an object's own enumerable string-keyed property values, in the same order as
+  Object.keys.
+slug: "values"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#values"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.values"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.values)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2017"
+      source: "ecma262"
+    - target: node
+      since: "7.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "54"
+      source: "bcd"
+    - target: firefox
+      since: "47"
+      source: "bcd"
+    - target: safari
+      since: "10.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#keys"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#entries"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.values()` returns an array of a given object's own enumerable string-keyed property values, in
+the same order `Object.keys` returns the matching keys. Inherited and symbol-keyed properties are ignored.
+
+<Signature lang="js">
+{`Object.values(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: >
+      The object whose own enumerable values are returned. A primitive other than null or undefined is
+      coerced to an object; null or undefined throws a TypeError.
+</Params>
+
+## Return value
+
+<Returns type="any[]">
+An array of the own enumerable string-keyed values, in property order.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Own enumerable values">
+```js
+console.log(Object.values({ a: 1, b: 2 }));
+```
+
+```
+[ 1, 2 ]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Order matches Object.keys">
+`Object.values(o)` lines up with `Object.keys(o)` index for index, so you can zip them. For both at once,
+`Object.entries` returns `[key, value]` pairs.
+</Caveat>
+
+<Performance>
+`Object.values` builds a new array in one pass over the own properties, O(n).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#values" />

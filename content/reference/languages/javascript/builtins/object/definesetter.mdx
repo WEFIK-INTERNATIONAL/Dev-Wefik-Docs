@@ -1,0 +1,135 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §B.2.2, confirm the claims and ║
+# ║  each compat row against BCD, and set the verification fields.      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/definesetter"
+type: reference
+title: "Object.prototype.__defineSetter__()"
+summary: >
+  A legacy method that binds a setter function to a property. Standardised in Annex B; prefer
+  Object.defineProperty or a set accessor.
+slug: "definesetter"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#prototype.__defineSetter__"
+tags:
+  - "paradigm:oop"
+  - "status:deprecated"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.__defineSetter__"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §B.2.2 (Object.prototype.__defineSetter__)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#defineProperty"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#prototype.__defineGetter__"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.prototype.__defineSetter__()` binds a function as the setter for a property on an object. It is a
+legacy Annex B method; `Object.defineProperty` with a `set`, or a `set` accessor in an object literal or
+class, is the modern way.
+
+<Signature lang="js">
+{`obj.__defineSetter__(prop, setterFn)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: prop
+    type: string | symbol
+    required: true
+    description: The property key to attach the setter to.
+  - name: setterFn
+    type: function
+    required: true
+    description: Called with the assigned value whenever the property is written.
+</Params>
+
+## Return value
+
+<Returns type="undefined">
+Always `undefined`. The call works by side effect on the object.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Bind a setter the legacy way">
+```js
+const o = {};
+let seen;
+o.__defineSetter__("x", (v) => { seen = v * 2; });
+o.x = 5;
+console.log(seen);
+```
+
+```
+10
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Deprecated — use defineProperty or a set accessor">
+Prefer `Object.defineProperty(o, "x", { set(v) { … } })`, or `{ set x(v) { … } }` in a literal. They are
+normative and control the property's flags.
+</Caveat>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#prototype.__defineSetter__" />

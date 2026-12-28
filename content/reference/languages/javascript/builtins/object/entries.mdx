@@ -1,0 +1,146 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, check every claim,    ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/entries"
+type: reference
+title: "Object.entries()"
+summary: >
+  Returns an array of an object's own enumerable string-keyed [key, value] pairs, ready for iteration or
+  conversion to a Map.
+slug: "entries"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#entries"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.entries"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.entries)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2017"
+      source: "ecma262"
+    - target: node
+      since: "7.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "54"
+      source: "bcd"
+    - target: firefox
+      since: "47"
+      source: "bcd"
+    - target: safari
+      since: "10.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#fromEntries"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#keys"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.entries()` returns an array of a given object's own enumerable string-keyed properties as
+`[key, value]` pairs, in `Object.keys` order. It pairs naturally with a destructuring `for...of` loop and
+with `new Map(...)` and `Object.fromEntries(...)`.
+
+<Signature lang="js">
+{`Object.entries(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: >
+      The object whose own enumerable pairs are returned. A primitive other than null or undefined is
+      coerced to an object; null or undefined throws a TypeError.
+</Params>
+
+## Return value
+
+<Returns type="[string, any][]">
+An array of `[key, value]` pairs, in property order.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Pairs of key and value">
+```js
+console.log(Object.entries({ a: 1, b: 2 }));
+```
+
+```
+[ [ 'a', 1 ], [ 'b', 2 ] ]
+```
+</Example>
+
+<Example verify="run" target="node@22" title="Loop over pairs">
+```js
+for (const [k, v] of Object.entries({ x: 10, y: 20 })) console.log(k, v);
+```
+
+```
+x 10
+y 20
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Round-trips through a Map or fromEntries">
+`new Map(Object.entries(o))` builds a Map, and `Object.fromEntries(entries)` rebuilds an object, so
+`entries` is the bridge between objects and key/value collections.
+</Caveat>
+
+<Performance>
+`Object.entries` builds the pairs in one pass over the own properties, O(n), allocating a small array per
+pair.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#entries" />

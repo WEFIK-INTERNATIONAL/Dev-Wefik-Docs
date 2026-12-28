@@ -1,0 +1,135 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, check every claim,    ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/keys"
+type: reference
+title: "Object.keys()"
+summary: >
+  Returns an array of an object's own enumerable string-keyed property names, in the same order a
+  for...in loop would visit them.
+slug: "keys"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#keys"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.keys"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.keys)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "5"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "5"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#values"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#entries"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.keys()` returns an array of a given object's own enumerable property names that are strings. The
+order matches `for...in` over the same object's own keys: integer-like keys first in ascending order,
+then string keys in insertion order. It ignores inherited and symbol-keyed properties.
+
+<Signature lang="js">
+{`Object.keys(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: >
+      The object whose own enumerable string keys are returned. A primitive other than null or undefined
+      is coerced to an object; null or undefined throws a TypeError.
+</Params>
+
+## Return value
+
+<Returns type="string[]">
+An array of the own enumerable string-keyed property names, in property order.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Own enumerable keys">
+```js
+console.log(Object.keys({ a: 1, b: 2 }));
+```
+
+```
+[ 'a', 'b' ]
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Own, enumerable, string keys only">
+`Object.keys` skips inherited properties, non-enumerable ones, and symbol keys. Use
+`Object.getOwnPropertyNames` to include non-enumerable string keys, or `Object.getOwnPropertySymbols` for
+symbols.
+</Caveat>
+
+<Performance>
+`Object.keys` builds a new array in one pass over the own properties, O(n) in the number of own keys.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#keys" />

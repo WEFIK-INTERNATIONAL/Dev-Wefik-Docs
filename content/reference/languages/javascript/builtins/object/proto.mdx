@@ -1,0 +1,146 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §B.2.2, confirm the claims and ║
+# ║  each compat row against BCD, and set the verification fields.      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/proto"
+type: reference
+title: "Object.prototype.__proto__"
+summary: >
+  A legacy accessor for an object's prototype. Standardised in Annex B for the web; prefer
+  Object.getPrototypeOf and Object.setPrototypeOf.
+slug: "proto"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#prototype.__proto__"
+tags:
+  - "paradigm:oop"
+  - "status:deprecated"
+difficulty: deep
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.__proto__"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §B.2.2 (Object.prototype.__proto__)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.39.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getPrototypeOf"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#setPrototypeOf"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.prototype.__proto__` is a legacy accessor that reads and writes an object's prototype. It exists
+for backward compatibility with old web code and is defined in Annex B of the specification. New code
+should use `Object.getPrototypeOf` and `Object.setPrototypeOf` instead.
+
+<Signature lang="js">
+{`obj.__proto__
+obj.__proto__ = proto`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (assigned value)
+    type: object | null
+    required: false
+    description: Assigning an object or `null` sets the prototype; assigning any other value is ignored.
+</Params>
+
+## Return value
+
+<Returns type="object | null">
+Reading it returns the object's prototype, or `null`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Read the prototype">
+```js
+const o = {};
+console.log(o.__proto__ === Object.prototype);
+```
+
+```
+true
+```
+</Example>
+
+<Example verify="run" target="node@22" title="A literal __proto__ key sets the prototype">
+```js
+const o = { __proto__: { greet() { return "hi"; } } };
+console.log(o.greet());
+```
+
+```
+hi
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Deprecated — use the Object methods">
+`__proto__` is Annex B legacy. Prefer `Object.getPrototypeOf(o)` to read and `Object.setPrototypeOf(o, p)`
+to write; both are the normative API and are not fooled by an own property literally named `__proto__`.
+</Caveat>
+
+<Caveat title="Only the literal form sets the prototype">
+In an object literal, both the bare `{ __proto__: p }` and the quoted `{ "__proto__": p }` set the
+prototype (Annex B applies to an identifier or string-literal key). Only a computed key —
+`{ ["__proto__"]: p }` — creates an ordinary own property instead.
+</Caveat>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#prototype.__proto__" />

@@ -1,0 +1,140 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/fromentries"
+type: reference
+title: "Object.fromEntries()"
+summary: >
+  Builds an object from an iterable of [key, value] pairs — the inverse of Object.entries, and a quick
+  way to turn a Map into a plain object.
+slug: "fromentries"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#fromEntries"
+tags:
+  - "paradigm:functional"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.fromentries"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.fromEntries)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2019"
+      source: "ecma262"
+    - target: node
+      since: "12.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "73"
+      source: "bcd"
+    - target: firefox
+      since: "63"
+      source: "bcd"
+    - target: safari
+      since: "12.1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#entries"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.fromEntries()` builds a new object from an iterable of `[key, value]` pairs — an array of pairs,
+a `Map`, or any iterable that yields them. It is the inverse of `Object.entries`, and the usual way to
+turn a `Map` into a plain object or to rebuild an object after transforming its entries.
+
+<Signature lang="js">
+{`Object.fromEntries(iterable)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: iterable
+    type: iterable
+    required: true
+    description: An iterable of two-element `[key, value]` pairs, such as an array of pairs or a `Map`.
+</Params>
+
+## Return value
+
+<Returns type="object">
+A new plain object whose properties are the given pairs. A later pair with a repeated key wins.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="From an array of pairs">
+```js
+console.log(Object.fromEntries([["a", 1], ["b", 2]]));
+```
+
+```
+{ a: 1, b: 2 }
+```
+</Example>
+
+<Example verify="run" target="node@22" title="Turn a Map into an object">
+```js
+const m = new Map([["a", 1], ["b", 2]]);
+console.log(Object.fromEntries(m));
+```
+
+```
+{ a: 1, b: 2 }
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Only string and symbol keys make sense">
+Each pair's key is used as a property key, so non-string, non-symbol keys are coerced to strings (a `Map` with object
+keys loses them). Use a `Map` directly when keys are not strings or symbols.
+</Caveat>
+
+<Performance>
+`Object.fromEntries` iterates once and sets each property, O(n) in the number of pairs.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#fromEntries" />

@@ -1,0 +1,145 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.1, check every claim,    ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/object"
+type: reference
+title: "Object() constructor"
+summary: >
+  Wraps a value in an object, or creates a plain empty object. null and undefined give a new empty
+  object; an existing object is returned unchanged.
+slug: "object"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#Object"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object-constructor"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.1 (The Object Constructor)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "3"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#create"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+The `Object()` constructor turns its argument into an object. Called with `null` or `undefined`, or with
+no argument, it returns a new empty object. Called with an existing object it returns that same object
+unchanged; called with a primitive it returns a wrapper object. For a plain object, the literal `{}` is
+the idiomatic choice.
+
+<Signature lang="js">
+{`new Object()
+new Object(value)
+Object(value)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: value
+    type: any
+    required: false
+    description: The value to wrap. `null`, `undefined`, or absent gives a new empty object.
+</Params>
+
+## Return value
+
+<Returns type="object">
+A new empty object for `null`/`undefined`/no argument; the same object when passed an object; a wrapper
+object when passed a primitive.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="null and undefined give a new object">
+```js
+console.log(Object(null), Object(undefined));
+```
+
+```
+{} {}
+```
+</Example>
+
+<Example verify="run" target="node@22" title="An existing object is returned unchanged">
+```js
+const o = { a: 1 };
+console.log(Object(o) === o);
+```
+
+```
+true
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Use a literal for plain objects">
+`{}` is clearer and faster than `new Object()`. The constructor earns its place mainly as `Object(value)`
+to coerce a maybe-primitive into an object.
+</Caveat>
+
+<Performance>
+Creating an object is O(1). Passing an existing object does no work beyond returning it.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#Object" />

@@ -1,0 +1,135 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/getownpropertydescriptors"
+type: reference
+title: "Object.getOwnPropertyDescriptors()"
+summary: >
+  Returns a map of every own property's descriptor — the basis for a faithful clone that preserves
+  getters, setters, and flags.
+slug: "getownpropertydescriptors"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#getOwnPropertyDescriptors"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.getownpropertydescriptors"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.getOwnPropertyDescriptors)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2017"
+      source: "ecma262"
+    - target: node
+      since: "7.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "54"
+      source: "bcd"
+    - target: firefox
+      since: "50"
+      source: "bcd"
+    - target: safari
+      since: "10"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getOwnPropertyDescriptor"
+  - relation: see_also
+    target: "languages/javascript/builtins/object#create"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.getOwnPropertyDescriptors()` returns an object mapping each own property key to its full
+descriptor. Paired with `Object.create` or `Object.defineProperties`, it clones an object faithfully —
+keeping getters, setters, and property flags that `Object.assign` and spread would flatten to plain
+values.
+
+<Signature lang="js">
+{`Object.getOwnPropertyDescriptors(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object to inspect.
+</Params>
+
+## Return value
+
+<Returns type="object">
+An object whose keys are the own property keys and whose values are their descriptors. Empty for an object
+with no own properties.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Descriptors for every own property">
+```js
+console.log(Object.getOwnPropertyDescriptors({ a: 1 }));
+```
+
+```
+{
+  a: { value: 1, writable: true, enumerable: true, configurable: true }
+}
+```
+</Example>
+
+## Caveats
+
+<Caveat title="This is how you clone with getters intact">
+`Object.create(Object.getPrototypeOf(o), Object.getOwnPropertyDescriptors(o))` makes a shallow clone that
+preserves accessors and flags, which `{ ...o }` and `Object.assign` do not.
+</Caveat>
+
+<Performance>
+`Object.getOwnPropertyDescriptors` builds a descriptor per own property, O(n) in own properties.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#getOwnPropertyDescriptors" />

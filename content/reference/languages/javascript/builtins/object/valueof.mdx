@@ -1,0 +1,130 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.3, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/valueof"
+type: reference
+title: "Object.prototype.valueOf()"
+summary: >
+  Returns the primitive value of an object. Override it to control how a custom object behaves in numeric
+  and other coercions.
+slug: "valueof"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#prototype.valueOf"
+tags:
+  - "paradigm:oop"
+  - "task:transformation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.valueof"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.3 (Object.prototype.valueOf)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "3"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "1"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#prototype.toString"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.prototype.valueOf()` returns the primitive value associated with an object. The base version
+returns the object itself; wrapper types such as `Number` and `Boolean` override it to return their
+primitive. Override it on your own type to control how it coerces in arithmetic and comparisons.
+
+<Signature lang="js">
+{`obj.valueOf()`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (none)
+    type: "—"
+    required: false
+    description: This method takes no arguments.
+</Params>
+
+## Return value
+
+<Returns type="any">
+The object's primitive value. The base implementation returns the object unchanged.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="A wrapper unwraps to its primitive">
+```js
+const n = new Number(5);
+console.log(n.valueOf(), typeof n.valueOf());
+```
+
+```
+5 number
+```
+</Example>
+
+## Caveats
+
+<Caveat title="Coercion consults valueOf, then toString">
+When an object is used where a primitive is needed, the engine calls `valueOf` (for a number hint) and
+falls back to `toString`. Override `valueOf` to make a custom object behave in arithmetic.
+</Caveat>
+
+<Performance>
+The base `valueOf` returns the receiver, O(1).
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#prototype.valueOf" />

@@ -1,0 +1,128 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║  A human verifier must open ECMA-262 §20.1.3, confirm the claims    ║
+# ║  and each compat row against BCD, and set the verification fields.  ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/object/isprototypeof"
+type: reference
+title: "Object.prototype.isPrototypeOf()"
+summary: >
+  Reports whether the object appears anywhere in another object's prototype chain.
+slug: "isprototypeof"
+
+domain: languages
+topic: "javascript/builtins/object"
+entities:
+  - "languages/javascript/builtins/object#prototype.isPrototypeOf"
+tags:
+  - "paradigm:oop"
+  - "concern:correctness"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.isprototypeof"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.3 (Object.prototype.isPrototypeOf)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "3"
+      source: "ecma262"
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "3"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/object#getPrototypeOf"
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Object.prototype.isPrototypeOf()` returns `true` when the object it is called on is found anywhere in
+the prototype chain of the argument. Both it and `instanceof` search the whole chain; the difference is that `isPrototypeOf` takes the prototype object directly, while `instanceof` takes a
+constructor's `.prototype`.
+
+<Signature lang="js">
+{`proto.isPrototypeOf(obj)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: object
+    required: true
+    description: The object whose prototype chain is searched for the receiver.
+</Params>
+
+## Return value
+
+<Returns type="boolean">
+`true` if the receiver is in `obj`'s prototype chain, otherwise `false`.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Along the chain">
+```js
+console.log(Array.prototype.isPrototypeOf([]), Object.prototype.isPrototypeOf([]));
+```
+
+```
+true true
+```
+</Example>
+
+## Caveats
+
+<Caveat title="It checks the whole chain, not one constructor">
+`Object.prototype.isPrototypeOf([])` is `true` because `Object.prototype` is at the end of an array's
+chain. Use `instanceof` to test against a specific constructor instead.
+</Caveat>
+
+<Performance>
+`isPrototypeOf` walks the prototype chain of `obj`, O(d) in the chain depth.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/object#prototype.isPrototypeOf" />
