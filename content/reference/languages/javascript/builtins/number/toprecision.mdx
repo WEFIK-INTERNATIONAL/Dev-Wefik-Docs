@@ -1,0 +1,88 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/number/toprecision"
+type: reference
+title: "Number.prototype.toPrecision()"
+summary: "`Number.prototype.toPrecision` — signature and compatibility are imported from source; a verified description is pending."
+slug: "toprecision"
+domain: languages
+topic: "javascript/builtins/number"
+entities:
+  - "languages/javascript/builtins/number#prototype.toPrecision"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Number objects (section to be confirmed at verification)"
+    accessed: "2026-12-28"
+compat:
+  targets:
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "2"
+      source: "bcd"
+    - target: edge
+      since: "12"
+      source: "bcd"
+    - target: ie
+      since: "5.5"
+      source: "bcd"
+related: []
+contributors:
+  - handle: "wefik-pipeline"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+The signature and compatibility below are imported from source. A verified description and examples are pending; this page is an unverified draft.
+
+<Signature lang="js">
+{`Number.prototype.toPrecision(precision?: number): string`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: precision
+    type: "number"
+    required: false
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="string">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/number#prototype.toPrecision" />

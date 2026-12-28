@@ -61,9 +61,16 @@ test('an assembled page validates as a clean draft: no errors, only the deferred
   const vocab = { ...repo.vocab, topics: new Map(repo.vocab.topics), universes: new Map(repo.vocab.universes) };
   const key = 'languages/javascript/builtins/number';
   vocab.topics.set(key, { path: key, domain: 'languages', name: 'Number', children: [], requiredTargets: [] });
-  vocab.universes.set(key, { file: 'x', topic: key, source: { id: 'ecma262', pinned_ref: 'x' }, universe_size: 1, entities: [{ name: 'isInteger', kind: 'method', tranche: 1 }] });
-  const page = assembleReference(spec({ compatTargets: [{ target: 'chrome', since: '25', source: 'bcd' }, { target: 'node', since: '0.10.0', source: 'bcd' }] }))!;
-  const parsed = parsePage('content/reference/languages/javascript/builtins/number/isinteger.mdx', page);
+  vocab.universes.set(key, { file: 'x', topic: key, source: { id: 'ecma262', pinned_ref: 'x' }, universe_size: 1, entities: [{ name: 'pipelineFixture', kind: 'method', tranche: 1 }] });
+  // A fixture slug/entity that no real page uses, so this never collides with generated content.
+  const page = assembleReference(spec({
+    slug: 'pipeline-fixture',
+    entity: 'languages/javascript/builtins/number#pipelineFixture',
+    qualified: 'Number.pipelineFixture',
+    title: 'Number.pipelineFixture()',
+    compatTargets: [{ target: 'chrome', since: '25', source: 'bcd' }, { target: 'node', since: '0.10.0', source: 'bcd' }],
+  }))!;
+  const parsed = parsePage('content/reference/languages/javascript/builtins/number/pipeline-fixture.mdx', page);
   const corpus: Corpus = { root: repo.root, vocab, pages: [...repo.pages, parsed] };
   const found = checkPage(corpus, parsed);
   const errors = found.filter((f) => f.level === 'error');

@@ -32,6 +32,7 @@ domains:
             topics:
               array:     { name: "Array" }
               object:    { name: "Object" }
+              number:    { name: "Number" }
               string:    { name: "String" }
               map-set:   { name: "Map and Set" }
               promise:   { name: "Promise" }
