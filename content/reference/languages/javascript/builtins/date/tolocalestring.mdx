@@ -1,0 +1,92 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/date/tolocalestring"
+type: reference
+title: "Date.prototype.toLocaleString()"
+summary: "`Date.prototype.toLocaleString` — signature and compatibility are imported from source; a verified description is pending."
+slug: "tolocalestring"
+domain: languages
+topic: "javascript/builtins/date"
+entities:
+  - "languages/javascript/builtins/date#prototype.toLocaleString"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Date (section to be confirmed at verification)"
+    accessed: "2026-12-28"
+compat:
+  targets:
+    - target: node
+      since: "0.10.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "1"
+      source: "bcd"
+    - target: firefox
+      since: "1"
+      source: "bcd"
+    - target: safari
+      since: "1"
+      source: "bcd"
+    - target: edge
+      since: "12"
+      source: "bcd"
+    - target: ie
+      since: "3"
+      source: "bcd"
+related: []
+contributors:
+  - handle: "wefik-pipeline"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+It takes 2 parameters: `locales` (optional), `options` (optional). It returns a `string`. This description is derived from the signature, and is not yet verified by a person.
+
+<Signature lang="js">
+{`Date.prototype.toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: locales
+    type: "Intl.LocalesArgument"
+    required: false
+    description: Pending verification.
+  - name: options
+    type: "Intl.DateTimeFormatOptions"
+    required: false
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="string">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/date#prototype.toLocaleString" />

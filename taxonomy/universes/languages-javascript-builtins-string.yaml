@@ -17,7 +17,7 @@ source:
     classified static vs prototype against the running engine. Members with no lib signature (Symbol
     and legacy accessors) and the value constants are out of scope rather than written from recall.
 
-universe_size: 51
+universe_size: 53
 
 entities:
   - { name: "prototype.anchor", kind: method, tranche: 1 }
@@ -64,6 +64,7 @@ entities:
   - { name: "prototype.toLocaleLowerCase", kind: method, tranche: 1 }
   - { name: "prototype.toLocaleUpperCase", kind: method, tranche: 1 }
   - { name: "prototype.toLowerCase", kind: method, tranche: 1 }
+  - { name: "prototype.toString", kind: method, tranche: 1 }
   - { name: "prototype.toUpperCase", kind: method, tranche: 1 }
   - { name: "prototype.toWellFormed", kind: method, tranche: 1 }
   - { name: "prototype.trim", kind: method, tranche: 1 }
@@ -71,3 +72,4 @@ entities:
   - { name: "prototype.trimLeft", kind: method, tranche: 1 }
   - { name: "prototype.trimRight", kind: method, tranche: 1 }
   - { name: "prototype.trimStart", kind: method, tranche: 1 }
+  - { name: "prototype.valueOf", kind: method, tranche: 1 }

@@ -17,7 +17,7 @@ source:
     classified static vs prototype against the running engine. Members with no lib signature (Symbol
     and legacy accessors) and the value constants are out of scope rather than written from recall.
 
-universe_size: 43
+universe_size: 46
 
 entities:
   - { name: "UTC", kind: method, tranche: 1 }
@@ -60,6 +60,9 @@ entities:
   - { name: "prototype.toISOString", kind: method, tranche: 1 }
   - { name: "prototype.toJSON", kind: method, tranche: 1 }
   - { name: "prototype.toLocaleDateString", kind: method, tranche: 1 }
+  - { name: "prototype.toLocaleString", kind: method, tranche: 1 }
   - { name: "prototype.toLocaleTimeString", kind: method, tranche: 1 }
+  - { name: "prototype.toString", kind: method, tranche: 1 }
   - { name: "prototype.toTimeString", kind: method, tranche: 1 }
   - { name: "prototype.toUTCString", kind: method, tranche: 1 }
+  - { name: "prototype.valueOf", kind: method, tranche: 1 }

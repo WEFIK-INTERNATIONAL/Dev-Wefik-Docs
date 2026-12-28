@@ -10,27 +10,25 @@ source:
   type: spec
   id: ecma262
   url: "https://tc39.es/ecma262/"
-  pinned_ref: "ECMA-262, Number objects"
+  pinned_ref: "ECMA-262, Number"
   accessed: "2026-12-28"
   note: >
-    The callable members of Number — its static predicates and parsers and its prototype
-    formatting methods — whose signatures the TypeScript lib declares and whose compat BCD carries.
-    The numeric constants (EPSILON, MAX_SAFE_INTEGER, …) and the Number constructor are a separate
-    concern: their facts come from runtime values and a construct signature the pipeline does not yet
-    extract, so they are deliberately out of this universe rather than documented from recall.
+    The members of Number whose signatures the TypeScript lib declares and whose compat BCD carries,
+    classified static vs prototype against the running engine. Members with no lib signature (Symbol
+    and legacy accessors) and the value constants are out of scope rather than written from recall.
 
 universe_size: 12
 
 entities:
-  - { name: "isInteger", kind: method, tranche: 1 }
   - { name: "isFinite", kind: method, tranche: 1 }
+  - { name: "isInteger", kind: method, tranche: 1 }
   - { name: "isNaN", kind: method, tranche: 1 }
   - { name: "isSafeInteger", kind: method, tranche: 1 }
   - { name: "parseFloat", kind: method, tranche: 1 }
   - { name: "parseInt", kind: method, tranche: 1 }
   - { name: "prototype.toExponential", kind: method, tranche: 1 }
   - { name: "prototype.toFixed", kind: method, tranche: 1 }
+  - { name: "prototype.toLocaleString", kind: method, tranche: 1 }
   - { name: "prototype.toPrecision", kind: method, tranche: 1 }
   - { name: "prototype.toString", kind: method, tranche: 1 }
   - { name: "prototype.valueOf", kind: method, tranche: 1 }
-  - { name: "prototype.toLocaleString", kind: method, tranche: 1 }

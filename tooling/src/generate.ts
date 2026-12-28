@@ -7,6 +7,7 @@
  * hard-required block), and it writes an example only when one was actually executed.
  */
 import { renderCompatBlock, type CompatRow } from './compat/bcd.ts';
+import { proseFrom, renderProse } from './prose.ts';
 
 export interface JsParam {
   name: string;
@@ -118,11 +119,18 @@ export function assembleReference(spec: GenSpec): string | null {
     '---',
   ].join('\n');
 
+  const observed = renderProse(proseFrom({
+    params: parsed?.params.map((p) => ({ name: p.name, optional: p.optional })),
+    returns: parsed?.returns ?? null,
+    examples: spec.example ? [{ expression: spec.example.expression, output: spec.example.output }] : [],
+  }));
+  const lead = `${observed} This description is derived from the signature${spec.example ? ' and an executed example' : ''}, and is not yet verified by a person.`;
+
   const body = [
     '',
     "import { Signature, Params, Returns, Compat, Example } from '@/components';",
     '',
-    'The signature and compatibility below are imported from source. A verified description and examples are pending; this page is an unverified draft.',
+    lead,
     '',
     `<Signature lang="${lang}">`,
     `{\`${sigText}\`}`,
