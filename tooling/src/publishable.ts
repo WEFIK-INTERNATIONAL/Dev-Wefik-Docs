@@ -14,7 +14,7 @@ const MACHINE_SOURCES = new Set(['bcd']);
 
 interface VerdictPage {
   source: string;
-  data: { compat?: { targets?: Pick<CompatRow, 'source'>[] } };
+  data: { compat?: { targets?: CompatRow[] } };
   body: { codes: { example?: boolean; verify?: string }[] };
 }
 
