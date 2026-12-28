@@ -1,0 +1,192 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
+# ║                                                                     ║
+# ║  Written from knowledge of the specification, not from a            ║
+# ║  verification pass against it. Every claim and every compat row is  ║
+# ║  provisional until a human checks it.                               ║
+# ║                                                                     ║
+# ║  Before this page may be published, a human verifier who is not the ║
+# ║  author must open ECMA-262 §23.1.3.10, check every claim below,     ║
+# ║  confirm each compat row against BCD, and set last_verified,        ║
+# ║  verified_against, verified_by and confidence.                      ║
+# ║  See docs/06-governance/02-quality-bar.                             ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/javascript/builtins/array/findindex"
+type: reference
+title: "Array.prototype.findIndex()"
+summary: >
+  Returns the index of the first element of an array for which a test function
+  returns a truthy value, or -1 when none does.
+slug: "findindex"
+
+domain: languages
+topic: "javascript/builtins/array"
+entities:
+  - "languages/javascript/builtins/array#prototype.findIndex"
+tags:
+  - "paradigm:functional"
+  - "task:validation"
+difficulty: working
+
+lifecycle: current
+status: draft
+
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+
+sources:
+  - type: spec
+    id: "ecma262"
+    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.findindex"
+    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.10 (Array.prototype.findIndex)"
+    accessed: "2026-12-28"
+
+compat:
+  targets:
+    - target: ecmascript
+      since: "2015"
+      source: "ecma262"
+    - target: node
+      since: "4.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "45"
+      source: "bcd"
+    - target: firefox
+      since: "25"
+      source: "bcd"
+    - target: safari
+      since: "8"
+      source: "bcd"
+
+related:
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.find"
+    note: "find returns the matching element itself instead of its index."
+  - relation: see_also
+    target: "languages/javascript/builtins/array#prototype.indexOf"
+    note: "indexOf finds a value by equality; findIndex finds by a test."
+
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-28"
+updated: "2026-12-28"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-28"
+---
+
+import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+
+`Array.prototype.findIndex()` calls a test function on the elements of an array, in order, and returns
+the index of the first element for which the test returns a truthy value. If no element passes, it
+returns `-1`. It stops at the first match and does not change the array you call it on.
+
+<Signature lang="js">
+{`array.findIndex(callbackFn)
+array.findIndex(callbackFn, thisArg)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: callbackFn
+    type: "(currentValue, index, array) => boolean"
+    required: true
+    description: >
+      Called for each element until it returns a truthy value. Return truthy when the element is the one
+      you are looking for.
+  - name: thisArg
+    type: any
+    required: false
+    default: undefined
+    description: >
+      The value to use as `this` inside callbackFn. It has no effect on an arrow function, which keeps
+      the `this` of the scope it was written in.
+</Params>
+
+### `callbackFn` arguments
+
+<Params>
+  - name: currentValue
+    type: any
+    description: The element being processed.
+  - name: index
+    type: number
+    description: The index of currentValue.
+  - name: array
+    type: Array
+    description: The array findIndex was called on.
+</Params>
+
+## Return value
+
+<Returns type="number">
+The index of the first element for which `callbackFn` returned a truthy value, or `-1` when no element
+passes. Because `0` is a valid index and falsy, test the result with `!== -1`, never with a truthy check.
+</Returns>
+
+## Errors
+
+<Errors>
+  - condition: callbackFn is not callable
+    throws: TypeError
+</Errors>
+
+## Examples
+
+<Example verify="run" target="node@22" title="Get the index of the first match">
+```js
+const i = [5, 12, 8].findIndex((n) => n > 10);
+console.log(i);
+```
+
+```
+1
+```
+</Example>
+
+<Example verify="run" target="node@22" title="No match returns -1">
+```js
+const i = [1, 2, 3].findIndex((n) => n > 5);
+console.log(i);
+```
+
+```
+-1
+```
+</Example>
+
+## Caveats
+
+<Caveat title="No match is -1, not undefined">
+`findIndex()` returns `-1` when nothing matches, while `find()` returns `undefined`. Test with `!== -1`.
+A plain truthy check is a bug, because the valid index `0` is falsy.
+</Caveat>
+
+<Caveat title="findIndex visits empty slots">
+Like `find()`, and unlike `map()` and `filter()`, `findIndex()` does not skip the holes in a sparse
+array: it calls `callbackFn` for every index from 0 to `length - 1`, passing `undefined` for a missing
+element.
+</Caveat>
+
+<Performance>
+`findIndex()` makes at most one pass over the array and stops at the first match, so it is O(n) in the
+worst case and often less. It allocates nothing of its own.
+</Performance>
+
+## Compatibility
+
+<Compat entity="languages/javascript/builtins/array#prototype.findIndex" />
