@@ -28,6 +28,7 @@ const HELP = `Usage: wefik <command>
   compat [path] [--check]          import browser-compat-data (CC0) into compat blocks
   probe [topic]                    check declared entities exist in their runtime
   signature [topic]                extract real signatures (inspect / TypeScript lib)
+  example [topic]                  generate and execute examples, recording real output
   budget                           payload budgets and file count on dist/
   assemble <directory>...          join builds of parts of the site into dist/
   grade [--explain] [page-id]      quality grade, and what each page still needs
@@ -191,6 +192,21 @@ async function main(): Promise<number> {
         }
       }
       return report(findings, `${verified} signatures extracted from source; the unverified ones are left for a person or a typed source`);
+    }
+    case 'example': {
+      const { examplesForUniverse } = await import('./probe/example.ts');
+      const corpus = loadCorpus(root);
+      const only = rest[0];
+      let covered = 0;
+      let entities = 0;
+      for (const universe of corpus.vocab.universes.values()) {
+        if (only && !universe.topic.includes(only)) continue;
+        const { examples, language } = examplesForUniverse(universe);
+        if (language !== 'python') continue; // JS example generation is not built yet
+        covered += examples.size;
+        entities += universe.entities.length;
+      }
+      return report([], `${covered} of ${entities} Python entities got an executed example (the rest get none, never an invented one)`);
     }
     case 'budget': {
       needDist();
