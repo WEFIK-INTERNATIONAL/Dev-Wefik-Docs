@@ -103,7 +103,28 @@ domains:
   # ── Declared, not yet populated. Domain owners add topic trees with
   #    their universe declarations. Listing them here reserves the URL
   #    prefix and the staleness class.
-  web-platform:   { name: "Web platform",            staleness_days: 180, topics: {} }
+  web-platform:
+    name: "Web platform"
+    description: "Browser and web APIs: DOM, Fetch, URL, and related platform interfaces."
+    staleness_days: 180
+    required_targets: [chrome, firefox, safari, edge]
+    topics:
+      dom:
+        name: "DOM"
+        required_targets: [chrome, firefox, safari, edge]
+        topics:
+          event-target: { name: "EventTarget" }
+      fetch:
+        name: "Fetch"
+        required_targets: [chrome, firefox, safari, edge, node]
+        topics:
+          global:  { name: "fetch()" }
+          headers: { name: "Headers" }
+      url:
+        name: "URL API"
+        required_targets: [chrome, firefox, safari, edge, node]
+        topics:
+          url: { name: "URL" }
   runtimes:       { name: "Runtimes and engines",    staleness_days: 180, topics: {} }
   frameworks:     { name: "Frameworks and libraries", staleness_days: 90, topics: {} }
   systems:        { name: "Operating systems and low-level", staleness_days: 365, topics: {} }

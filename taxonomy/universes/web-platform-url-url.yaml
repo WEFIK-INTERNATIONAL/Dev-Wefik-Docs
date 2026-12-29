@@ -1,0 +1,50 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "web-platform/url/url"
+declared_by: "wefik-generator"
+declared_on: "2026-12-29"
+
+source:
+  type: spec
+  id: whatwg
+  url: "https://url.spec.whatwg.org/#url-class"
+  pinned_ref: "WHATWG URL Living Standard, §6.1 (URL class)"
+  accessed: "2026-12-29"
+  note: >
+    The URL class parses, constructs and serialises URLs. It exposes each URL
+    component as a settable property (href, protocol, hostname, pathname, search, hash,
+    etc.) and provides static helpers (canParse, parse, createObjectURL, revokeObjectURL).
+    Signatures are extracted from TypeScript lib.dom.d.ts (TypeScript 6.0.3); compat rows
+    are sourced from @mdn/browser-compat-data 8.1.14 (api.URL.*). Properties are declared
+    in this universe but method-only pages are generated in the first tranche.
+
+universe_size: 19
+
+entities:
+  # Class (constructor) — not generated as a page yet
+  - { name: "URL",                    kind: class,         tranche: 1 }  # §6.1 — constructor
+
+  # Instance methods — callable, pages generated
+  - { name: "prototype.toString",     kind: method,        tranche: 1 }  # §6.1
+  - { name: "prototype.toJSON",       kind: method,        tranche: 2 }  # §6.1
+
+  # Static methods — callable, pages generated
+  - { name: "canParse",               kind: method,        tranche: 1 }  # §6.1 static
+  - { name: "parse",                  kind: method,        tranche: 1 }  # §6.1 static
+  - { name: "createObjectURL",        kind: method,        tranche: 2 }  # File API §10.3
+  - { name: "revokeObjectURL",        kind: method,        tranche: 2 }  # File API §10.3
+
+  # Instance properties — not generated (need property template)
+  - { name: "prototype.href",         kind: property,      tranche: 1 }  # §6.1
+  - { name: "prototype.origin",       kind: property,      tranche: 1 }  # §6.1
+  - { name: "prototype.protocol",     kind: property,      tranche: 1 }  # §6.1
+  - { name: "prototype.hostname",     kind: property,      tranche: 1 }  # §6.1
+  - { name: "prototype.port",         kind: property,      tranche: 1 }  # §6.1
+  - { name: "prototype.pathname",     kind: property,      tranche: 1 }  # §6.1
+  - { name: "prototype.search",       kind: property,      tranche: 1 }  # §6.1
+  - { name: "prototype.searchParams", kind: property,      tranche: 1 }  # §6.1
+  - { name: "prototype.hash",         kind: property,      tranche: 1 }  # §6.1
+  - { name: "prototype.host",         kind: property,      tranche: 2 }  # §6.1
+  - { name: "prototype.username",     kind: property,      tranche: 2 }  # §6.1
+  - { name: "prototype.password",     kind: property,      tranche: 2 }  # §6.1

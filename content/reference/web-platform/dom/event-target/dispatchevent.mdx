@@ -1,0 +1,88 @@
+---
+schema_version: "1.0.0"
+id: "reference/web-platform/dom/event-target/dispatchevent"
+type: reference
+title: "EventTarget.prototype.dispatchEvent()"
+summary: "`EventTarget.prototype.dispatchEvent` — signature and compatibility are imported from source; a verified description is pending."
+slug: "dispatchevent"
+domain: web-platform
+topic: "dom/event-target"
+entities:
+  - "web-platform/dom/event-target#prototype.dispatchEvent"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: spec
+    id: "whatwg"
+    url: "https://dom.spec.whatwg.org/#interface-eventtarget"
+    pinned_ref: "WHATWG DOM Living Standard, §2.9 (EventTarget)"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: node
+      since: "14.5.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "4"
+      source: "bcd"
+    - target: firefox
+      since: "2"
+      source: "bcd"
+    - target: safari
+      since: "3.1"
+      source: "bcd"
+    - target: edge
+      since: "12"
+      source: "bcd"
+    - target: ie
+      since: "9"
+      source: "bcd"
+related: []
+contributors:
+  - handle: "wefik-generator"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+It takes 1 parameter: `event`. It returns a `boolean`. This description is derived from the signature, and is not yet verified by a person.
+
+<Signature lang="js">
+{`EventTarget.prototype.dispatchEvent(event: Event): boolean`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: event
+    type: "Event"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="boolean">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="web-platform/dom/event-target#prototype.dispatchEvent" />

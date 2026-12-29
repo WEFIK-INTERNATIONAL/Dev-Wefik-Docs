@@ -1,0 +1,26 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "web-platform/dom/event-target"
+declared_by: "wefik-generator"
+declared_on: "2026-12-29"
+
+source:
+  type: spec
+  id: whatwg
+  url: "https://dom.spec.whatwg.org/#interface-eventtarget"
+  pinned_ref: "WHATWG DOM Living Standard, §2.9 (EventTarget)"
+  accessed: "2026-12-29"
+  note: >
+    EventTarget is the base interface for all objects that can receive events.
+    Three methods are declared: addEventListener, removeEventListener, dispatchEvent.
+    Signatures are extracted from TypeScript lib.dom.d.ts (TypeScript 6.0.3);
+    compat rows are sourced from @mdn/browser-compat-data 8.1.14 (api.EventTarget.*).
+
+universe_size: 4
+
+entities:
+  - { name: "EventTarget",                    kind: class,  tranche: 1 }  # §2.9.1 — constructor
+  - { name: "prototype.addEventListener",     kind: method, tranche: 1 }  # §2.9.2
+  - { name: "prototype.removeEventListener", kind: method, tranche: 1 }  # §2.9.2
+  - { name: "prototype.dispatchEvent",        kind: method, tranche: 1 }  # §2.9.2

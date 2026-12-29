@@ -1,0 +1,88 @@
+---
+schema_version: "1.0.0"
+id: "reference/web-platform/url/url/createobjecturl"
+type: reference
+title: "URL.createObjectURL() — static"
+summary: "`URL.createObjectURL` — signature and compatibility are imported from source; a verified description is pending."
+slug: "createobjecturl"
+domain: web-platform
+topic: "url/url"
+entities:
+  - "web-platform/url/url#createObjectURL"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: spec
+    id: "whatwg"
+    url: "https://url.spec.whatwg.org/#url-class"
+    pinned_ref: "WHATWG URL Living Standard, §6.1 (URL class)"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: node
+      since: "16.7.0"
+      source: "bcd"
+    - target: deno
+      since: "1.9"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "19"
+      source: "bcd"
+    - target: firefox
+      since: "19"
+      source: "bcd"
+    - target: safari
+      since: "6"
+      source: "bcd"
+    - target: edge
+      since: "12"
+      source: "bcd"
+    - target: ie
+      since: "10"
+      source: "bcd"
+related: []
+contributors:
+  - handle: "wefik-generator"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+It takes 1 parameter: `obj`. It returns a `string`. This description is derived from the signature, and is not yet verified by a person.
+
+<Signature lang="js">
+{`URL.createObjectURL(obj: Blob | MediaSource): string`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: obj
+    type: "Blob | MediaSource"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="string">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="web-platform/url/url#createObjectURL" />

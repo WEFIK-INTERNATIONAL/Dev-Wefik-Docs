@@ -1,0 +1,88 @@
+---
+schema_version: "1.0.0"
+id: "reference/web-platform/fetch/headers/entries"
+type: reference
+title: "Headers.prototype.entries()"
+summary: "`Headers.prototype.entries` — signature and compatibility are imported from source; a verified description is pending."
+slug: "entries"
+domain: web-platform
+topic: "fetch/headers"
+entities:
+  - "web-platform/fetch/headers#prototype.entries"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: spec
+    id: "whatwg"
+    url: "https://fetch.spec.whatwg.org/#headers-class"
+    pinned_ref: "WHATWG Fetch Living Standard, §2.2 (Headers class)"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: node
+      since: "18.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "42"
+      source: "bcd"
+    - target: firefox
+      since: "44"
+      source: "bcd"
+    - target: safari
+      since: "10.1"
+      source: "bcd"
+    - target: edge
+      since: "16"
+      source: "bcd"
+    - target: ie
+      since: null
+      source: "bcd"
+related: []
+contributors:
+  - handle: "wefik-generator"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+It takes no arguments. It returns a `HeadersIterator<[string, string]>`. This description is derived from the signature, and is not yet verified by a person.
+
+<Signature lang="js">
+{`Headers.prototype.entries(): HeadersIterator<[string, string]>`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (none)
+    type: "—"
+    required: false
+    description: This method takes no arguments.
+</Params>
+
+## Return value
+
+<Returns type="HeadersIterator<[string, string]>">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="web-platform/fetch/headers#prototype.entries" />

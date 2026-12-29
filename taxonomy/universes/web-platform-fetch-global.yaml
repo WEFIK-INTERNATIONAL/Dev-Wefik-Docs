@@ -1,0 +1,23 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "web-platform/fetch/global"
+declared_by: "wefik-generator"
+declared_on: "2026-12-29"
+
+source:
+  type: spec
+  id: whatwg
+  url: "https://fetch.spec.whatwg.org/#fetch-method"
+  pinned_ref: "WHATWG Fetch Living Standard, §5.5 (fetch() method)"
+  accessed: "2026-12-29"
+  note: >
+    The global fetch() function sends a network request and returns a promise that
+    resolves to the Response. It is the entry point to the Fetch API. The signature
+    is extracted from TypeScript lib.dom.d.ts (TypeScript 6.0.3); compat rows are
+    sourced from @mdn/browser-compat-data 8.1.14 (api.fetch).
+
+universe_size: 1
+
+entities:
+  - { name: "fetch", kind: function, tranche: 1 }  # §5.5

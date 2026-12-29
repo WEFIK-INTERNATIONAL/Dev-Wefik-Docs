@@ -1,0 +1,33 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "web-platform/fetch/headers"
+declared_by: "wefik-generator"
+declared_on: "2026-12-29"
+
+source:
+  type: spec
+  id: whatwg
+  url: "https://fetch.spec.whatwg.org/#headers-class"
+  pinned_ref: "WHATWG Fetch Living Standard, §2.2 (Headers class)"
+  accessed: "2026-12-29"
+  note: >
+    Headers represents a set of key-value pairs for HTTP headers. It supports reading,
+    writing and iterating over the header collection. Signatures are extracted from
+    TypeScript lib.dom.d.ts (TypeScript 6.0.3); compat rows are sourced from
+    @mdn/browser-compat-data 8.1.14 (api.Headers.*).
+
+universe_size: 11
+
+entities:
+  - { name: "Headers",                   kind: class,  tranche: 1 }  # §2.2.1 — constructor
+  - { name: "prototype.append",          kind: method, tranche: 1 }  # §2.2.6
+  - { name: "prototype.delete",          kind: method, tranche: 1 }  # §2.2.6
+  - { name: "prototype.get",             kind: method, tranche: 1 }  # §2.2.6
+  - { name: "prototype.has",             kind: method, tranche: 1 }  # §2.2.6
+  - { name: "prototype.set",             kind: method, tranche: 1 }  # §2.2.6
+  - { name: "prototype.getSetCookie",    kind: method, tranche: 2 }  # §2.2.6 — non-standard iteration detail
+  - { name: "prototype.forEach",         kind: method, tranche: 2 }  # §2.2.7 — iteration
+  - { name: "prototype.entries",         kind: method, tranche: 2 }  # §2.2.7 — iteration
+  - { name: "prototype.keys",            kind: method, tranche: 2 }  # §2.2.7 — iteration
+  - { name: "prototype.values",          kind: method, tranche: 2 }  # §2.2.7 — iteration
