@@ -42,6 +42,15 @@ export interface Source {
   notes?: string;
 }
 
+/**
+ * Whether citing a source reproduces its protected expression or data, so a published page needs its
+ * licence verified first. Mode B adapts or reproduces text; Mode C imports data — both reproduce. Mode A
+ * cites as authority in the page's own words with a pinned_ref, which copyright does not restrict
+ * (ADR-0017); Mode D is never cited at all (LC001). The licence gate (LC002/FM016) and the publishable
+ * dry-run both key on this, so the citation-vs-reproduction line lives in one place.
+ */
+export const reproduces = (mode: Source['mode']): boolean => mode === 'B' || mode === 'C';
+
 export interface SymbolEntry {
   symbol: string;
   names: string[];

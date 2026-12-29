@@ -6,6 +6,7 @@
  */
 import type { CompatRow } from './compat/bcd.ts';
 import type { Corpus, Page } from './lib/corpus.ts';
+import { reproduces, type Source } from './lib/vocab.ts';
 import { probeUniverse } from './probe/probe.ts';
 import { signaturesForUniverse } from './probe/signature.ts';
 
@@ -79,4 +80,32 @@ export function machineReadiness(corpus: Corpus): Readiness {
     }
   }
   return { ready, blocked };
+}
+
+/** The pages and registry the licence dry-run needs: each page's cited sources, and each source's mode. */
+export interface LicenceCorpus {
+  vocab: { sources: Map<string, Source> };
+  pages: { file: string; data: { sources?: { id: string }[]; compat?: { targets?: { source?: string | null }[] } } }[];
+}
+
+/**
+ * Among `files`, the reproduction-mode (B/C) sources still awaiting a person's licence review, and how
+ * many of those pages cite each. A Mode A citation never appears here (ADR-0017), nor does an
+ * already-verified source: this is exactly what still stands between a machine-ready page and
+ * publication. Sorted by count, so the review that unblocks the most pages reads first.
+ */
+export function licenceBlockers(corpus: LicenceCorpus, files: string[]): Map<string, number> {
+  const ready = new Set(files);
+  const blockers = new Map<string, number>();
+  for (const page of corpus.pages) {
+    if (!ready.has(page.file)) continue;
+    const cited = new Set<string>();
+    for (const row of page.data.compat?.targets ?? []) if (row.source) cited.add(row.source);
+    for (const s of page.data.sources ?? []) cited.add(s.id);
+    for (const id of cited) {
+      const entry = corpus.vocab.sources.get(id);
+      if (entry && reproduces(entry.mode) && !entry.licence_verified) blockers.set(id, (blockers.get(id) ?? 0) + 1);
+    }
+  }
+  return new Map([...blockers].sort((a, b) => b[1] - a[1]));
 }

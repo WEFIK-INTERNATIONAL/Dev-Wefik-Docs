@@ -9,7 +9,7 @@ import { basename, join } from 'node:path';
 import { compareVersions, isValidVersion, LISTED_SCHEMES, SCHEMES } from '../compat/versions.ts';
 import { VERIFY_MODES } from '../lib/body.ts';
 import { fileBeside, isPublic, type Corpus, type Page } from '../lib/corpus.ts';
-import { splitEntity } from '../lib/vocab.ts';
+import { reproduces, splitEntity } from '../lib/vocab.ts';
 import { checkRegistry } from './registry.ts';
 import { checkSchema } from './schema.ts';
 import { checkStyle } from './style.ts';
@@ -144,9 +144,16 @@ export function checkPage(corpus: Corpus, page: Page, now = today()): Finding[] 
     if (!entry) continue;
     if (entry.mode === 'D') {
       error('LC001', `${where} "${id}", which is mode D, reference only. It may never be cited`);
-    } else if (!entry.licence_verified) {
+      continue;
+    }
+    // Citation is not reproduction (ADR-0017). A Mode A source is cited as authority: the page's text is
+    // its own and only a section pointer (pinned_ref, gated by FM004) is recorded. Copyright governs
+    // copying, not bibliography, so the reproduction gates below — a verified licence (LC002) and a
+    // rendered attribution notice (FM016) — apply to Mode B/C, which reproduce, never to a Mode A citation.
+    if (!reproduces(entry.mode)) continue;
+    if (!entry.licence_verified) {
       const level = isPublic(data.status) ? 'error' : 'warning';
-      found.push({ code: 'LC002', level, file, line: undefined, message: `${where} "${id}", which is licence_verified: false. A person must read its licence before a published page may cite it` });
+      found.push({ code: 'LC002', level, file, line: undefined, message: `${where} "${id}", which is licence_verified: false. A person must read its licence before a published page may reproduce it` });
     } else if (entry.attribution_required && !entry.attribution_text) {
       error('FM016', `source "${id}" requires attribution, and the registry has no attribution_text to render`);
     }

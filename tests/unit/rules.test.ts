@@ -87,7 +87,7 @@ const SCHEMA_CASES: [string, string, (text: string) => string, ((c: Corpus) => v
   ['FM013', 'verified by its only author', swap('verified_by: "someone-else"', 'verified_by: "wefik-planning"')],
   ['FM014', 'replaced by nothing', swap('status: published', 'status: deprecated-page')],
   ['FM015', 'a summary that is too short', swap(/^summary: >\n(?: {2}.*\n)+/m, 'summary: "Sums."\n')],
-  ['FM016', 'attribution owed but not recorded', (t) => t, source('ecma262', { attribution_required: true, attribution_text: null })],
+  ['FM016', 'attribution owed but not recorded by a reproduction source', (t) => t, source('bcd', { attribution_required: true, attribution_text: null })],
   ['CV003', 'removed before it was added', swap('- target: node\n      since: "0.10.0"\n      source: "bcd"', '- target: node\n      since: "10.0.0"\n      until: "9.0.0"\n      source: "bcd"')],
   ['CV004', 'partial support without a note', swap('- target: node\n      since: "0.10.0"\n      source: "bcd"', '- target: node\n      since: "0.10.0"\n      partial: true\n      source: "bcd"')],
   ['CV005', 'a flag without a source', swap('- target: node\n      since: "0.10.0"\n      source: "bcd"', '- target: node\n      since: "0.10.0"\n      flags: ["--harmony"]')],
@@ -97,7 +97,7 @@ const SCHEMA_CASES: [string, string, (text: string) => string, ((c: Corpus) => v
   ['SCHEMA', 'frontmatter that is not YAML', swap('type: reference', 'type: [reference')],
   ['LC001', 'a source that may never be cited', swap('id: "ecma262"', 'id: "w3schools"')],
   ['LC001', 'the same source hidden in a compat row', swap('source: "bcd"', 'source: "w3schools"')],
-  ['LC002', 'a source whose licence nobody has read', (t) => t, source('ecma262', { licence_verified: false })],
+  ['LC002', 'a reproduction source whose licence nobody has read', swap('id: "ecma262"', 'id: "mdn"'), source('mdn', { licence_verified: false })],
   ['LC002', 'a compat row whose source nobody has read', (t) => t, source('bcd', { licence_verified: false })],
   ['BK001', 'a reference page without parameters', swap(/<Params>[\s\S]*?<\/Params>\n\n### [\s\S]*?<\/Params>/, 'None.')],
   ['BK002', 'broken component data', swap('  - name: initialValue', '  - nam: initialValue')],
@@ -117,6 +117,20 @@ for (const [code, what, edit, setup] of SCHEMA_CASES) {
     assert.ok(found.includes(code), `expected ${code}, got ${found.join(', ') || 'nothing'}`);
   });
 }
+
+// ADR-0017: citation is not reproduction. A Mode A source is cited as authority — the page's own text
+// plus a pinned_ref (FM004) — so the reproduction gates (LC002, FM016) do not apply. Mode B/C reproduce.
+test('a published page may cite an unverified Mode A source — citation is not reproduction', () => {
+  assert.deepEqual(check((t) => t, source('ecma262', { licence_verified: false })), []);
+});
+test('a published page may not cite an unverified Mode B (adapted) source', () => {
+  const found = errors(check(swap('id: "ecma262"', 'id: "mdn"'), source('mdn', { licence_verified: false })));
+  assert.ok(found.includes('LC002'), `expected LC002, got ${found.join(', ') || 'nothing'}`);
+});
+test('a published page may not reproduce an unverified Mode C (imported-data) source', () => {
+  const found = errors(check((t) => t, source('bcd', { licence_verified: false })));
+  assert.ok(found.includes('LC002'), `expected LC002, got ${found.join(', ') || 'nothing'}`);
+});
 
 test('a missing field is reported once, not as part of an id the author should write', () => {
   for (const field of ['type', 'domain', 'topic', 'slug']) {
@@ -140,7 +154,7 @@ test('UR001 rejects two pages with one URL', () => {
 
 test('a draft may be incomplete, but never cite a forbidden source', () => {
   const draft = swap('status: published', 'status: draft');
-  const incomplete = check(chain(draft, swap(/ {4}- target: deno\n(?: {6}.*\n)+/, '')), source('ecma262', { licence_verified: false }));
+  const incomplete = check(chain(draft, swap(/ {4}- target: deno\n(?: {6}.*\n)+/, '')), source('bcd', { licence_verified: false }));
   assert.deepEqual(errors(incomplete), []);
   assert.deepEqual(incomplete.map((f) => f.code).sort(), ['CV006', 'LC002']);
   assert.ok(errors(check(chain(draft, swap('id: "ecma262"', 'id: "stackoverflow"')))).includes('LC001'));

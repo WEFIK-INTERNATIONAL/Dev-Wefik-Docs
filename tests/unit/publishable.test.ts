@@ -6,7 +6,8 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { pageVerdict } from '../../tooling/src/publishable.ts';
+import { pageVerdict, licenceBlockers } from '../../tooling/src/publishable.ts';
+import type { Source } from '../../tooling/src/lib/vocab.ts';
 
 const SIG = 'isInteger(number: unknown): boolean;'; // as the extractor returns it
 const base = {
@@ -47,4 +48,28 @@ test('an unexecuted example blocks machine-readiness', () => {
 
 test('no extractable signature is not machine-ready (never guessed)', () => {
   assert.equal(pageVerdict(base, null, true).machine, false);
+});
+
+const sourceEntry = (mode: Source['mode'], licence_verified: boolean): Source => ({
+  id: 'x', name: '', publisher: '', url: '', type: '', licence_claimed: '',
+  licence_verified, verified_by: null, verified_on: null, mode,
+  permitted_use: [], attribution_required: null, attribution_text: null, share_alike: null,
+});
+
+// ADR-0017: a page's remaining licence blockers are its cited reproduction-mode (B/C) sources that
+// are not yet verified. A Mode A source (cited as authority) never blocks; a verified B/C one does not.
+test('licenceBlockers names only unverified reproduction (B/C) sources; Mode A citation is exempt', () => {
+  const corpus = {
+    vocab: { sources: new Map<string, Source>([
+      ['ecma262', sourceEntry('A', false)],
+      ['bcd', sourceEntry('C', false)],
+      ['mdn', sourceEntry('B', true)],
+    ]) },
+    pages: [
+      { file: 'a.mdx', data: { sources: [{ id: 'ecma262' }], compat: { targets: [{ source: 'bcd' }] } } },
+      { file: 'b.mdx', data: { sources: [{ id: 'ecma262' }, { id: 'mdn' }], compat: { targets: [{ source: 'bcd' }] } } },
+      { file: 'c.mdx', data: { sources: [{ id: 'ecma262' }] } },
+    ],
+  };
+  assert.deepEqual([...licenceBlockers(corpus, ['a.mdx', 'b.mdx'])], [['bcd', 2]]);
 });

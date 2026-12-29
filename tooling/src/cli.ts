@@ -210,11 +210,19 @@ async function main(): Promise<number> {
       return report([], `${covered} of ${entities} Python entities got an executed example (the rest get none, never an invented one)`);
     }
     case 'publishable': {
-      const { machineReadiness } = await import('./publishable.ts');
-      const { ready, blocked } = machineReadiness(loadCorpus(root));
+      const { machineReadiness, licenceBlockers } = await import('./publishable.ts');
+      const corpus = loadCorpus(root);
+      const { ready, blocked } = machineReadiness(corpus);
       const reasons = new Map<string, number>();
       for (const b of blocked) for (const r of new Set(b.reasons)) reasons.set(r, (reasons.get(r) ?? 0) + 1);
-      console.log(`\nMachine-ready — publishable as facts-only once ADR-0016 lands and the cited sources' licences are cleared: ${ready.length}`);
+      console.log(`\nMachine-ready — every fact re-derives from source (ADR-0016 facts-only tier): ${ready.length}`);
+      const blockers = licenceBlockers(corpus, ready);
+      if (blockers.size) {
+        console.log(`Remaining licence blockers among them — a person clears each before publishing (Mode B/C reproduce; a Mode A citation is exempt, ADR-0017):`);
+        for (const [id, n] of blockers) console.log(`  ${String(n).padStart(4)}  ${id}`);
+      } else {
+        console.log(`No licence blockers among them: every cited source is a Mode A citation (exempt) or already verified.`);
+      }
       console.log(`Not yet machine-ready: ${blocked.length}`);
       for (const [reason, n] of [...reasons].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${reason}`);
       return 0;
