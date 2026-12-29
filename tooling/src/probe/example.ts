@@ -211,8 +211,10 @@ function cleanJs(stdout: string | undefined): string | undefined {
 
 /**
  * Execute a JS expression via console.log in Node and return the printed output.
- * Runs twice with different TZ settings; if the output differs the result is timezone-dependent
- * and is rejected.
+ * Runs against three TZ settings that cover integer-hour AND half-hour-offset zones:
+ *   UTC (±0), America/New_York (−5/−4), Asia/Kolkata (UTC+5:30).
+ * If any output differs from the others the result is timezone-dependent and is rejected.
+ * This catches local-time Date methods at both integer-hour and half-hour-offset timezones.
  */
 function runJs(expression: string): string | undefined {
   const program = `try { console.log(${expression}); } catch { process.exitCode = 3; }`;
@@ -225,9 +227,10 @@ function runJs(expression: string): string | undefined {
 
   const utc = run('UTC');
   if (!utc) return undefined;
-  // Reject if timezone affects the output (e.g. Date local-time methods)
-  const eastern = run('America/New_York');
-  if (utc !== eastern) return undefined;
+  // Reject if any integer-hour-offset zone differs
+  if (run('America/New_York') !== utc) return undefined;
+  // Reject if the half-hour-offset zone (UTC+5:30) differs — catches getMinutes/setMinutes etc.
+  if (run('Asia/Kolkata') !== utc) return undefined;
   return utc;
 }
 
