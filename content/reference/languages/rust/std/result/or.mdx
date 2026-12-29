@@ -1,0 +1,79 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — SIGNATURES IMPORTED FROM RUSTDOC JSON, NOT YET VERIFIED  ║
+# ║                                                                     ║
+# ║  Signatures, since-versions and existence facts are imported from   ║
+# ║  the rustdoc JSON produced by the nightly Rust toolchain (see the   ║
+# ║  extraction note in sources). Every prose description is pending     ║
+# ║  human verification against the official Rust documentation.         ║
+# ║                                                                      ║
+# ║  Before this page may be published, a human verifier must check the  ║
+# ║  signature against docs.rust-lang.org, confirm the since-version,    ║
+# ║  and set last_verified, verified_against, verified_by and confidence. ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/rust/std/result/or"
+type: reference
+title: "Result::or()"
+summary: "Returns `res` if the result is `Err`, otherwise returns the `Ok` value of `self`"
+slug: "or"
+domain: languages
+topic: "rust/std/result"
+entities:
+  - "languages/rust/std/result#Result.or"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: source-code
+    id: "rustdoc-nightly-core"
+    url: "https://doc.rust-lang.org/core/result/enum.Result.html"
+    pinned_ref: "rustdoc JSON nightly 1.103.0 (2026-12-28), core::result::Result::or; extracted by tooling/src/rust-extract.py"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: rust
+      since: "1.0.0"
+related: []
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat } from '@/components';
+
+`Result::or` — Returns `res` if the result is `Err`, otherwise returns the `Ok` value of `self`. This description is derived from the rustdoc JSON import and is not yet verified by a person.
+
+<Signature lang="rust">
+{`pub fn or<F>(self, res: Result<T, F>) -> Result<T, F>`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: res
+    type: "Result<T, F>"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="Result<T, F>">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/rust/std/result#Result.or" />

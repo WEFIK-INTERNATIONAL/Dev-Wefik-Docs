@@ -1,0 +1,83 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — SIGNATURES IMPORTED FROM RUSTDOC JSON, NOT YET VERIFIED  ║
+# ║                                                                     ║
+# ║  Signatures, since-versions and existence facts are imported from   ║
+# ║  the rustdoc JSON produced by the nightly Rust toolchain (see the   ║
+# ║  extraction note in sources). Every prose description is pending     ║
+# ║  human verification against the official Rust documentation.         ║
+# ║                                                                      ║
+# ║  Before this page may be published, a human verifier must check the  ║
+# ║  signature against docs.rust-lang.org, confirm the since-version,    ║
+# ║  and set last_verified, verified_against, verified_by and confidence. ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/rust/std/vec/splice"
+type: reference
+title: "Vec::splice()"
+summary: "Creates a splicing iterator that replaces the specified range in the vector"
+slug: "splice"
+domain: languages
+topic: "rust/std/vec"
+entities:
+  - "languages/rust/std/vec#Vec.splice"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: source-code
+    id: "rustdoc-nightly-core"
+    url: "https://doc.rust-lang.org/alloc/vec/struct.Vec.html"
+    pinned_ref: "rustdoc JSON nightly 1.103.0 (2026-12-28), alloc::vec::Vec::splice; extracted by tooling/src/rust-extract.py"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: rust
+      since: "1.21.0"
+related: []
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat } from '@/components';
+
+`Vec::splice` — Creates a splicing iterator that replaces the specified range in the vector. This description is derived from the rustdoc JSON import and is not yet verified by a person.
+
+<Signature lang="rust">
+{`pub fn splice<R: RangeBounds<usize>, I: IntoIterator> where A: AllocatorNightly(&mut self, range: R, replace_with: I) -> Splice<<I as >::IntoIter, A>`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: range
+    type: "R"
+    required: true
+    description: Pending verification.
+  - name: replace_with
+    type: "I"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="Splice<<I as >::IntoIter, A>">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/rust/std/vec#Vec.splice" />

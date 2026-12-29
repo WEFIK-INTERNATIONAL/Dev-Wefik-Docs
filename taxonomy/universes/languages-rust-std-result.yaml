@@ -1,0 +1,55 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/rust/std/result"
+declared_by: "wefik-planning"
+declared_on: "2026-12-29"
+
+source:
+  type: source-code
+  id: rustdoc-nightly-core
+  url: "https://doc.rust-lang.org/core/result/enum.Result.html"
+  pinned_ref: "rustdoc JSON, nightly 1.103.0 (2026-12-28), core::result"
+  accessed: "2026-12-29"
+  note: >
+    Entities are the stable public methods of core::result::Result<T, E> as reported by rustdoc
+    JSON (--output-format json --edition 2024, nightly 1.103.0). Unstable methods are excluded.
+    The Result enum itself and its variants (Ok, Err) are listed here as context but do not each
+    get a method page. Existence and stability versions were checked by tooling/src/rust-extract.py
+    against the core.json produced by that run.
+
+universe_size: 32
+
+entities:
+  - { name: "Result.and",                   kind: method, tranche: 1 }
+  - { name: "Result.and_then",              kind: method, tranche: 1 }
+  - { name: "Result.as_deref",              kind: method, tranche: 2 }
+  - { name: "Result.as_deref_mut",          kind: method, tranche: 2 }
+  - { name: "Result.as_mut",                kind: method, tranche: 1 }
+  - { name: "Result.as_ref",                kind: method, tranche: 1 }
+  - { name: "Result.err",                   kind: method, tranche: 1 }
+  - { name: "Result.expect",                kind: method, tranche: 1 }
+  - { name: "Result.expect_err",            kind: method, tranche: 1 }
+  - { name: "Result.inspect",               kind: method, tranche: 2 }
+  - { name: "Result.inspect_err",           kind: method, tranche: 2 }
+  - { name: "Result.is_err",                kind: method, tranche: 1 }
+  - { name: "Result.is_err_and",            kind: method, tranche: 2 }
+  - { name: "Result.is_ok",                 kind: method, tranche: 1 }
+  - { name: "Result.is_ok_and",             kind: method, tranche: 2 }
+  - { name: "Result.iter",                  kind: method, tranche: 1 }
+  - { name: "Result.iter_mut",              kind: method, tranche: 1 }
+  - { name: "Result.map",                   kind: method, tranche: 1 }
+  - { name: "Result.map_err",               kind: method, tranche: 1 }
+  - { name: "Result.map_or",                kind: method, tranche: 2 }
+  - { name: "Result.map_or_else",           kind: method, tranche: 2 }
+  - { name: "Result.ok",                    kind: method, tranche: 1 }
+  - { name: "Result.or",                    kind: method, tranche: 1 }
+  - { name: "Result.or_else",               kind: method, tranche: 1 }
+  - { name: "Result.transpose",             kind: method, tranche: 2 }
+  - { name: "Result.unwrap",                kind: method, tranche: 1 }
+  - { name: "Result.unwrap_err",            kind: method, tranche: 1 }
+  - { name: "Result.unwrap_err_unchecked",  kind: method, tranche: 2 }
+  - { name: "Result.unwrap_or",             kind: method, tranche: 1 }
+  - { name: "Result.unwrap_or_default",     kind: method, tranche: 1 }
+  - { name: "Result.unwrap_or_else",        kind: method, tranche: 1 }
+  - { name: "Result.unwrap_unchecked",      kind: method, tranche: 2 }

@@ -3,19 +3,33 @@
 Rust std reference extractor.
 
 Reads rustdoc JSON (nightly, --output-format json) and writes .mdx reference
-pages for std::option::Option methods.
+pages for a chosen std type's methods.
 
-Usage:
+Usage (option — default):
     python3 tooling/src/rust-extract.py \\
         --json /path/to/core.json \\
         --out content/reference/languages/rust/std/option \\
         --date 2026-12-29 \\
         --handle wefik-planning
 
+Usage (result):
+    python3 tooling/src/rust-extract.py \\
+        --json /path/to/core.json \\
+        --out content/reference/languages/rust/std/result \\
+        --crate core --module result --type Result \\
+        --date 2026-12-29 --handle wefik-planning
+
+Usage (vec — requires alloc.json):
+    python3 tooling/src/rust-extract.py \\
+        --json /path/to/alloc.json \\
+        --out content/reference/languages/rust/std/vec \\
+        --crate alloc --module vec --type Vec \\
+        --date 2026-12-29 --handle wefik-planning
+
 The JSON must be produced by:
     rustdoc +nightly -Z unstable-options --output-format json \\
-        --edition 2024 --crate-name core --crate-type lib \\
-        $RUSTUP_HOME/toolchains/nightly-*/lib/rustlib/src/rust/library/core/src/lib.rs
+        --edition 2024 --crate-name <crate> --crate-type lib \\
+        $RUSTUP_HOME/toolchains/nightly-*/lib/rustlib/src/rust/library/<crate>/src/lib.rs
 
 No facts are invented: every signature, since-version and existence fact
 comes directly from the JSON. Items absent from or unstable in the JSON are
@@ -319,7 +333,10 @@ def q(s: str) -> str:
     return json.dumps(s)
 
 
-def make_mdx(item: dict, path_info: dict, handle: str, date: str) -> str:
+def make_mdx(item: dict, path_info: dict, handle: str, date: str,
+             type_name: str = "Option", module: str = "option",
+             crate: str = "core", nightly_version: str = "1.103.0",
+             nightly_date: str = "2026-12-28") -> str:
     name = item.get("name", "?")
     stab = item.get("stability", {})
     level = stab.get("level", {})
@@ -329,20 +346,15 @@ def make_mdx(item: dict, path_info: dict, handle: str, date: str) -> str:
 
     sig_str, param_list = build_signature(item)
 
-    # Build entity ID
-    entity = f"Option.{name}"
-    full_entity = f"languages/rust/std/option#{entity}"
+    # Build entity ID using the type name
+    entity = f"{type_name}.{name}"
+    full_entity = f"languages/rust/std/{module}#{entity}"
 
     # Build slug
     slug = name.replace("_", "-")
 
     # Title
-    title_prefix = ""
-    if is_unsafe:
-        title_prefix = "unsafe "
-    elif is_const:
-        title_prefix = "const "
-    title = f"Option::{name}()"
+    title = f"{type_name}::{name}()"
 
     # Summary
     docs = item.get("docs") or ""
@@ -365,7 +377,7 @@ def make_mdx(item: dict, path_info: dict, handle: str, date: str) -> str:
     if len(first_sentence) > 200:
         first_sentence = first_sentence[:197] + "..."
     if not first_sentence or len(first_sentence) < 10:
-        first_sentence = f"Method on `Option` — signature imported from rustdoc JSON; description pending verification."
+        first_sentence = f"Method on `{type_name}` — signature imported from rustdoc JSON; description pending verification."
 
     # Compat block
     compat_lines = ["compat:"]
@@ -393,22 +405,28 @@ def make_mdx(item: dict, path_info: dict, handle: str, date: str) -> str:
     return_type = render_type(output) if output else "()"
 
     # Lead paragraph
-    lead = f"`Option::{name}` — {first_sentence.rstrip('.')}. This description is derived from the rustdoc JSON import and is not yet verified by a person."
+    lead = f"`{type_name}::{name}` — {first_sentence.rstrip('.')}. This description is derived from the rustdoc JSON import and is not yet verified by a person."
     if lead.count(first_sentence.rstrip('.')) > 1:
-        lead = f"`Option::{name}` — description pending verification."
+        lead = f"`{type_name}::{name}` — description pending verification."
+
+    # Source URL for this module
+    source_url = f"https://doc.rust-lang.org/{crate}/{module}/enum.{type_name}.html"
+    # For Vec, the URL uses struct not enum
+    if type_name == "Vec":
+        source_url = f"https://doc.rust-lang.org/{crate}/{module}/struct.{type_name}.html"
 
     frontmatter = "\n".join([
         "---",
         DRAFT_BANNER,
         "",
         'schema_version: "1.0.0"',
-        f'id: "reference/languages/rust/std/option/{slug}"',
+        f'id: "reference/languages/rust/std/{module}/{slug}"',
         "type: reference",
         f"title: {q(title)}",
         f"summary: {q(first_sentence)}",
         f'slug: "{slug}"',
         "domain: languages",
-        'topic: "rust/std/option"',
+        f'topic: "rust/std/{module}"',
         "entities:",
         f'  - "{full_entity}"',
         "tags: []",
@@ -422,8 +440,8 @@ def make_mdx(item: dict, path_info: dict, handle: str, date: str) -> str:
         "sources:",
         "  - type: source-code",
         '    id: "rustdoc-nightly-core"',
-        '    url: "https://doc.rust-lang.org/core/option/enum.Option.html"',
-        f'    pinned_ref: "rustdoc JSON nightly 1.103.0 (2026-12-28), core::option::Option::{name}; extracted by tooling/src/rust-extract.py"',
+        f'    url: "{source_url}"',
+        f'    pinned_ref: "rustdoc JSON nightly {nightly_version} ({nightly_date}), {crate}::{module}::{type_name}::{name}; extracted by tooling/src/rust-extract.py"',
         f'    accessed: "{date}"',
         compat_block,
         "related: []",
@@ -475,10 +493,15 @@ def make_mdx(item: dict, path_info: dict, handle: str, date: str) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--json", required=True, help="Path to core.json from rustdoc")
+    ap.add_argument("--json", required=True, help="Path to <crate>.json from rustdoc")
     ap.add_argument("--out", required=True, help="Output directory for .mdx files")
     ap.add_argument("--date", default="2026-12-29", help="ISO date for created/updated/accessed")
     ap.add_argument("--handle", default="wefik-planning", help="Contributor handle")
+    ap.add_argument("--crate", default="core", help="Crate name in paths[] (default: core)")
+    ap.add_argument("--module", default="option", help="Module name in paths[] (default: option)")
+    ap.add_argument("--type", dest="type_name", default="Option", help="Type name in paths[] (default: Option)")
+    ap.add_argument("--nightly-version", default="1.103.0", help="Nightly version for pinned_ref")
+    ap.add_argument("--nightly-date", default="2026-12-28", help="Nightly build date for pinned_ref")
     ap.add_argument("--dry-run", action="store_true", help="Print filenames only, write nothing")
     args = ap.parse_args()
 
@@ -488,7 +511,7 @@ def main() -> None:
     index = data["index"]
     paths = data.get("paths", {})
 
-    # Collect stable Option functions from core::option::Option
+    # Collect stable methods for the specified crate::module::Type
     methods: list[tuple[str, dict, dict]] = []
     for oid, path_info in paths.items():
         if not isinstance(path_info, dict):
@@ -496,9 +519,9 @@ def main() -> None:
         path = path_info.get("path", [])
         if (
             len(path) == 4
-            and path[0] == "core"
-            and path[1] == "option"
-            and path[2] == "Option"
+            and path[0] == args.crate
+            and path[1] == args.module
+            and path[2] == args.type_name
             and path_info.get("kind") == "function"
         ):
             item = index.get(oid) or index.get(str(oid))
@@ -510,14 +533,21 @@ def main() -> None:
                 methods.append((path[3], item, path_info))
 
     methods.sort(key=lambda x: x[0])
-    print(f"Found {len(methods)} stable Option methods", file=sys.stderr)
+    print(f"Found {len(methods)} stable {args.type_name} methods", file=sys.stderr)
 
     os.makedirs(args.out, exist_ok=True)
 
     written = 0
     for mname, item, path_info in methods:
         slug = mname.replace("_", "-")
-        mdx = make_mdx(item, path_info, args.handle, args.date)
+        mdx = make_mdx(
+            item, path_info, args.handle, args.date,
+            type_name=args.type_name,
+            module=args.module,
+            crate=args.crate,
+            nightly_version=args.nightly_version,
+            nightly_date=args.nightly_date,
+        )
         outpath = os.path.join(args.out, f"{slug}.mdx")
         if args.dry_run:
             print(outpath)
