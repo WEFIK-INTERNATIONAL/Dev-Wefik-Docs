@@ -83,6 +83,20 @@ It takes no arguments. It returns a `Promise<void>`. This description is derived
 Pending verification.
 </Returns>
 
+
+
+## Examples
+
+<Example verify="run" target="node@22" title="Verified by execution">
+```js
+console.log(await (Promise.resolve()));
+```
+
+```
+undefined
+```
+</Example>
+
 ## Compatibility
 
 <Compat entity="languages/javascript/builtins/promise#resolve" />

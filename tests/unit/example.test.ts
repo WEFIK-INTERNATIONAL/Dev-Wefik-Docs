@@ -85,10 +85,13 @@ test('jsExample executes a String prototype method and records the real output',
   assert.equal(example!.output, 'false');
 });
 
-test('jsExample rejects a Promise prototype result that is non-deterministic', () => {
-  // Promise.prototype.then returns a pending Promise; cleanJs should reject it
+test('jsExample resolves a Promise prototype method via async fallback', () => {
+  // Promise.prototype.then returns a pending Promise synchronously (cleanJs rejects it),
+  // but the async fallback awaits the result and records the resolved value.
   const example = jsExample('Promise', 'prototype.then');
-  assert.equal(example, null);
+  assert.ok(example, 'expected an example for Promise.prototype.then');
+  assert.equal(example!.expression, 'await (Promise.resolve(42).then())');
+  assert.equal(example!.output, '42');
 });
 
 test('jsExample rejects a callback-requiring method (no candidate can be built)', () => {

@@ -83,6 +83,22 @@ It takes 1 parameter: `regexp`. It returns a `RegExpStringIterator<RegExpExecArr
 Pending verification.
 </Returns>
 
+
+## Examples
+
+<Example verify="run" target="node@22" title="Verified by execution">
+```js
+console.log([...('hello'.matchAll(/l/g))]);
+```
+
+```
+[
+  [ 'l', index: 2, input: 'hello', groups: undefined ],
+  [ 'l', index: 3, input: 'hello', groups: undefined ]
+]
+```
+</Example>
+
 ## Compatibility
 
 <Compat entity="languages/javascript/builtins/string#prototype.matchAll" />
