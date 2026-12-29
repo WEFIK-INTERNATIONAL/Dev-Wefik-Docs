@@ -1,0 +1,75 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/go/stdlib/strconv/appenduint"
+type: reference
+title: "strconv.AppendUint"
+summary: "`strconv.AppendUint` — signature imported from go doc; description is pending verification."
+slug: "appenduint"
+domain: languages
+topic: "go/stdlib/strconv"
+entities:
+  - "languages/go/stdlib/strconv#AppendUint"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: source-code
+    id: "go-stdlib"
+    url: "https://pkg.go.dev/strconv"
+    pinned_ref: "go1.26.8, strconv.AppendUint"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: go
+      since: "1.0"
+      source: "go-stdlib"
+related: []
+contributors:
+  - handle: "wefik-go-extract"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat } from '@/components';
+
+`strconv.AppendUint` — signature and since version are imported from the Go standard library source; description is pending verification by a person.
+
+<Signature lang="go">
+{`func AppendUint(dst []byte, i uint64, base int) []byte`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: dst
+    type: "[]byte"
+    required: true
+    description: Pending verification.
+  - name: i
+    type: "uint64"
+    required: true
+    description: Pending verification.
+  - name: base
+    type: "int"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="[]byte">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/go/stdlib/strconv#AppendUint" />

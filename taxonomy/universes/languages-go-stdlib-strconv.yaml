@@ -1,0 +1,56 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/go/stdlib/strconv"
+declared_by: "wefik-go-extract"
+declared_on: "2026-12-29"
+
+source:
+  type: source-code
+  id: go-stdlib
+  url: "https://pkg.go.dev/strconv"
+  pinned_ref: "go1.26.8, strconv"
+  accessed: "2026-12-29"
+  note: >
+    Every exported function in the strconv package as of go1.26.8, read from
+    `go doc strconv`. Excludes types (NumError) and their methods. Excludes
+    ErrRange and ErrSyntax (vars, not functions). 34 functions total.
+    Verified against `go doc strconv` output on 2026-12-29.
+
+universe_size: 34
+
+entities:
+  - { name: "AppendBool",              kind: function, tranche: 1 }  # go1.0
+  - { name: "AppendFloat",             kind: function, tranche: 1 }  # go1.0
+  - { name: "AppendInt",               kind: function, tranche: 1 }  # go1.0
+  - { name: "AppendQuote",             kind: function, tranche: 2 }  # go1.0
+  - { name: "AppendQuoteRune",         kind: function, tranche: 2 }  # go1.0
+  - { name: "AppendQuoteRuneToASCII",  kind: function, tranche: 2 }  # go1.0
+  - { name: "AppendQuoteRuneToGraphic",kind: function, tranche: 2 }  # go1.6
+  - { name: "AppendQuoteToASCII",      kind: function, tranche: 2 }  # go1.0
+  - { name: "AppendQuoteToGraphic",    kind: function, tranche: 2 }  # go1.6
+  - { name: "AppendUint",              kind: function, tranche: 1 }  # go1.0
+  - { name: "Atoi",                    kind: function, tranche: 1 }  # go1.0
+  - { name: "CanBackquote",            kind: function, tranche: 2 }  # go1.0
+  - { name: "FormatBool",              kind: function, tranche: 1 }  # go1.0
+  - { name: "FormatComplex",           kind: function, tranche: 2 }  # go1.15
+  - { name: "FormatFloat",             kind: function, tranche: 1 }  # go1.0
+  - { name: "FormatInt",               kind: function, tranche: 1 }  # go1.0
+  - { name: "FormatUint",              kind: function, tranche: 1 }  # go1.0
+  - { name: "IsGraphic",               kind: function, tranche: 2 }  # go1.6
+  - { name: "IsPrint",                 kind: function, tranche: 2 }  # go1.0
+  - { name: "Itoa",                    kind: function, tranche: 1 }  # go1.0
+  - { name: "ParseBool",               kind: function, tranche: 1 }  # go1.0
+  - { name: "ParseComplex",            kind: function, tranche: 2 }  # go1.15
+  - { name: "ParseFloat",              kind: function, tranche: 1 }  # go1.0
+  - { name: "ParseInt",                kind: function, tranche: 1 }  # go1.0
+  - { name: "ParseUint",               kind: function, tranche: 1 }  # go1.0
+  - { name: "Quote",                   kind: function, tranche: 1 }  # go1.0
+  - { name: "QuoteRune",               kind: function, tranche: 2 }  # go1.0
+  - { name: "QuoteRuneToASCII",        kind: function, tranche: 2 }  # go1.0
+  - { name: "QuoteRuneToGraphic",      kind: function, tranche: 2 }  # go1.6
+  - { name: "QuoteToASCII",            kind: function, tranche: 2 }  # go1.0
+  - { name: "QuoteToGraphic",          kind: function, tranche: 2 }  # go1.6
+  - { name: "QuotedPrefix",            kind: function, tranche: 2 }  # go1.17
+  - { name: "Unquote",                 kind: function, tranche: 1 }  # go1.0
+  - { name: "UnquoteChar",             kind: function, tranche: 2 }  # go1.0

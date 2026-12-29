@@ -65,6 +65,7 @@ domains:
             topics:
               strings: { name: "strings" }
               errors:  { name: "errors" }
+              strconv: { name: "strconv" }
       rust:
         name: "Rust"
         required_targets: [rust]
