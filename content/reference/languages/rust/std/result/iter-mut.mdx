@@ -1,0 +1,79 @@
+---
+# ╔════════════════════════════════════════════════════════════════════╗
+# ║  DRAFT — SIGNATURES IMPORTED FROM RUSTDOC JSON, NOT YET VERIFIED  ║
+# ║                                                                     ║
+# ║  Signatures, since-versions and existence facts are imported from   ║
+# ║  the rustdoc JSON produced by the nightly Rust toolchain (see the   ║
+# ║  extraction note in sources). Every prose description is pending     ║
+# ║  human verification against the official Rust documentation.         ║
+# ║                                                                      ║
+# ║  Before this page may be published, a human verifier must check the  ║
+# ║  signature against docs.rust-lang.org, confirm the since-version,    ║
+# ║  and set last_verified, verified_against, verified_by and confidence. ║
+# ╚════════════════════════════════════════════════════════════════════╝
+
+schema_version: "1.0.0"
+id: "reference/languages/rust/std/result/iter-mut"
+type: reference
+title: "Result::iter_mut()"
+summary: "Returns a mutable iterator over the possibly contained value"
+slug: "iter-mut"
+domain: languages
+topic: "rust/std/result"
+entities:
+  - "languages/rust/std/result#Result.iter_mut"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: source-code
+    id: "rustdoc-nightly-core"
+    url: "https://doc.rust-lang.org/core/result/enum.Result.html"
+    pinned_ref: "rustdoc JSON nightly 1.103.0 (2026-12-28), core::result::Result::iter_mut; extracted by tooling/src/rust-extract.py"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: rust
+      since: "1.0.0"
+related: []
+contributors:
+  - handle: "wefik-planning"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat } from '@/components';
+
+`Result::iter_mut` — Returns a mutable iterator over the possibly contained value. This description is derived from the rustdoc JSON import and is not yet verified by a person.
+
+<Signature lang="rust">
+{`pub fn iter_mut(&mut self) -> IterMut<T>`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: (none)
+    type: "—"
+    required: false
+    description: This method takes no arguments.
+</Params>
+
+## Return value
+
+<Returns type="IterMut<T>">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/rust/std/result#Result.iter_mut" />

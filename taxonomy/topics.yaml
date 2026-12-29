@@ -73,6 +73,8 @@ domains:
             name: "Standard library"
             topics:
               option: { name: "Option" }
+              result: { name: "Result" }
+              vec:    { name: "Vec" }
       sql:
         name: "SQL"
         required_targets: [postgresql, sqlite, mysql]

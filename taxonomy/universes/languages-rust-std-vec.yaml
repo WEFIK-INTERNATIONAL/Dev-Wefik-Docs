@@ -1,0 +1,57 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/rust/std/vec"
+declared_by: "wefik-planning"
+declared_on: "2026-12-29"
+
+source:
+  type: source-code
+  id: rustdoc-nightly-core
+  url: "https://doc.rust-lang.org/alloc/vec/struct.Vec.html"
+  pinned_ref: "rustdoc JSON, nightly 1.103.0 (2026-12-28), alloc::vec"
+  accessed: "2026-12-29"
+  note: >
+    Entities are the stable public methods of alloc::vec::Vec<T, A> as reported by rustdoc
+    JSON (--output-format json --edition 2024, nightly 1.103.0, alloc crate). Unstable methods
+    are excluded. Existence and stability versions were checked by tooling/src/rust-extract.py
+    against the alloc.json produced by that run.
+
+universe_size: 35
+
+entities:
+  - { name: "Vec.append",                        kind: method, tranche: 1 }
+  - { name: "Vec.as_mut_ptr",                    kind: method, tranche: 2 }
+  - { name: "Vec.as_ptr",                        kind: method, tranche: 2 }
+  - { name: "Vec.capacity",                      kind: method, tranche: 1 }
+  - { name: "Vec.clear",                         kind: method, tranche: 1 }
+  - { name: "Vec.drain",                         kind: method, tranche: 1 }
+  - { name: "Vec.extend_from_slice",             kind: method, tranche: 1 }
+  - { name: "Vec.extend_from_within",            kind: method, tranche: 2 }
+  - { name: "Vec.extract_if",                    kind: method, tranche: 2 }
+  - { name: "Vec.from_parts",                    kind: method, tranche: 2 }
+  - { name: "Vec.from_parts_in",                 kind: method, tranche: 3 }
+  - { name: "Vec.from_raw_parts",                kind: method, tranche: 2 }
+  - { name: "Vec.from_raw_parts_in",             kind: method, tranche: 3 }
+  - { name: "Vec.insert",                        kind: method, tranche: 1 }
+  - { name: "Vec.into_boxed_slice",              kind: method, tranche: 2 }
+  - { name: "Vec.into_flattened",                kind: method, tranche: 2 }
+  - { name: "Vec.into_raw_parts",                kind: method, tranche: 2 }
+  - { name: "Vec.into_raw_parts_with_allocator", kind: method, tranche: 3 }
+  - { name: "Vec.len",                           kind: method, tranche: 1 }
+  - { name: "Vec.new",                           kind: method, tranche: 1 }
+  - { name: "Vec.push",                          kind: method, tranche: 1 }
+  - { name: "Vec.remove",                        kind: method, tranche: 1 }
+  - { name: "Vec.reserve",                       kind: method, tranche: 1 }
+  - { name: "Vec.resize",                        kind: method, tranche: 1 }
+  - { name: "Vec.resize_with",                   kind: method, tranche: 2 }
+  - { name: "Vec.retain_mut",                    kind: method, tranche: 2 }
+  - { name: "Vec.set_len",                       kind: method, tranche: 2 }
+  - { name: "Vec.shrink_to",                     kind: method, tranche: 2 }
+  - { name: "Vec.shrink_to_fit",                 kind: method, tranche: 1 }
+  - { name: "Vec.spare_capacity_mut",            kind: method, tranche: 2 }
+  - { name: "Vec.splice",                        kind: method, tranche: 2 }
+  - { name: "Vec.swap_remove",                   kind: method, tranche: 1 }
+  - { name: "Vec.truncate",                      kind: method, tranche: 1 }
+  - { name: "Vec.try_reserve",                   kind: method, tranche: 2 }
+  - { name: "Vec.with_capacity",                 kind: method, tranche: 1 }
