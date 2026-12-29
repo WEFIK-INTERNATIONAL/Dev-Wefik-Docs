@@ -1,0 +1,88 @@
+---
+schema_version: "1.0.0"
+id: "reference/web-platform/abort/abort-signal/abort"
+type: reference
+title: "AbortSignal.abort() — static"
+summary: "`AbortSignal.abort` — signature and compatibility are imported from source; a verified description is pending."
+slug: "abort"
+domain: web-platform
+topic: "abort/abort-signal"
+entities:
+  - "web-platform/abort/abort-signal#abort"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: spec
+    id: "whatwg"
+    url: "https://dom.spec.whatwg.org/#interface-AbortSignal"
+    pinned_ref: "WHATWG DOM Living Standard, §3.4 (AbortSignal)"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: node
+      since: "15.12.0"
+      source: "bcd"
+    - target: deno
+      since: "1.9"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "93"
+      source: "bcd"
+    - target: firefox
+      since: "88"
+      source: "bcd"
+    - target: safari
+      since: "15"
+      source: "bcd"
+    - target: edge
+      since: "93"
+      source: "bcd"
+    - target: ie
+      since: null
+      source: "bcd"
+related: []
+contributors:
+  - handle: "wefik-generator"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+It takes 1 parameter: `reason` (optional). It returns a `AbortSignal`. This description is derived from the signature, and is not yet verified by a person.
+
+<Signature lang="js">
+{`AbortSignal.abort(reason?: any): AbortSignal`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: reason
+    type: "any"
+    required: false
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="AbortSignal">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="web-platform/abort/abort-signal#abort" />

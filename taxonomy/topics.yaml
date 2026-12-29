@@ -133,17 +133,25 @@ domains:
         required_targets: [chrome, firefox, safari, edge]
         topics:
           event-target: { name: "EventTarget" }
+      abort:
+        name: "Abort"
+        required_targets: [chrome, firefox, safari, edge, node]
+        topics:
+          abort-controller: { name: "AbortController" }
+          abort-signal:     { name: "AbortSignal" }
       fetch:
         name: "Fetch"
         required_targets: [chrome, firefox, safari, edge, node]
         topics:
-          global:  { name: "fetch()" }
-          headers: { name: "Headers" }
+          global:    { name: "fetch()" }
+          headers:   { name: "Headers" }
+          form-data: { name: "FormData" }
       url:
         name: "URL API"
         required_targets: [chrome, firefox, safari, edge, node]
         topics:
-          url: { name: "URL" }
+          url:              { name: "URL" }
+          url-search-params: { name: "URLSearchParams" }
   runtimes:       { name: "Runtimes and engines",    staleness_days: 180, topics: {} }
   frameworks:     { name: "Frameworks and libraries", staleness_days: 90, topics: {} }
   systems:        { name: "Operating systems and low-level", staleness_days: 365, topics: {} }

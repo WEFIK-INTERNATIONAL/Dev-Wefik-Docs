@@ -1,0 +1,92 @@
+---
+schema_version: "1.0.0"
+id: "reference/web-platform/fetch/form-data/append"
+type: reference
+title: "FormData.prototype.append()"
+summary: "`FormData.prototype.append` — signature and compatibility are imported from source; a verified description is pending."
+slug: "append"
+domain: web-platform
+topic: "fetch/form-data"
+entities:
+  - "web-platform/fetch/form-data#prototype.append"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: spec
+    id: "whatwg"
+    url: "https://xhr.spec.whatwg.org/#interface-formdata"
+    pinned_ref: "WHATWG XHR Living Standard, §6 (FormData)"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: node
+      since: "18.0.0"
+      source: "bcd"
+    - target: deno
+      since: "1.0"
+      source: "bcd"
+    - target: bun
+      since: "1.0.0"
+      source: "bcd"
+    - target: chrome
+      since: "5"
+      source: "bcd"
+    - target: firefox
+      since: "4"
+      source: "bcd"
+    - target: safari
+      since: "5"
+      source: "bcd"
+    - target: edge
+      since: "12"
+      source: "bcd"
+    - target: ie
+      since: "10"
+      source: "bcd"
+related: []
+contributors:
+  - handle: "wefik-generator"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+It takes 2 parameters: `name`, `value`. It returns a `void`. This description is derived from the signature, and is not yet verified by a person.
+
+<Signature lang="js">
+{`FormData.prototype.append(name: string, value: string | Blob): void`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: name
+    type: "string"
+    required: true
+    description: Pending verification.
+  - name: value
+    type: "string | Blob"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="void">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="web-platform/fetch/form-data#prototype.append" />
