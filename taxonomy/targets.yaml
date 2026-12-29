@@ -40,6 +40,14 @@ targets:
     supported: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     upstream: "https://endoflife.date/api/python.json"
 
+  go:
+    name: "Go"
+    category: language
+    version_scheme: numeric-dotted
+    current: "1.26"
+    supported: ["1.21", "1.22", "1.23", "1.24", "1.25", "1.26"]
+    upstream: "https://endoflife.date/api/go.json"
+
   http-spec:
     name: "HTTP"
     category: spec

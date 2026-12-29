@@ -1,0 +1,28 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/go/stdlib/errors"
+declared_by: "wefik-go-extract"
+declared_on: "2026-12-29"
+
+source:
+  type: source-code
+  id: go-stdlib
+  url: "https://pkg.go.dev/errors"
+  pinned_ref: "go1.26.8, errors"
+  accessed: "2026-12-29"
+  note: >
+    Every exported function in the errors package as of go1.26.8, read from
+    `go doc errors`. Excludes ErrUnsupported (a var, not a function) and the
+    errors.As/Is/Unwrap behaviour interfaces (not exported symbols in this sense).
+    Verified against `go doc errors` output on 2026-12-29.
+
+universe_size: 6
+
+entities:
+  - { name: "As",     kind: function, tranche: 1 }  # go1.13
+  - { name: "AsType", kind: function, tranche: 2 }  # go1.26 (generic)
+  - { name: "Is",     kind: function, tranche: 1 }  # go1.13
+  - { name: "Join",   kind: function, tranche: 1 }  # go1.20
+  - { name: "New",    kind: function, tranche: 1 }  # go1.0
+  - { name: "Unwrap", kind: function, tranche: 2 }  # go1.13

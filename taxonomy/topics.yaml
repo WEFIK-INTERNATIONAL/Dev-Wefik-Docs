@@ -56,6 +56,15 @@ domains:
           builtins:   { name: "Built-in functions and types" }
           syntax:     { name: "Syntax and semantics" }
           typing:     { name: "Type hints" }
+      go:
+        name: "Go"
+        required_targets: [go]
+        topics:
+          stdlib:
+            name: "Standard library"
+            topics:
+              strings: { name: "strings" }
+              errors:  { name: "errors" }
       sql:
         name: "SQL"
         required_targets: [postgresql, sqlite, mysql]
