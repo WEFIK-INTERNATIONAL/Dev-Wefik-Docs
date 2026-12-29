@@ -56,6 +56,14 @@ domains:
           builtins:   { name: "Built-in functions and types" }
           syntax:     { name: "Syntax and semantics" }
           typing:     { name: "Type hints" }
+      rust:
+        name: "Rust"
+        required_targets: [rust]
+        topics:
+          std:
+            name: "Standard library"
+            topics:
+              option: { name: "Option" }
       sql:
         name: "SQL"
         required_targets: [postgresql, sqlite, mysql]

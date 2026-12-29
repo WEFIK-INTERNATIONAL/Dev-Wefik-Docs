@@ -1,0 +1,70 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/rust/std/option"
+declared_by: "wefik-planning"
+declared_on: "2026-12-29"
+
+source:
+  type: source-code
+  id: rustdoc-nightly-core
+  url: "https://doc.rust-lang.org/core/option/enum.Option.html"
+  pinned_ref: "rustdoc JSON, nightly 1.103.0 (2026-12-28), core::option"
+  accessed: "2026-12-29"
+  note: >
+    Entities are the stable public methods of core::option::Option<T> as reported by rustdoc
+    JSON (--output-format json --edition 2024, nightly 1.103.0). Unstable methods (zip_with,
+    into_flat_iter, into_iter, product, sum) are excluded. The Option enum itself and its
+    variants (Some, None) are listed here as context but do not each get a method page.
+    Existence and stability versions were checked by tooling/src/rust-extract.py against the
+    core.json produced by that run.
+
+universe_size: 41
+
+entities:
+  - { name: "Option.and",                   kind: method, tranche: 1 }
+  - { name: "Option.and_then",              kind: method, tranche: 1 }
+  - { name: "Option.as_deref",              kind: method, tranche: 2 }
+  - { name: "Option.as_deref_mut",          kind: method, tranche: 2 }
+  - { name: "Option.as_mut",                kind: method, tranche: 1 }
+  - { name: "Option.as_mut_slice",          kind: method, tranche: 2 }
+  - { name: "Option.as_pin_mut",            kind: method, tranche: 3 }
+  - { name: "Option.as_pin_ref",            kind: method, tranche: 3 }
+  - { name: "Option.as_ref",                kind: method, tranche: 1 }
+  - { name: "Option.as_slice",              kind: method, tranche: 2 }
+  - { name: "Option.expect",                kind: method, tranche: 1 }
+  - { name: "Option.filter",                kind: method, tranche: 1 }
+  - { name: "Option.flatten",               kind: method, tranche: 1 }
+  - { name: "Option.get_or_insert",         kind: method, tranche: 2 }
+  - { name: "Option.get_or_insert_default", kind: method, tranche: 2 }
+  - { name: "Option.get_or_insert_with",    kind: method, tranche: 2 }
+  - { name: "Option.insert",                kind: method, tranche: 2 }
+  - { name: "Option.inspect",               kind: method, tranche: 2 }
+  - { name: "Option.is_none",               kind: method, tranche: 1 }
+  - { name: "Option.is_none_or",            kind: method, tranche: 2 }
+  - { name: "Option.is_some",               kind: method, tranche: 1 }
+  - { name: "Option.is_some_and",           kind: method, tranche: 2 }
+  - { name: "Option.iter",                  kind: method, tranche: 1 }
+  - { name: "Option.iter_mut",              kind: method, tranche: 1 }
+  - { name: "Option.map",                   kind: method, tranche: 1 }
+  - { name: "Option.map_or",                kind: method, tranche: 1 }
+  - { name: "Option.map_or_else",           kind: method, tranche: 1 }
+  - { name: "Option.ok_or",                 kind: method, tranche: 1 }
+  - { name: "Option.ok_or_else",            kind: method, tranche: 1 }
+  - { name: "Option.or",                    kind: method, tranche: 1 }
+  - { name: "Option.or_else",               kind: method, tranche: 1 }
+  - { name: "Option.replace",               kind: method, tranche: 2 }
+  - { name: "Option.take",                  kind: method, tranche: 1 }
+  - { name: "Option.transpose",             kind: method, tranche: 2 }
+  - { name: "Option.unwrap",                kind: method, tranche: 1 }
+  - { name: "Option.unwrap_or",             kind: method, tranche: 1 }
+  - { name: "Option.unwrap_or_default",     kind: method, tranche: 1 }
+  - { name: "Option.unwrap_or_else",        kind: method, tranche: 1 }
+  - { name: "Option.unwrap_unchecked",      kind: method, tranche: 2 }
+  - { name: "Option.xor",                   kind: method, tranche: 2 }
+  - { name: "Option.zip",                   kind: method, tranche: 2 }
+
+# DRAFT TRANCHES. The domain owner decides:
+#   1 — called in ordinary application code
+#   2 — useful combinator, less often needed
+#   3 — specialist use (Pin, raw slice views)

@@ -439,6 +439,33 @@ sources:
       confirm that, and that the licence text is served with the files, as
       public/licences/ does for Inter.
 
+  rustdoc-nightly-core:
+    name: "Rust standard library (core crate, nightly rustdoc JSON)"
+    publisher: "The Rust Project Developers"
+    url: "https://doc.rust-lang.org/core/"
+    licence_url: "https://github.com/rust-lang/rust/blob/master/LICENSE-MIT"
+    type: source-code
+    licence_claimed: "MIT OR Apache-2.0"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: C
+    permitted_use: [data]
+    attribution_required: null
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: toolchain-version }
+    notes: >
+      The Rust standard library core crate. We import only structured data
+      (function signatures, parameter names, return types, stability since-
+      versions) from the rustdoc JSON output — not documentation prose.
+      Mode C because we extract machine-readable facts (the JSON), not text.
+      REVIEWER: confirm MIT OR Apache-2.0 at
+      https://github.com/rust-lang/rust/blob/master/COPYRIGHT
+      and that the licence covers the rustdoc JSON output format and not
+      only the compiled library. The Rust Reference explicitly permits
+      reproduction of documentation under those two licences.
+
 # ── Review ───────────────────────────────────────────────────────────
 # Once an entry reaches licence_verified: true it is re-verified annually
 # and verified_on is refreshed. Upstream licences do change; a source that

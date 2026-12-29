@@ -40,6 +40,14 @@ targets:
     supported: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     upstream: "https://endoflife.date/api/python.json"
 
+  rust:
+    name: "Rust"
+    category: language
+    version_scheme: semver
+    current: "1.84.0"
+    supported: ["1.56.0", "1.65.0", "1.70.0", "1.75.0", "1.80.0", "1.84.0"]
+    upstream: "https://blog.rust-lang.org/"
+
   http-spec:
     name: "HTTP"
     category: spec
