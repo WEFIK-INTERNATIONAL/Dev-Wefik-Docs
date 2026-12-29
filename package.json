@@ -13,7 +13,7 @@
   },
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 WEFIK_ENV=preview astro dev",
-    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build && wefik links --internal && wefik budget",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build && wefik links --internal && wefik budget && wefik published",
     "build:preview": "WEFIK_ENV=preview pnpm run build",
     "serve": "wefik serve",
     "validate": "wefik validate && wefik taxonomy check && wefik sources check && wefik licence check",

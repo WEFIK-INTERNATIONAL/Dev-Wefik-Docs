@@ -1,8 +1,8 @@
 ---
 import { t } from '@/i18n/en.ts';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { corpus, coverage, pagesUnder } from '@/lib/data.ts';
-const domains = [...corpus().vocab.domains.values()];
+import { corpus, coverage, isBuiltCategory, pagesUnder } from '@/lib/data.ts';
+const domains = [...corpus().vocab.domains.values()].filter((domain) => isBuiltCategory(domain.id));
 const cov = [...corpus().vocab.universes.keys()].reduce(
   (sum, key) => {
     const c = coverage(key)!;

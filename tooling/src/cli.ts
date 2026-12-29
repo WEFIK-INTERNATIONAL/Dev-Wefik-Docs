@@ -1,5 +1,5 @@
 /** The `wefik` command. See tooling/README.md for commands, codes and exit statuses. */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -7,7 +7,7 @@ import { joinParts } from './assemble.ts';
 import { checkBudget, countFiles, FILES_PER_PROJECT, OFFLINE_LIMIT, weighOffline } from './budget.ts';
 import { verifyExamples } from './examples.ts';
 import { gradePage } from './grade/grade.ts';
-import { loadCorpus } from './lib/corpus.ts';
+import { isPublic, loadCorpus } from './lib/corpus.ts';
 import { ConfigError, findRoot } from './lib/root.ts';
 import { checkBuiltLinks, checkExternalLinks, checkMarkdownLinks } from './links.ts';
 import { scaffold } from './new.ts';
@@ -30,6 +30,8 @@ const HELP = `Usage: wefik <command>
   signature [topic]                extract real signatures (inspect / TypeScript lib)
   example [topic]                  generate and execute examples, recording real output
   publishable                      dry run: pages whose facts re-derive (ADR-0016 machine tier)
+  published                        gate: a production build must have >=1 published content page
+  publish [--write] [--undo]       move machine-ready, licence-cleared pages draft -> published
   budget                           payload budgets and file count on dist/
   assemble <directory>...          join builds of parts of the site into dist/
   grade [--explain] [page-id]      quality grade, and what each page still needs
@@ -51,6 +53,8 @@ const { values: flags, positionals } = parseArgs({
     port: { type: 'string' },
     check: { type: 'boolean' },
     data: { type: 'string' },
+    write: { type: 'boolean' },
+    undo: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
   },
 });
@@ -225,6 +229,55 @@ async function main(): Promise<number> {
       }
       console.log(`Not yet machine-ready: ${blocked.length}`);
       for (const [reason, n] of [...reasons].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${reason}`);
+      return 0;
+    }
+    case 'published': {
+      const { emptySiteGate } = await import('./publish.ts');
+      const preview = process.env.WEFIK_ENV === 'preview';
+      const g = emptySiteGate(loadCorpus(root), preview);
+      console.log(`\n${g.publishedContent} published content pages, ${g.draftsExcluded} drafts excluded (${preview ? 'preview — drafts included by design' : 'production'} build).`);
+      if (g.ok) return 0;
+      console.log(`\nFAIL  a production build with no published content page ships a hollow site: 'pnpm build' excludes drafts, so this would ship ${g.draftsExcluded} content pages as nothing and leave only empty category shells. Publish content with 'pnpm wefik publish', or have a person clear a licence (tooling/runbooks/licence-review.md). Preview builds ('pnpm build:preview') are exempt.`);
+      if (process.env.GITHUB_ACTIONS) console.log(`::error title=empty site::production build has 0 published content pages, ${g.draftsExcluded} drafts excluded`);
+      return 1;
+    }
+    case 'publish': {
+      const corpus = loadCorpus(root);
+      const abs = (f: string) => (existsSync(f) ? f : join(root, f));
+      const { planPublish, publishText, unpublishText } = await import('./publish.ts');
+      if (flags.undo) {
+        const pages = corpus.pages.filter((p) => isPublic(p.data.status) && p.data.verified_by === 'wefik-machine-tier');
+        let n = 0;
+        for (const page of pages) {
+          const text = readFileSync(abs(page.file), 'utf8');
+          const out = unpublishText(text);
+          if (out !== text && flags.write) writeFileSync(abs(page.file), out);
+          if (out !== text) n += 1;
+        }
+        console.log(`${flags.write ? 'Reverted' : 'Would revert'} ${n} machine-published page(s) to draft${flags.write ? '' : ' (add --write to apply)'}.`);
+        return 0;
+      }
+      const { machineReadiness } = await import('./publishable.ts');
+      const { ready } = machineReadiness(corpus);
+      const plan = planPublish(corpus, ready);
+      console.log(`\nMachine-ready (ADR-0016): ${ready.length}. Licence-cleared, publishable now: ${plan.publish.length}. Held by the licence gate: ${plan.refused.length}.`);
+      const shown = plan.refused.slice(0, 15);
+      for (const r of shown) console.log(`  refused  ${repoPath(root, r.file)}\n           ${r.reason}`);
+      if (plan.refused.length > shown.length) console.log(`  … and ${plan.refused.length - shown.length} more held back the same way`);
+      if (!flags.write) {
+        console.log(`\nDry run (default). Re-run with --write to publish the ${plan.publish.length} licence-cleared page(s); reverse any machine publish with 'pnpm wefik publish --undo --write'.`);
+        return 0;
+      }
+      let n = 0;
+      for (const file of plan.publish) {
+        const page = corpus.pages.find((p) => p.file === file)!;
+        const text = readFileSync(abs(file), 'utf8');
+        // The attestation is the extraction's OWN recorded run date, never a bare today (TODO: lift the
+        // pinned source versions out of each page's sources[].pinned_ref into verified_against).
+        const out = publishText(text, { last_verified: String(page.data.updated ?? page.data.created), verified_against: [], verified_by: 'wefik-machine-tier' });
+        if (out !== text) { writeFileSync(abs(file), out); n += 1; }
+      }
+      console.log(`\nPublished ${n} page(s) as machine-verified facts (prose stays unverified, ADR-0016). Reverse with 'pnpm wefik publish --undo --write'.`);
       return 0;
     }
     case 'budget': {

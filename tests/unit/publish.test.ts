@@ -1,0 +1,107 @@
+/**
+ * Two publication guards.
+ *
+ * `emptySiteGate` — the production build must refuse to ship a site with zero published content pages,
+ * because `pnpm build` excludes drafts and a hollow build looks exactly like a working one (it is the bug
+ * that hid the empty site through many green merges). Preview builds are exempt: drafts are the point.
+ *
+ * `planPublish` — moving a page from draft to published must REFUSE, naming the source, when the page
+ * cites a reproduction-mode source whose licence a person has not verified. It must never be the thing
+ * that bypasses the licence gate. This refusal is the test that matters most.
+ */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { emptySiteGate, planPublish, publishText, unpublishText } from '../../tooling/src/publish.ts';
+import type { Source } from '../../tooling/src/lib/vocab.ts';
+
+const page = (type: string, status: string) => ({ data: { type, status } });
+
+test('a production build with no published content page is refused, counting the excluded drafts', () => {
+  const corpus = { pages: [page('reference', 'draft'), page('reference', 'draft'), page('guide', 'draft')] };
+  const g = emptySiteGate(corpus, false);
+  assert.equal(g.publishedContent, 0);
+  assert.equal(g.draftsExcluded, 3);
+  assert.equal(g.ok, false);
+  assert.match(g.message, /0 published/);
+  assert.match(g.message, /3 draft/);
+});
+
+test('a preview build with only drafts is allowed — drafts are the point there', () => {
+  const corpus = { pages: [page('reference', 'draft')] };
+  assert.equal(emptySiteGate(corpus, true).ok, true);
+});
+
+test('one published content page is enough to pass the production gate', () => {
+  const corpus = { pages: [page('reference', 'published'), page('reference', 'draft')] };
+  const g = emptySiteGate(corpus, false);
+  assert.equal(g.publishedContent, 1);
+  assert.equal(g.ok, true);
+});
+
+test('published non-content pages (a bare category shell) do not count as content', () => {
+  const corpus = { pages: [page('site', 'published'), page('reference', 'draft')] };
+  assert.equal(emptySiteGate(corpus, false).ok, false);
+});
+
+const src = (mode: Source['mode'], licence_verified: boolean): Source => ({
+  id: 'x', name: '', publisher: '', url: '', type: '', licence_claimed: '',
+  licence_verified, verified_by: null, verified_on: null, mode,
+  permitted_use: [], attribution_required: null, attribution_text: null, share_alike: null,
+});
+
+const pubCorpus = {
+  vocab: { sources: new Map<string, Source>([
+    ['bcd', src('C', false)],       // reproduction, licence NOT verified -> blocks
+    ['go-stdlib', src('A', false)], // Mode A citation -> exempt, never blocks
+    ['mdn', src('B', true)],        // reproduction, already verified -> does not block
+  ]) },
+  pages: [
+    { file: 'js.mdx', data: { status: 'draft', sources: [{ id: 'go-stdlib' }], compat: { targets: [{ source: 'bcd' }] } } },
+    { file: 'go.mdx', data: { status: 'draft', sources: [{ id: 'go-stdlib' }], compat: { targets: [{ source: 'go-stdlib' }] } } },
+    { file: 'ok.mdx', data: { status: 'draft', sources: [{ id: 'mdn' }], compat: { targets: [] } } },
+  ],
+};
+
+test('REFUSAL: a machine-ready page citing an unverified reproduction source is NOT published, and the source is named', () => {
+  const plan = planPublish(pubCorpus, ['js.mdx', 'go.mdx', 'ok.mdx']);
+  const refusedJs = plan.refused.find((r) => r.file === 'js.mdx');
+  assert.ok(refusedJs, 'js.mdx cites unverified bcd and must be refused');
+  assert.match(refusedJs!.reason, /bcd/);
+  assert.equal(plan.publish.includes('js.mdx'), false);
+});
+
+test('a page citing only a Mode A (exempt) source, or an already-verified source, IS published', () => {
+  const plan = planPublish(pubCorpus, ['js.mdx', 'go.mdx', 'ok.mdx']);
+  assert.ok(plan.publish.includes('go.mdx'), 'go-stdlib is Mode A, licence-exempt');
+  assert.ok(plan.publish.includes('ok.mdx'), 'mdn is already licence_verified');
+});
+
+test('planPublish only considers the machine-ready files it is given', () => {
+  const plan = planPublish(pubCorpus, ['ok.mdx']);
+  assert.deepEqual(plan.publish, ['ok.mdx']);
+  assert.deepEqual(plan.refused, []);
+});
+
+const draftPage = [
+  '---', 'status: draft', 'last_verified: null', 'verified_against: []', 'verified_by: null',
+  'confidence: unverified', '---', '', 'body',
+].join('\n');
+const at = { last_verified: '2026-12-29', verified_against: ['go@1.26.8'], verified_by: 'wefik-go-extract' };
+
+test('publishText flips to published and records the attestation, leaving confidence untouched', () => {
+  const out = publishText(draftPage, at);
+  assert.match(out, /^status: published$/m);
+  assert.match(out, /^last_verified: "2026-12-29"$/m);
+  assert.match(out, /verified_against:\n {2}- "go@1\.26\.8"/);
+  assert.match(out, /^verified_by: "wefik-go-extract"$/m);
+  assert.match(out, /^confidence: unverified$/m); // untouched: machine covers facts, not prose
+});
+
+test('unpublishText reverses publishText exactly (reversible)', () => {
+  assert.equal(unpublishText(publishText(draftPage, at)), draftPage);
+});
+
+test('publishText never re-stamps a page that is already published', () => {
+  const once = publishText(draftPage, at);
+  assert.equal(publishText(once, { last_verified: '2099-01-01', verified_against: ['x@9'], verified_by: 'z' }), once);
+});

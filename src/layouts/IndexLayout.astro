@@ -3,8 +3,8 @@
 import Breadcrumb from '@/components/page/Breadcrumb.astro';
 import TopicTree from '@/components/site/TopicTree.astro';
 import { t } from '@/i18n/en.ts';
-import { corpus, coverage, pagesUnder, topicKey, trail, type Page } from '@/lib/data.ts';
-import { REPO } from '@/lib/site.ts';
+import { corpus, coverage, isBuiltCategory, pagesUnder, topicKey, trail, type Page } from '@/lib/data.ts';
+import { PREVIEW, REPO } from '@/lib/site.ts';
 import BaseLayout from './BaseLayout.astro';
 interface Props {
   domain: string;
@@ -22,12 +22,14 @@ const children = topic ? topic.children : domain.topics;
 const crumbs = trail(id, path).slice(0, -1);
 const covered = topic && !children.length ? coverage(key) : undefined;
 const own = pagesUnder(key).filter((page) => topicKey(page) === key);
+// Only sub-topics that the build actually renders a page under — never a link to an empty category.
+const builtChildren = children.filter((child) => isBuiltCategory(`${id}/${child}`));
 const description = topic ? `${crumbs.map((crumb) => crumb.name).join(', ')}: ${name}` : (domain.description ?? domain.name);
 const request = `${REPO}/issues/new?template=content-request.yml&subject=${encodeURIComponent(name)}`;
 const byType = (pages: Page[]) => Object.keys(t.types).flatMap((type) => pages.filter((page) => page.data.type === type));
 ---
 
-<BaseLayout title={name} description={description} url={url} hasMenu>
+<BaseLayout title={name} description={description} url={url} noindex={PREVIEW || !isBuiltCategory(key)} hasMenu>
   <div class="page page-full">
     <div id="site-menu" class="menu" popover>
       <nav aria-label={t.topics}>
@@ -53,15 +55,15 @@ const byType = (pages: Page[]) => Object.keys(t.types).flatMap((type) => pages.f
           ))}
         </ul>
       )}
-      {children.length > 0 && (
+      {builtChildren.length > 0 && (
         <ul class="topic-list">
-          {children.map((child) => {
+          {builtChildren.map((child) => {
             const count = pagesUnder(`${id}/${child}`).length;
             return <li><a href={`/${id}/${child}/`}>{topics.get(`${id}/${child}`)!.name}</a> <span class="meta">{count ? t.pageCount(count) : t.noPages}</span></li>;
           })}
         </ul>
       )}
-      {own.length === 0 && children.length === 0 && <p>{t.noPagesHere} <a href={request}>{t.requestPage}</a>.</p>}
+      {own.length === 0 && builtChildren.length === 0 && <p>{t.noPagesHere} <a href={request}>{t.requestPage}</a>.</p>}
     </main>
   </div>
 </BaseLayout>

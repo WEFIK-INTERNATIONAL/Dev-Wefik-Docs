@@ -1,7 +1,7 @@
 ---
 /** One level of the topic tree. Opens the branch the reader is in; <details> needs no script. */
 import { t } from '@/i18n/en.ts';
-import { corpus, topicKey, visiblePages } from '@/lib/data.ts';
+import { corpus, isBuiltCategory, topicKey, visiblePages } from '@/lib/data.ts';
 interface Props {
   /** Topic keys, `{domain}/{path}`. */
   keys: string[];
@@ -9,7 +9,7 @@ interface Props {
 }
 const { keys, url } = Astro.props;
 const { topics } = corpus().vocab;
-const branches = keys.map((key) => {
+const branches = keys.filter(isBuiltCategory).map((key) => {
   const topic = topics.get(key)!;
   return {
     key,

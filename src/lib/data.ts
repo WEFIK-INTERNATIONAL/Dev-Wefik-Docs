@@ -22,6 +22,15 @@ export const topicKey = (page: Page) => `${page.data.domain}/${page.data.topic}`
 export const pagesUnder = (key: string) =>
   visiblePages().filter((page) => topicKey(page) === key || topicKey(page).startsWith(`${key}/`));
 
+/**
+ * A domain or topic with at least one page the current build renders under it. An empty category's
+ * landing page is still BUILT — the coverage map links every declared category, so the page must exist —
+ * but it is marked `noindex` and dropped from the home page, a parent's child list, and the nav tree, so a
+ * hollow page is never indexed and never clutters navigation (ADR-0020). It rejoins all three on its own
+ * once a page under it is published. In a preview build drafts count, so nothing is hidden there.
+ */
+export const isBuiltCategory = (key: string) => pagesUnder(key).length > 0;
+
 export interface Crumb {
   name: string;
   url: string;

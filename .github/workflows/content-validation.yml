@@ -63,15 +63,13 @@ jobs:
       # Runtime versions the runner lacks come from Docker images, without network access.
       - run: pnpm verify:examples
 
-  build:
-    name: Build, links, payload budget
+  preview:
+    name: Preview build, budget, and the artifact the browser tests use
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - name: Production build, drafts excluded
-        run: pnpm build
       - name: Preview build, drafts included
         run: pnpm build:preview
       - name: Report page weights
@@ -84,6 +82,21 @@ jobs:
           path: dist
           retention-days: 7
 
+  build:
+    name: Production build refuses an empty site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # `pnpm build` excludes drafts and now errors when zero content pages are published (wefik
+      # published), so a hollow site — every page still a draft — can never ship silently again. This job
+      # stays red until content is published; the red is the signal, which hid behind green before. The
+      # browser and lighthouse jobs take their artifact from the preview job above, so this failure does
+      # not starve them.
+      - name: Production build, drafts excluded — fails on an empty site
+        run: pnpm build
+
   refusals:
     name: Broken pages fail the build
     runs-on: ubuntu-latest
@@ -95,7 +108,7 @@ jobs:
 
   browser:
     name: Accessibility, keyboard, search, offline
-    needs: build
+    needs: preview
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -115,7 +128,7 @@ jobs:
 
   lighthouse:
     name: Lighthouse
-    needs: build
+    needs: preview
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
