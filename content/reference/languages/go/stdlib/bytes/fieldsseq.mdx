@@ -1,0 +1,67 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/go/stdlib/bytes/fieldsseq"
+type: reference
+title: "bytes.FieldsSeq"
+summary: "`bytes.FieldsSeq` — signature imported from go doc; description is pending verification."
+slug: "fieldsseq"
+domain: languages
+topic: "go/stdlib/bytes"
+entities:
+  - "languages/go/stdlib/bytes#FieldsSeq"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: source-code
+    id: "go-stdlib"
+    url: "https://pkg.go.dev/bytes"
+    pinned_ref: "go1.26.8, bytes.FieldsSeq"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: go
+      since: "1.24"
+      source: "go-stdlib"
+related: []
+contributors:
+  - handle: "wefik-go-extract"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat } from '@/components';
+
+`bytes.FieldsSeq` — signature and since version are imported from the Go standard library source; description is pending verification by a person.
+
+<Signature lang="go">
+{`func FieldsSeq(s []byte) iter.Seq[[]byte]`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: s
+    type: "[]byte"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="iter.Seq[[]byte]">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/go/stdlib/bytes#FieldsSeq" />

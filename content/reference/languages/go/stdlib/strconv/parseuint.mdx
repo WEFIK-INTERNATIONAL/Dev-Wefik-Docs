@@ -1,0 +1,75 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/go/stdlib/strconv/parseuint"
+type: reference
+title: "strconv.ParseUint"
+summary: "`strconv.ParseUint` — signature imported from go doc; description is pending verification."
+slug: "parseuint"
+domain: languages
+topic: "go/stdlib/strconv"
+entities:
+  - "languages/go/stdlib/strconv#ParseUint"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: source-code
+    id: "go-stdlib"
+    url: "https://pkg.go.dev/strconv"
+    pinned_ref: "go1.26.8, strconv.ParseUint"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: go
+      since: "1.0"
+      source: "go-stdlib"
+related: []
+contributors:
+  - handle: "wefik-go-extract"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat } from '@/components';
+
+`strconv.ParseUint` — signature and since version are imported from the Go standard library source; description is pending verification by a person.
+
+<Signature lang="go">
+{`func ParseUint(s string, base int, bitSize int) (uint64, error)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: s
+    type: "string"
+    required: true
+    description: Pending verification.
+  - name: base
+    type: "int"
+    required: true
+    description: Pending verification.
+  - name: bitSize
+    type: "int"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="(uint64, error)">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/go/stdlib/strconv#ParseUint" />
