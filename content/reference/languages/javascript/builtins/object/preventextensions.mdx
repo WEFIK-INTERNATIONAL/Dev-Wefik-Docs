@@ -1,48 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
-# ║  and each compat row against BCD, and set the verification fields.  ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/object/preventextensions"
 type: reference
 title: "Object.preventExtensions()"
-summary: >
-  Blocks adding new properties to an object, while still allowing existing ones to be changed or removed,
-  and returns it.
+summary: "`Object.preventExtensions` — signature and compatibility are imported from source; a verified description is pending."
 slug: "preventextensions"
-
 domain: languages
 topic: "javascript/builtins/object"
 entities:
   - "languages/javascript/builtins/object#preventExtensions"
-tags:
-  - "paradigm:oop"
-  - "concern:correctness"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-object.preventextensions"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.preventExtensions)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Object.preventExtensions — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "5"
-      source: "ecma262"
     - target: node
       since: "0.10.0"
       source: "bcd"
@@ -67,46 +49,38 @@ compat:
     - target: ie
       since: "9"
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/object#isExtensible"
-  - relation: see_also
-    target: "languages/javascript/builtins/object#seal"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Object.preventExtensions()` stops new properties from being added to an object and returns it. Existing
-properties can still be changed, reconfigured, or deleted — only growth is blocked. It is the weakest of
-the three lock-down operations, below `seal` and `freeze`.
+It takes 1 parameter: `o`. It returns a `T`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.preventExtensions(obj)`}
+{`Object.preventExtensions<T>(o: T): T`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: obj
-    type: object
+  - name: o
+    type: "T"
     required: true
-    description: The object to make non-extensible. It is modified in place and returned.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="object">
-The same object, now non-extensible.
+<Returns type="T">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -123,17 +97,6 @@ TypeError
 false false
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Only growth is blocked">
-Existing properties can still be written, reconfigured, and deleted. To also fix the set of properties,
-use `seal`; to also fix their values, use `freeze`.
-</Caveat>
-
-<Performance>
-`Object.preventExtensions` sets one internal flag, O(1).
-</Performance>
 
 ## Compatibility
 

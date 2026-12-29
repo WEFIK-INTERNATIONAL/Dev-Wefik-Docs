@@ -1,49 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §23.1.3.11, check every claim, ║
-# ║  confirm each compat row against BCD, and set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/findlast"
 type: reference
 title: "Array.prototype.findLast()"
-summary: >
-  Returns the last element that satisfies a test function, searching from the end, or undefined when none
-  does.
+summary: "`Array.prototype.findLast` — signature and compatibility are imported from source; a verified description is pending."
 slug: "findlast"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#prototype.findLast"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.findlast"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.11 (Array.prototype.findLast)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.prototype.findLast — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2023"
-      source: "ecma262"
     - target: node
       since: "18.0.0"
       source: "bcd"
@@ -68,51 +49,42 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.find"
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.findLastIndex"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.prototype.findLast()` walks the array from the last element to the first and returns the first
-element for which the test function returns a truthy value. When nothing matches it returns `undefined`.
-It is `find()` searching from the other end.
+It takes 2 parameters: `predicate`, `thisArg` (optional). It returns a `S | undefined`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`array.findLast(callback)
-array.findLast(callback, thisArg)`}
+{`Array.prototype.findLast<S extends T>(predicate: (value: T, index: number, array: T[]) => value is S, thisArg?: any): S | undefined`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: callback
-    type: "function(element, index, array)"
+  - name: predicate
+    type: "(value: T, index: number, array: T[]) => value is S"
     required: true
-    description: Tested against each element from the end; the search stops at the first truthy result.
+    description: Pending verification.
   - name: thisArg
-    type: any
+    type: "any"
     required: false
-    description: The `this` value inside `callback`.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="any">
-The last element that passes the test, or `undefined` when none does.
+<Returns type="S | undefined">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -136,18 +108,6 @@ console.log([2, 4].findLast(x => x > 10));
 undefined
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="undefined is ambiguous">
-A return of `undefined` can mean "no match" or "the matching element was `undefined`". When the array may
-hold `undefined`, use `findLastIndex` and check for `-1` instead.
-</Caveat>
-
-<Performance>
-`findLast` scans from the end and stops at the first match, so it is O(n) worst case but often less when a
-late element matches.
-</Performance>
 
 ## Compatibility
 

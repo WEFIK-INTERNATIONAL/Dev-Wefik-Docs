@@ -1,48 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
-# ║  and each compat row against BCD, and set the verification fields.  ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/object/groupby"
 type: reference
 title: "Object.groupBy()"
-summary: >
-  Groups the items of an iterable into a null-prototype object keyed by the string a callback returns for
-  each item. New in ES2024.
+summary: "`Object.groupBy` — signature and compatibility are imported from source; a verified description is pending."
 slug: "groupby"
-
 domain: languages
 topic: "javascript/builtins/object"
 entities:
   - "languages/javascript/builtins/object#groupBy"
-tags:
-  - "paradigm:functional"
-  - "task:aggregation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-object.groupby"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.groupBy)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Object.groupBy — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2024"
-      source: "ecma262"
     - target: node
       since: "21.0.0"
       source: "bcd"
@@ -67,51 +49,42 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/object#fromEntries"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Object.groupBy()` groups the elements of an iterable into a new object. The callback returns a key for
-each element, and the result maps each key to an array of the elements that produced it. The returned
-object has a `null` prototype. It was added in ES2024.
+It takes 2 parameters: `items`, `keySelector`. It returns a `Partial<Record<K, T[]>>`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.groupBy(items, callback)`}
+{`Object.groupBy<K extends PropertyKey, T>( items: Iterable<T>, keySelector: (item: T, index: number) => K, ): Partial<Record<K, T[]>>`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: items
-    type: iterable
+    type: "Iterable<T>"
     required: true
-    description: The elements to group.
-  - name: callback
-    type: "function(element, index)"
+    description: Pending verification.
+  - name: keySelector
+    type: "(item: T, index: number) => K"
     required: true
-    description: >
-      Returns the group key for each element. The key may be a string or a Symbol, and is used directly as
-      a property key on the result object without coercion.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="object">
-A `null`-prototype object mapping each key to an array of the elements grouped under it, in first-seen
-key order.
+<Returns type="Partial<Record<K, T[]>>">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -125,22 +98,6 @@ console.log(Object.groupBy([1, 2, 3, 4], x => x % 2 ? "odd" : "even"));
 [Object: null prototype] { odd: [ 1, 3 ], even: [ 2, 4 ] }
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="The result has no prototype">
-The returned object is `Object.create(null)`, so it has no `toString`, `hasOwnProperty`, and the like —
-which is why Node prints the `[Object: null prototype]` tag. Use `Map` grouping via `Map.groupBy` when you
-need non-string keys.
-</Caveat>
-
-<Caveat title="New in ES2024">
-`Object.groupBy` is recent; on older runtimes use a `reduce` into a plain object, or a library helper.
-</Caveat>
-
-<Performance>
-`Object.groupBy` iterates once and appends each element to its group, O(n).
-</Performance>
 
 ## Compatibility
 

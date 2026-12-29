@@ -1,48 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §23.1.3.5, check every claim,  ║
-# ║  confirm each compat row against BCD, and set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/entries"
 type: reference
 title: "Array.prototype.entries()"
-summary: >
-  Returns an iterator of [index, value] pairs, in order, suitable for a for...of loop or spreading.
+summary: "`Array.prototype.entries` — signature and compatibility are imported from source; a verified description is pending."
 slug: "entries"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#prototype.entries"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.entries"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.5 (Array.prototype.entries)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.prototype.entries — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2015"
-      source: "ecma262"
     - target: node
       since: "0.12.0"
       source: "bcd"
@@ -67,31 +49,23 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.keys"
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.values"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.prototype.entries()` returns an array iterator that yields a two-element `[index, value]` pair for
-each element, in order. It pairs naturally with a destructuring `for...of` loop when you need both the
-index and the value.
+It takes no arguments. It returns a `ArrayIterator<[number, T]>`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`array.entries()`}
+{`Array.prototype.entries(): ArrayIterator<[number, T]>`}
 </Signature>
 
 ## Parameters
@@ -105,9 +79,8 @@ index and the value.
 
 ## Return value
 
-<Returns type="Array Iterator">
-A new iterator yielding `[index, value]` pairs. Like all iterators it is single-use: once consumed, it
-yields nothing more.
+<Returns type="ArrayIterator<[number, T]>">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -132,22 +105,6 @@ console.log([...["x", "y"].entries()]);
 [ [ 0, 'x' ], [ 1, 'y' ] ]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="The iterator is single-use">
-Once an iterator is exhausted by a loop or spread, it is done. Call `entries()` again for a fresh pass.
-</Caveat>
-
-<Caveat title="entries() unlike forEach can be stopped early">
-Because it is an iterator, a `for...of` over `entries()` supports `break` and `continue`, which
-`forEach` does not.
-</Caveat>
-
-<Performance>
-`entries()` is O(1) to create; iterating it is O(n). It yields pairs lazily, so a loop that breaks early
-does not visit the rest.
-</Performance>
 
 ## Compatibility
 

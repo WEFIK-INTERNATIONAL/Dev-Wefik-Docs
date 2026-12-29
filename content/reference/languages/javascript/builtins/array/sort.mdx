@@ -1,61 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║                                                                     ║
-# ║  Written from knowledge of the specification, not from a            ║
-# ║  verification pass against it. Every claim and every compat row is  ║
-# ║  provisional until a human checks it.                               ║
-# ║                                                                     ║
-# ║  Before this page may be published, a human verifier who is not the ║
-# ║  author must open ECMA-262 §23.1.3.30 (and §15.4.4.11 for ES5.1),   ║
-# ║  check every claim below, confirm each compat row against BCD, and  ║
-# ║  set last_verified, verified_against, verified_by and confidence.   ║
-# ║  See docs/06-governance/02-quality-bar.                             ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/sort"
 type: reference
 title: "Array.prototype.sort()"
-summary: >
-  Sorts an array's elements in place and returns that same array. Without a
-  comparator it sorts by string order, which is rarely what you want for numbers.
+summary: "`Array.prototype.sort` — signature and compatibility are imported from source; a verified description is pending."
 slug: "sort"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#prototype.sort"
-tags:
-  - "paradigm:imperative"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.sort"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.30 (Array.prototype.sort)"
-    accessed: "2026-12-28"
-  - type: spec
-    id: "ecma262"
-    url: "https://262.ecma-international.org/5.1/#sec-15.4.4.11"
-    pinned_ref: "ECMA-262, edition 5.1, §15.4.4.11 (Array.prototype.sort)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.prototype.sort — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "3"
-      source: "ecma262"
     - target: node
       since: "0.10.0"
       source: "bcd"
@@ -80,60 +49,39 @@ compat:
     - target: ie
       since: "5.5"
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.reverse"
-    note: "reverse flips the current order; sort imposes a new one."
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.slice"
-    note: "Copy with slice() or spread first to sort without changing the original."
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.prototype.sort()` sorts the elements of an array in place and returns the same array. With no
-argument it compares elements as strings; pass a comparison function to sort by anything else. The sort
-is stable: elements the comparison treats as equal keep their original order.
+It takes 1 parameter: `compareFn` (optional). It returns a `this`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`array.sort()
-array.sort(compareFn)`}
+{`Array.prototype.sort(compareFn?: (a: T, b: T) => number): this`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: compareFn
-    type: "(a, b) => number"
+    type: "(a: T, b: T) => number"
     required: false
-    description: >
-      Decides the order of two elements. Return a negative number to put `a` before `b`, a positive
-      number to put `b` before `a`, and `0` to keep their order. Omitted, elements are converted to
-      strings and sorted by their UTF-16 code units.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="Array">
-The same array, sorted. The return value is a reference to the original array, not a copy.
+<Returns type="this">
+Pending verification.
 </Returns>
-
-## Errors
-
-<Errors>
-  - condition: compareFn is given but is not callable
-    throws: TypeError
-</Errors>
 
 ## Examples
 
@@ -156,33 +104,6 @@ console.log([10, 2, 1].sort((a, b) => a - b));
 [ 1, 2, 10 ]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="The default sort is lexicographic">
-Without a comparison function, `sort()` converts every element to a string and compares those, so
-`[10, 2, 1]` becomes `[1, 10, 2]` because `"10"` sorts before `"2"`. Always pass `(a, b) => a - b` for
-numbers, and a locale-aware comparison such as `Intl.Collator` for human-readable text.
-</Caveat>
-
-<Caveat title="sort changes the original">
-`sort()` sorts in place and returns that same array, so `const b = a.sort()` leaves `a` sorted too. To
-sort without changing the original, copy it first — `[...a].sort(compare)` — or use `a.toSorted(compare)`,
-which returns a sorted copy.
-</Caveat>
-
-<Caveat title="A comparison function must be consistent">
-`compareFn` must impose a total order: comparing the same pair must always give the same sign, and if `a`
-comes before `b` and `b` before `c`, then `a` must come before `c`. An inconsistent comparator (for
-example `() => Math.random() - 0.5` to "shuffle") gives an implementation-defined, biased result, not a
-fair shuffle.
-</Caveat>
-
-<Performance>
-`sort()` runs in O(n log n) comparisons and sorts in place. The comparison function is called many times,
-so keep it cheap: compute any expensive key once per element first (a Schwartzian transform) rather than
-inside every comparison.
-</Performance>
 
 ## Compatibility
 

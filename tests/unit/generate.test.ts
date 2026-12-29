@@ -18,6 +18,17 @@ test('parseJsSignature reads parameter names, optionality and the return type fr
   assert.deepEqual(parseJsSignature('valueOf(): number;'), { params: [], returns: 'number' });
 });
 
+test('parseJsSignature splits a callback signature correctly (the => arrow is not a generic close)', () => {
+  // Array.prototype.map: the `>` in `=> U` must not be counted as a type-argument close, or the comma
+  // before thisArg is never seen and the two params collapse into one garbled entry (fabricated detail).
+  const parsed = parseJsSignature('map<U>(callbackfn: (value: T, index: number, array: T[]) => U, thisArg?: any): U[];');
+  assert.equal(parsed!.returns, 'U[]');
+  assert.deepEqual(parsed!.params.map((p) => ({ name: p.name, optional: p.optional })), [
+    { name: 'callbackfn', optional: false },
+    { name: 'thisArg', optional: true },
+  ]);
+});
+
 const spec = (over: Partial<GenSpec> = {}): GenSpec => ({
   domain: 'languages',
   topic: 'javascript/builtins/number',

@@ -1,48 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
-# ║  and each compat row against BCD, and set the verification fields.  ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/object/assign"
 type: reference
 title: "Object.assign()"
-summary: >
-  Copies the own enumerable properties of one or more source objects onto a target object, in place, and
-  returns the target.
+summary: "`Object.assign` — signature and compatibility are imported from source; a verified description is pending."
 slug: "assign"
-
 domain: languages
 topic: "javascript/builtins/object"
 entities:
   - "languages/javascript/builtins/object#assign"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-object.assign"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.assign)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Object.assign — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2015"
-      source: "ecma262"
     - target: node
       since: "4.0.0"
       source: "bcd"
@@ -67,48 +49,42 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/object#create"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Object.assign()` copies the own enumerable properties from one or more source objects onto a target
-object and returns the target, modified in place. Later sources overwrite earlier ones. It is the
-standard way to merge objects shallowly and to apply defaults.
+It takes 2 parameters: `target`, `source`. It returns a `T & U`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.assign(target, ...sources)`}
+{`Object.assign<T extends {}, U>(target: T, source: U): T & U`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: target
-    type: object
+    type: "T"
     required: true
-    description: The object that receives the properties and is returned. It is mutated.
-  - name: sources
-    type: object
-    required: false
-    description: One or more objects whose own enumerable properties are copied, left to right.
+    description: Pending verification.
+  - name: source
+    type: "U"
+    required: true
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="object">
-The `target` object, after the sources' own enumerable properties have been copied onto it.
+<Returns type="T & U">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -133,23 +109,6 @@ console.log(Object.assign(target, { b: 2 }) === target, target);
 true { a: 1, b: 2 }
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="It mutates the target and copies shallowly">
-The first argument is changed in place. To merge into a fresh object, pass a new one as the target:
-`Object.assign({}, a, b)`, or use spread `{ ...a, ...b }`. Nested objects are copied by reference, not
-cloned.
-</Caveat>
-
-<Caveat title="It triggers setters and skips non-enumerables">
-Copying invokes getters on the source and setters on the target, and only own enumerable properties move
-across. Inherited and non-enumerable properties are not copied.
-</Caveat>
-
-<Performance>
-`Object.assign` copies each source's own enumerable properties, O(total properties copied).
-</Performance>
 
 ## Compatibility
 

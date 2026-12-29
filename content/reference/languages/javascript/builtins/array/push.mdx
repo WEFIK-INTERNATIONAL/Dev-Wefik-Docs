@@ -1,61 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║                                                                     ║
-# ║  Written from knowledge of the specification, not from a            ║
-# ║  verification pass against it. Every claim and every compat row is  ║
-# ║  provisional until a human checks it.                               ║
-# ║                                                                     ║
-# ║  Before this page may be published, a human verifier who is not the ║
-# ║  author must open ECMA-262 §23.1.3.23 (and §15.4.4.7 for ES5.1),    ║
-# ║  check every claim below, confirm each compat row against BCD, and  ║
-# ║  set last_verified, verified_against, verified_by and confidence.   ║
-# ║  See docs/06-governance/02-quality-bar.                             ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/push"
 type: reference
 title: "Array.prototype.push()"
-summary: >
-  Appends one or more values to the end of an array, changing it in place, and
-  returns the array's new length.
+summary: "`Array.prototype.push` — signature and compatibility are imported from source; a verified description is pending."
 slug: "push"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#prototype.push"
-tags:
-  - "paradigm:imperative"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.push"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.23 (Array.prototype.push)"
-    accessed: "2026-12-28"
-  - type: spec
-    id: "ecma262"
-    url: "https://262.ecma-international.org/5.1/#sec-15.4.4.7"
-    pinned_ref: "ECMA-262, edition 5.1, §15.4.4.7 (Array.prototype.push)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.prototype.push — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "3"
-      source: "ecma262"
     - target: node
       since: "0.10.0"
       source: "bcd"
@@ -80,64 +49,39 @@ compat:
     - target: ie
       since: "5.5"
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.pop"
-    note: "pop is the inverse: it removes and returns the last element."
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.unshift"
-    note: "unshift adds to the front instead of the end."
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.concat"
-    note: "concat returns a new array instead of changing this one."
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.prototype.push()` appends the values you pass to the end of an array, in order, changing the array
-in place. It returns the array's new length, not the array and not the appended value.
+It takes 1 parameter: `...items`. It returns a `number`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`array.push()
-array.push(element0)
-array.push(element0, element1, /* …, */ elementN)`}
+{`Array.prototype.push(...items: T[]): number`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: elementN
-    type: any
-    required: false
-    description: >
-      The values to append to the end of the array, in order. Calling push with no arguments appends
-      nothing and returns the current length.
+  - name: ...items
+    type: "T[]"
+    required: true
+    description: Pending verification.
 </Params>
 
 ## Return value
 
 <Returns type="number">
-The length of the array after the values are appended.
+Pending verification.
 </Returns>
-
-## Errors
-
-<Errors>
-  - condition: The resulting length would exceed 2^53 − 1
-    throws: RangeError
-  - condition: The array is frozen, sealed, or otherwise non-extensible
-    throws: TypeError
-</Errors>
 
 ## Examples
 
@@ -166,25 +110,6 @@ console.log(letters);
 [ 'a', 'b', 'c' ]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="push changes the array and returns its length">
-`push()` mutates the array in place and returns the new length — not the array and not the value you
-added. `const next = list.push(x)` puts a number in `next`, not the list. To add an element without
-changing the original, build a new array instead: `const next = [...list, x]`.
-</Caveat>
-
-<Caveat title="Spreading a large array into push can overflow">
-`target.push(...source)` passes every element of `source` as a separate argument. For a very large
-`source` this can exceed the engine's argument limit and throw a `RangeError`. Append in a loop, or use
-`target = target.concat(source)`, when the source can be large.
-</Caveat>
-
-<Performance>
-`push()` appends in amortized O(1) per element — O(k) for k elements — and changes the array in place
-without allocating a new one. It is the idiomatic way to build an array incrementally.
-</Performance>
 
 ## Compatibility
 

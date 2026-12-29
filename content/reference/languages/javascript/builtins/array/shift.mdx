@@ -1,61 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║                                                                     ║
-# ║  Written from knowledge of the specification, not from a            ║
-# ║  verification pass against it. Every claim and every compat row is  ║
-# ║  provisional until a human checks it.                               ║
-# ║                                                                     ║
-# ║  Before this page may be published, a human verifier who is not the ║
-# ║  author must open ECMA-262 §23.1.3.27 (and §15.4.4.9 for ES5.1),    ║
-# ║  check every claim below, confirm each compat row against BCD, and  ║
-# ║  set last_verified, verified_against, verified_by and confidence.   ║
-# ║  See docs/06-governance/02-quality-bar.                             ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/shift"
 type: reference
 title: "Array.prototype.shift()"
-summary: >
-  Removes the first element from an array, shifting the rest down one index, and
-  returns that element, or undefined when the array is empty.
+summary: "`Array.prototype.shift` — signature and compatibility are imported from source; a verified description is pending."
 slug: "shift"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#prototype.shift"
-tags:
-  - "paradigm:imperative"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.shift"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.27 (Array.prototype.shift)"
-    accessed: "2026-12-28"
-  - type: spec
-    id: "ecma262"
-    url: "https://262.ecma-international.org/5.1/#sec-15.4.4.9"
-    pinned_ref: "ECMA-262, edition 5.1, §15.4.4.9 (Array.prototype.shift)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.prototype.shift — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "3"
-      source: "ecma262"
     - target: node
       since: "0.10.0"
       source: "bcd"
@@ -80,54 +49,39 @@ compat:
     - target: ie
       since: "5.5"
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.unshift"
-    note: "unshift is the inverse: it adds to the front."
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.pop"
-    note: "pop removes from the end, in O(1)."
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.prototype.shift()` removes the first element from an array, moves every remaining element down one
-index, and returns the element it removed. On an empty array it removes nothing and returns `undefined`.
+It takes no arguments. It returns a `T | undefined`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`array.shift()`}
+{`Array.prototype.shift(): T | undefined`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: none
-    type: —
-    description: shift takes no arguments.
+  - name: (none)
+    type: "—"
+    required: false
+    description: This method takes no arguments.
 </Params>
 
 ## Return value
 
-<Returns type="any">
-The element that was removed from the front, or `undefined` when the array was already empty.
+<Returns type="T | undefined">
+Pending verification.
 </Returns>
-
-## Errors
-
-<Errors>
-  - condition: The array is frozen, sealed, or otherwise non-extensible
-    throws: TypeError
-</Errors>
 
 ## Examples
 
@@ -154,24 +108,6 @@ console.log([].shift());
 undefined
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="shift is O(n), not O(1)">
-Because every remaining element moves down one index, `shift()` is O(n) in the length of the array,
-while `pop()` is O(1). Using `shift()` in a loop to drain a large array is O(n²). For a heavily used
-queue, keep a head index and read forward instead of shifting, or use a structure built for the job.
-</Caveat>
-
-<Caveat title="shift changes the array and returns the element">
-`shift()` mutates the array in place and returns the removed element, not the shortened array. With
-`push()` it gives a first-in, first-out queue.
-</Caveat>
-
-<Performance>
-`shift()` runs in O(n): removing the first element re-indexes all the others. Prefer `pop()` when the
-order of removal does not matter.
-</Performance>
 
 ## Compatibility
 

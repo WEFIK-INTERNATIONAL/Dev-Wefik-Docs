@@ -1,49 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §23.1.2.2, check every claim,  ║
-# ║  confirm each compat row against BCD, and set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/fromasync"
 type: reference
 title: "Array.fromAsync()"
-summary: >
-  Builds a promise for a new array from an async or sync iterable, awaiting each value and any mapped
-  result along the way.
+summary: "`Array.fromAsync` — signature and compatibility are imported from source; a verified description is pending."
 slug: "fromasync"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#fromAsync"
-tags:
-  - "paradigm:async"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.fromasync"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.2.2 (Array.fromAsync)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.fromAsync — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2024"
-      source: "ecma262"
     - target: node
       since: "22.0.0"
       source: "bcd"
@@ -68,56 +49,38 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#from"
-    note: "fromAsync is the awaiting counterpart of from; it returns a promise."
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.fromAsync()` is the asynchronous counterpart of `Array.from()`. It accepts an async iterable or a
-plain iterable, awaits each value (and each result of the optional map function), and returns a promise
-that resolves to the finished array. It processes values one at a time, in order.
+It takes 1 parameter: `iterableOrArrayLike`. It returns a `Promise<T[]>`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`await Array.fromAsync(items)
-await Array.fromAsync(items, mapFn)
-await Array.fromAsync(items, mapFn, thisArg)`}
+{`Array.fromAsync<T>(iterableOrArrayLike: AsyncIterable<T> | Iterable<T | PromiseLike<T>> | ArrayLike<T | PromiseLike<T>>): Promise<T[]>`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: items
-    type: async-iterable | iterable | array-like
+  - name: iterableOrArrayLike
+    type: "AsyncIterable<T> | Iterable<T | PromiseLike<T>> | ArrayLike<T | PromiseLike<T>>"
     required: true
-    description: The source to draw from. Values that are promises are awaited.
-  - name: mapFn
-    type: "function(element, index)"
-    required: false
-    description: Called on each awaited element; its result is awaited before being stored.
-  - name: thisArg
-    type: any
-    required: false
-    description: The `this` value inside `mapFn`.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="Promise<Array>">
-A promise that resolves to a new array of the awaited elements. The promise rejects if iterating, a map
-call, or an awaited value throws.
+<Returns type="Promise<T[]>">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -143,22 +106,6 @@ console.log(arr);
 [ 'a', 'b' ]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="It is sequential, not concurrent">
-`fromAsync` awaits each value before requesting the next, so it does not run work in parallel. To await
-many independent promises at once, use `Promise.all(items)` instead.
-</Caveat>
-
-<Caveat title="Remember to await the result">
-`Array.fromAsync()` returns a promise, not an array. Forgetting `await` gives you a pending `Promise`.
-</Caveat>
-
-<Performance>
-Cost is O(n) plus the time awaited for each value. Because it is sequential, total latency is the sum of
-the awaited delays, not their maximum.
-</Performance>
 
 ## Compatibility
 

@@ -1,48 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
-# ║  and each compat row against BCD, and set the verification fields.  ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/object/is"
 type: reference
 title: "Object.is()"
-summary: >
-  Compares two values for the same-value equality — like === but treating NaN as equal to itself and +0
-  as distinct from -0.
+summary: "`Object.is` — signature and compatibility are imported from source; a verified description is pending."
 slug: "is"
-
 domain: languages
 topic: "javascript/builtins/object"
 entities:
   - "languages/javascript/builtins/object#is"
-tags:
-  - "paradigm:functional"
-  - "concern:correctness"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-object.is"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.is)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Object.is — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2015"
-      source: "ecma262"
     - target: node
       since: "0.10.0"
       source: "bcd"
@@ -67,48 +49,42 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/object#keys"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Object.is()` compares two values using the "same-value" algorithm. It behaves like strict equality
-(`===`) except in two cases: it treats `NaN` as equal to `NaN`, and it treats `+0` and `-0` as different.
-Use it when those two edge cases matter.
+It takes 2 parameters: `value1`, `value2`. It returns a `boolean`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.is(a, b)`}
+{`Object.is(value1: any, value2: any): boolean`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: a
-    type: any
+  - name: value1
+    type: "any"
     required: true
-    description: The first value.
-  - name: b
-    type: any
+    description: Pending verification.
+  - name: value2
+    type: "any"
     required: true
-    description: The second value.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
 <Returns type="boolean">
-`true` when the two values are the same value, `false` otherwise.
+Pending verification.
 </Returns>
 
 ## Examples
@@ -132,17 +108,6 @@ console.log(Object.is(1, 1), 0 === -0);
 true true
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="It is not deep equality">
-`Object.is` compares by identity for objects, exactly like `===`: two different objects with the same
-contents are not the same value. It only refines the `NaN` and signed-zero cases.
-</Caveat>
-
-<Performance>
-`Object.is` is a constant-time value comparison, O(1).
-</Performance>
 
 ## Compatibility
 

@@ -1,49 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §23.1.2.1, check every claim,  ║
-# ║  confirm each compat row against BCD, and set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/from"
 type: reference
 title: "Array.from()"
-summary: >
-  Builds a new array from an iterable or array-like value, optionally mapping each element as it is
-  copied.
+summary: "`Array.from` — signature and compatibility are imported from source; a verified description is pending."
 slug: "from"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#from"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.from"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.2.1 (Array.from)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.from — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2015"
-      source: "ecma262"
     - target: node
       since: "4.0.0"
       source: "bcd"
@@ -68,64 +49,39 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#of"
-  - relation: see_also
-    target: "languages/javascript/builtins/array#fromAsync"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.from()` creates a new array from an iterable (such as a string, `Set`, or `Map`) or an array-like
-value (one with a `length` and indexed elements). An optional map function transforms each element as it
-is copied, so you do not build an intermediate array.
+It takes 1 parameter: `arrayLike`. It returns a `T[]`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Array.from(items)
-Array.from(items, mapFn)
-Array.from(items, mapFn, thisArg)`}
+{`Array.from<T>(arrayLike: ArrayLike<T>): T[]`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: items
-    type: iterable | array-like
+  - name: arrayLike
+    type: "ArrayLike<T>"
     required: true
-    description: The source to copy from — anything iterable, or an object with a `length` and indexed keys.
-  - name: mapFn
-    type: "function(element, index)"
-    required: false
-    description: Called on each element; its return value is stored instead of the element.
-  - name: thisArg
-    type: any
-    required: false
-    description: The `this` value inside `mapFn`.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="Array">
-A new array containing the elements of `items`, each passed through `mapFn` when one is given.
+<Returns type="T[]">
+Pending verification.
 </Returns>
-
-## Errors
-
-<Errors>
-  - condition: items is null or undefined
-    throws: TypeError
-</Errors>
 
 ## Examples
 
@@ -148,22 +104,6 @@ console.log(Array.from([1, 2, 3], x => x * 2));
 [ 2, 4, 6 ]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Array.from with a map beats .map() on a conversion">
-`Array.from(iterable, fn)` iterates once. `Array.from(iterable).map(fn)` builds an array and then a second
-one. For an array-like that is not iterable, `.map()` is not even available until you convert it first.
-</Caveat>
-
-<Caveat title="Generate a range with the length form">
-`Array.from({ length: n }, (_, i) => i)` makes `[0, 1, …, n-1]` — a dense array, unlike `new Array(n)`.
-</Caveat>
-
-<Performance>
-`Array.from()` makes a single pass over `items`, O(n). With a map function it does the mapping in that same
-pass rather than in a second one.
-</Performance>
 
 ## Compatibility
 

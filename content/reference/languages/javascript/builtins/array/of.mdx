@@ -1,48 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §23.1.2.4, check every claim,  ║
-# ║  confirm each compat row against BCD, and set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/of"
 type: reference
 title: "Array.of()"
-summary: >
-  Creates a new array from its arguments, treating a single number as one element rather than a length.
+summary: "`Array.of` — signature and compatibility are imported from source; a verified description is pending."
 slug: "of"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#of"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.of"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.2.4 (Array.of)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.of — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2015"
-      source: "ecma262"
     - target: node
       since: "4.0.0"
       source: "bcd"
@@ -67,47 +49,38 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#Array"
-    note: "Array.of(7) is [7]; Array(7) is an empty array of length 7."
-  - relation: see_also
-    target: "languages/javascript/builtins/array#from"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.of()` creates a new array whose elements are the arguments you pass, whatever their number or type.
-It exists to avoid the `Array()` constructor's quirk, where a single number argument sets the length
-instead of becoming an element.
+It takes 1 parameter: `...items`. It returns a `T[]`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Array.of(element0, element1, /* … */ elementN)`}
+{`Array.of<T>(...items: T[]): T[]`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: element0, …, elementN
-    type: any
-    required: false
-    description: The values to put in the new array, in order.
+  - name: ...items
+    type: "T[]"
+    required: true
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="Array">
-A new array containing the arguments as its elements.
+<Returns type="T[]">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -131,18 +104,6 @@ console.log(Array.of(1, 2, 3));
 [ 1, 2, 3 ]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Reach for it only to dodge the constructor quirk">
-With two or more arguments, `Array(a, b)` and `Array.of(a, b)` are the same. `Array.of` earns its place
-only when a single value might be a number, where `Array(n)` would misread it as a length.
-</Caveat>
-
-<Performance>
-`Array.of()` builds one array of a known size in a single step; cost is proportional to the number of
-arguments.
-</Performance>
 
 ## Compatibility
 

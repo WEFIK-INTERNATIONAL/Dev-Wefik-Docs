@@ -1,49 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §23.1.3.34, check every claim, ║
-# ║  confirm each compat row against BCD, and set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/tosorted"
 type: reference
 title: "Array.prototype.toSorted()"
-summary: >
-  Returns a new array with the elements sorted, leaving the original unchanged. The immutable counterpart
-  of sort().
+summary: "`Array.prototype.toSorted` — signature and compatibility are imported from source; a verified description is pending."
 slug: "tosorted"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#prototype.toSorted"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.tosorted"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.34 (Array.prototype.toSorted)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.prototype.toSorted — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2023"
-      source: "ecma262"
     - target: node
       since: "20.0.0"
       source: "bcd"
@@ -68,47 +49,38 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.sort"
-    note: "sort mutates in place; toSorted returns a new array."
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.prototype.toSorted()` returns a new array with the elements sorted, leaving the original untouched.
-It takes the same optional comparator as `sort()`. With no comparator, elements are compared as strings.
+It takes 1 parameter: `compareFn` (optional). It returns a `T[]`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`array.toSorted()
-array.toSorted(compareFn)`}
+{`Array.prototype.toSorted(compareFn?: (a: T, b: T) => number): T[]`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: compareFn
-    type: "function(a, b)"
+    type: "(a: T, b: T) => number"
     required: false
-    description: >
-      Returns a negative number if `a` sorts before `b`, zero if equal, positive if after. Omitted,
-      elements are converted to strings and compared by code unit.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="Array">
-A new sorted array. The original is unchanged.
+<Returns type="T[]">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -133,21 +105,6 @@ console.log([3, 1, 2].toSorted((x, y) => y - x));
 [ 3, 2, 1 ]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Numbers need a comparator">
-Without a comparator, `[10, 9, 1].toSorted()` is `[1, 10, 9]`, because elements are compared as strings.
-Pass `(a, b) => a - b` to sort numbers.
-</Caveat>
-
-<Caveat title="It copies, so it costs memory">
-`toSorted` allocates a new array. In a hot path where you own the data, `sort()` in place avoids the copy.
-</Caveat>
-
-<Performance>
-`toSorted` is O(n log n) in time and allocates one new array of length n.
-</Performance>
 
 ## Compatibility
 

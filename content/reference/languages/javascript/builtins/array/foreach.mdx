@@ -1,61 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║                                                                     ║
-# ║  Written from knowledge of the specification, not from a            ║
-# ║  verification pass against it. Every claim and every compat row is  ║
-# ║  provisional until a human checks it.                               ║
-# ║                                                                     ║
-# ║  Before this page may be published, a human verifier who is not the ║
-# ║  author must open ECMA-262 §23.1.3.15 (and §15.4.4.18 for ES5.1),   ║
-# ║  check every claim below, confirm each compat row against BCD, and  ║
-# ║  set last_verified, verified_against, verified_by and confidence.   ║
-# ║  See docs/06-governance/02-quality-bar.                             ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/foreach"
 type: reference
 title: "Array.prototype.forEach()"
-summary: >
-  Calls a function once for each element of an array, in order, for its side
-  effects. It always returns undefined.
+summary: "`Array.prototype.forEach` — signature and compatibility are imported from source; a verified description is pending."
 slug: "foreach"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#prototype.forEach"
-tags:
-  - "paradigm:functional"
-  - "task:io"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.foreach"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.15 (Array.prototype.forEach)"
-    accessed: "2026-12-24"
-  - type: spec
-    id: "ecma262"
-    url: "https://262.ecma-international.org/5.1/#sec-15.4.4.18"
-    pinned_ref: "ECMA-262, edition 5.1, §15.4.4.18 (Array.prototype.forEach)"
-    accessed: "2026-12-24"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.prototype.forEach — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "5"
-      source: "ecma262"
     - target: node
       since: "0.10.0"
       source: "bcd"
@@ -80,79 +49,43 @@ compat:
     - target: ie
       since: "9"
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.map"
-    note: "Use map when you want a new array of results, not just side effects."
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.some"
-    note: "some stops early; forEach cannot be stopped."
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-24"
-updated: "2026-12-24"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-24"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.prototype.forEach()` calls a function once for each element of an array, in order from the lowest
-index to the highest. It is for the side effects of that function — logging, mutating something, writing
-output — and it always returns `undefined`.
+It takes 2 parameters: `callbackfn`, `thisArg` (optional). It returns a `void`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`array.forEach(callbackFn)
-array.forEach(callbackFn, thisArg)`}
+{`Array.prototype.forEach(callbackfn: (value: T, index: number, array: T[]) => void, thisArg?: any): void`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: callbackFn
-    type: "(currentValue, index, array) => void"
+  - name: callbackfn
+    type: "(value: T, index: number, array: T[]) => void"
     required: true
-    description: >
-      Called once for each element. Its return value is ignored.
+    description: Pending verification.
   - name: thisArg
-    type: any
+    type: "any"
     required: false
-    default: undefined
-    description: >
-      The value to use as `this` inside callbackFn. It has no effect on an arrow function, which keeps
-      the `this` of the scope it was written in.
-</Params>
-
-### `callbackFn` arguments
-
-<Params>
-  - name: currentValue
-    type: any
-    description: The element being processed.
-  - name: index
-    type: number
-    description: The index of currentValue.
-  - name: array
-    type: Array
-    description: The array forEach was called on.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="undefined">
-Always `undefined`. `forEach()` is called for what `callbackFn` does, not for a value it produces.
+<Returns type="void">
+Pending verification.
 </Returns>
-
-## Errors
-
-<Errors>
-  - condition: callbackFn is not callable
-    throws: TypeError
-</Errors>
 
 ## Examples
 
@@ -180,38 +113,6 @@ console.log(result);
 undefined
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="forEach cannot be stopped early">
-There is no way to break out of a `forEach()` loop. `return` only ends the current call, not the loop,
-and `break` is a syntax error inside it. When you need to stop early, use a `for...of` loop with
-`break`, or `some()` / `every()` / `find()`, which stop as soon as they have their answer.
-</Caveat>
-
-<Caveat title="forEach does not wait for async work">
-`forEach()` does not await a promise, so an `async` callback starts every element's work without waiting
-for the previous one, and the loop finishes before any of them settle. For sequential asynchronous work,
-use a `for...of` loop with `await`; for concurrent work, map to promises and `await Promise.all(...)`.
-
-```js
-// Does NOT run in order and does NOT wait:
-[1, 2, 3].forEach(async (n) => { await save(n); });
-
-// Runs in order and waits:
-for (const n of [1, 2, 3]) { await save(n); }
-```
-</Caveat>
-
-<Caveat title="Use map when you want the results">
-Because `forEach()` returns `undefined`, you cannot chain off it. When you want a new array built from
-the return values, that is what `map()` is for.
-</Caveat>
-
-<Performance>
-`forEach()` makes one pass over the array and calls `callbackFn` at most once per present element, so it
-is O(n) in the number of elements, and it allocates nothing of its own.
-</Performance>
 
 ## Compatibility
 

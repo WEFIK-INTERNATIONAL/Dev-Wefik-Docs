@@ -1,49 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §20.1.2, check every claim,    ║
-# ║  confirm each compat row against BCD, and set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/object/entries"
 type: reference
 title: "Object.entries()"
-summary: >
-  Returns an array of an object's own enumerable string-keyed [key, value] pairs, ready for iteration or
-  conversion to a Map.
+summary: "`Object.entries` — signature and compatibility are imported from source; a verified description is pending."
 slug: "entries"
-
 domain: languages
 topic: "javascript/builtins/object"
 entities:
   - "languages/javascript/builtins/object#entries"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-object.entries"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.entries)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Object.entries — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2017"
-      source: "ecma262"
     - target: node
       since: "7.0.0"
       source: "bcd"
@@ -68,48 +49,38 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/object#fromEntries"
-  - relation: see_also
-    target: "languages/javascript/builtins/object#keys"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Object.entries()` returns an array of a given object's own enumerable string-keyed properties as
-`[key, value]` pairs, in `Object.keys` order. It pairs naturally with a destructuring `for...of` loop and
-with `new Map(...)` and `Object.fromEntries(...)`.
+It takes 1 parameter: `o`. It returns a `[string, T][]`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.entries(obj)`}
+{`Object.entries<T>(o: { [s: string]: T; } | ArrayLike<T>): [string, T][]`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: obj
-    type: object
+  - name: o
+    type: "{ [s: string]: T; } | ArrayLike<T>"
     required: true
-    description: >
-      The object whose own enumerable pairs are returned. A primitive other than null or undefined is
-      coerced to an object; null or undefined throws a TypeError.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="[string, any][]">
-An array of `[key, value]` pairs, in property order.
+<Returns type="[string, T][]">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -134,18 +105,6 @@ x 10
 y 20
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Round-trips through a Map or fromEntries">
-`new Map(Object.entries(o))` builds a Map, and `Object.fromEntries(entries)` rebuilds an object, so
-`entries` is the bridge between objects and key/value collections.
-</Caveat>
-
-<Performance>
-`Object.entries` builds the pairs in one pass over the own properties, O(n), allocating a small array per
-pair.
-</Performance>
 
 ## Compatibility
 

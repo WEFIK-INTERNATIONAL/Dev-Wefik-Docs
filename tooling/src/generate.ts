@@ -23,7 +23,8 @@ function splitTop(source: string): string[] {
   for (let i = 0; i < source.length; i++) {
     const c = source[i]!;
     if (c === '(' || c === '<' || c === '[') depth++;
-    else if (c === ')' || c === '>' || c === ']') depth--;
+    else if (c === ')' || c === ']') depth--;
+    else if (c === '>') { if (source[i - 1] !== '=') depth--; } // the `>` in a `=>` arrow is not a generic close
     else if (c === ',' && depth === 0) {
       out.push(source.slice(start, i));
       start = i + 1;

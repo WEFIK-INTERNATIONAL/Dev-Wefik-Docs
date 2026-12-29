@@ -1,49 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §20.1.2, check every claim,    ║
-# ║  confirm each compat row against BCD, and set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/object/values"
 type: reference
 title: "Object.values()"
-summary: >
-  Returns an array of an object's own enumerable string-keyed property values, in the same order as
-  Object.keys.
+summary: "`Object.values` — signature and compatibility are imported from source; a verified description is pending."
 slug: "values"
-
 domain: languages
 topic: "javascript/builtins/object"
 entities:
   - "languages/javascript/builtins/object#values"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-object.values"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.values)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Object.values — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2017"
-      source: "ecma262"
     - target: node
       since: "7.0.0"
       source: "bcd"
@@ -68,47 +49,38 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/object#keys"
-  - relation: see_also
-    target: "languages/javascript/builtins/object#entries"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Object.values()` returns an array of a given object's own enumerable string-keyed property values, in
-the same order `Object.keys` returns the matching keys. Inherited and symbol-keyed properties are ignored.
+It takes 1 parameter: `o`. It returns a `T[]`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.values(obj)`}
+{`Object.values<T>(o: { [s: string]: T; } | ArrayLike<T>): T[]`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: obj
-    type: object
+  - name: o
+    type: "{ [s: string]: T; } | ArrayLike<T>"
     required: true
-    description: >
-      The object whose own enumerable values are returned. A primitive other than null or undefined is
-      coerced to an object; null or undefined throws a TypeError.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="any[]">
-An array of the own enumerable string-keyed values, in property order.
+<Returns type="T[]">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -122,17 +94,6 @@ console.log(Object.values({ a: 1, b: 2 }));
 [ 1, 2 ]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Order matches Object.keys">
-`Object.values(o)` lines up with `Object.keys(o)` index for index, so you can zip them. For both at once,
-`Object.entries` returns `[key, value]` pairs.
-</Caveat>
-
-<Performance>
-`Object.values` builds a new array in one pass over the own properties, O(n).
-</Performance>
 
 ## Compatibility
 

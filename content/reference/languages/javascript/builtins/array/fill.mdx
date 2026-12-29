@@ -1,49 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §23.1.3.7, check every claim,  ║
-# ║  confirm each compat row against BCD, and set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/array/fill"
 type: reference
 title: "Array.prototype.fill()"
-summary: >
-  Sets a range of elements to one value, in place, and returns the same array. Useful for initialising an
-  array to a constant.
+summary: "`Array.prototype.fill` — signature and compatibility are imported from source; a verified description is pending."
 slug: "fill"
-
 domain: languages
 topic: "javascript/builtins/array"
 entities:
   - "languages/javascript/builtins/array#prototype.fill"
-tags:
-  - "paradigm:imperative"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-array.prototype.fill"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §23.1.3.7 (Array.prototype.fill)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Array.prototype.fill — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2015"
-      source: "ecma262"
     - target: node
       since: "4.0.0"
       source: "bcd"
@@ -68,56 +49,46 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/array#prototype.copyWithin"
-  - relation: see_also
-    target: "languages/javascript/builtins/array#Array"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Array.prototype.fill()` sets every element in a range to a single value, changes the array in place, and
-returns the same array. Without a range it fills the whole array. It is the common way to turn an array of
-empty slots into a dense array of a constant.
+It takes 3 parameters: `value`, `start` (optional), `end` (optional). It returns a `this`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`array.fill(value)
-array.fill(value, start)
-array.fill(value, start, end)`}
+{`Array.prototype.fill(value: T, start?: number, end?: number): this`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: value
-    type: any
+    type: "T"
     required: true
-    description: The value written into each position in the range.
+    description: Pending verification.
   - name: start
-    type: number
+    type: "number"
     required: false
-    description: The index to start at. Defaults to 0. Negative counts from the end.
+    description: Pending verification.
   - name: end
-    type: number
+    type: "number"
     required: false
-    description: The index to stop before. Defaults to the length. Negative counts from the end.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="Array">
-The same array, modified in place.
+<Returns type="this">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -141,18 +112,6 @@ console.log(new Array(3).fill(7));
 [ 7, 7, 7 ]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="One value, shared by reference">
-`fill` writes the same value into every slot. With an object — `new Array(3).fill([])` — all three slots
-hold the one array, so a push through one shows in all. Use `Array.from({ length: 3 }, () => [])` for
-distinct objects.
-</Caveat>
-
-<Performance>
-`fill` writes each targeted slot once, O(k) in the range, with no allocation.
-</Performance>
 
 ## Compatibility
 

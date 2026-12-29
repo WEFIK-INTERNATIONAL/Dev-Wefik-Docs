@@ -1,48 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §20.1.3, confirm the claims    ║
-# ║  and each compat row against BCD, and set the verification fields.  ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/object/hasownproperty"
 type: reference
 title: "Object.prototype.hasOwnProperty()"
-summary: >
-  Reports whether an object has a property as its own rather than inherited. Object.hasOwn is the safer
-  modern form.
+summary: "`Object.prototype.hasOwnProperty` — signature and compatibility are imported from source; a verified description is pending."
 slug: "hasownproperty"
-
 domain: languages
 topic: "javascript/builtins/object"
 entities:
   - "languages/javascript/builtins/object#prototype.hasOwnProperty"
-tags:
-  - "paradigm:oop"
-  - "task:validation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-object.prototype.hasownproperty"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.3 (Object.prototype.hasOwnProperty)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Object.prototype.hasOwnProperty — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "3"
-      source: "ecma262"
     - target: node
       since: "0.10.0"
       source: "bcd"
@@ -67,44 +49,38 @@ compat:
     - target: ie
       since: "5.5"
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/object#hasOwn"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Object.prototype.hasOwnProperty()` returns `true` when the object has the named property as its own —
-defined directly on it, not inherited. Modern code prefers the static `Object.hasOwn(obj, key)`, which
-avoids this method's footguns.
+It takes 1 parameter: `v`. It returns a `boolean`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`obj.hasOwnProperty(prop)`}
+{`Object.prototype.hasOwnProperty(v: PropertyKey): boolean`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: prop
-    type: string | symbol
+  - name: v
+    type: "PropertyKey"
     required: true
-    description: The property key to test.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
 <Returns type="boolean">
-`true` if the property is an own property of the object, otherwise `false`.
+Pending verification.
 </Returns>
 
 ## Examples
@@ -119,17 +95,6 @@ console.log(o.hasOwnProperty("a"), o.hasOwnProperty("toString"));
 true false
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Prefer Object.hasOwn">
-Calling the method directly breaks on an object created with `Object.create(null)` (no prototype) or one
-that has its own property named `hasOwnProperty`. `Object.hasOwn(obj, key)` has neither problem.
-</Caveat>
-
-<Performance>
-`hasOwnProperty` is a single own-property lookup, O(1).
-</Performance>
 
 ## Compatibility
 

@@ -1,48 +1,30 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open ECMA-262 §20.1.2, confirm the claims    ║
-# ║  and each compat row against BCD, and set the verification fields.  ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/javascript/builtins/object/getownpropertysymbols"
 type: reference
 title: "Object.getOwnPropertySymbols()"
-summary: >
-  Returns an array of an object's own symbol-keyed property keys — the symbol counterpart of
-  getOwnPropertyNames.
+summary: "`Object.getOwnPropertySymbols` — signature and compatibility are imported from source; a verified description is pending."
 slug: "getownpropertysymbols"
-
 domain: languages
 topic: "javascript/builtins/object"
 entities:
   - "languages/javascript/builtins/object#getOwnPropertySymbols"
-tags:
-  - "paradigm:oop"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: draft
-
 last_verified: null
 verified_against: []
 verified_by: null
 confidence: unverified
-
 sources:
   - type: spec
     id: "ecma262"
-    url: "https://262.ecma-international.org/17.0/#sec-object.getownpropertysymbols"
-    pinned_ref: "ECMA-262, 17th edition (ES2026), §20.1.2 (Object.getOwnPropertySymbols)"
-    accessed: "2026-12-28"
-
+    url: "https://tc39.es/ecma262/"
+    pinned_ref: "ECMA-262, Object.getOwnPropertySymbols — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
+    accessed: "2026-12-29"
 compat:
   targets:
-    - target: ecmascript
-      since: "2015"
-      source: "ecma262"
     - target: node
       since: "0.12.0"
       source: "bcd"
@@ -67,43 +49,38 @@ compat:
     - target: ie
       since: null
       source: "bcd"
-
-related:
-  - relation: see_also
-    target: "languages/javascript/builtins/object#getOwnPropertyNames"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-29"
+updated: "2026-12-29"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`Object.getOwnPropertySymbols()` returns an array of the symbol keys defined directly on an object. It is
-the symbol-keyed counterpart of `Object.getOwnPropertyNames`, which covers only string keys.
+It takes 1 parameter: `o`. It returns a `symbol[]`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.getOwnPropertySymbols(obj)`}
+{`Object.getOwnPropertySymbols(o: any): symbol[]`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: obj
-    type: object
+  - name: o
+    type: "any"
     required: true
-    description: The object to inspect.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
 <Returns type="symbol[]">
-An array of the own symbol-keyed property keys.
+Pending verification.
 </Returns>
 
 ## Examples
@@ -119,17 +96,6 @@ console.log(Object.getOwnPropertySymbols(o).length, Object.getOwnPropertySymbols
 1 true
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Symbols are hidden from the usual enumerations">
-Symbol keys never appear in `Object.keys`, `Object.getOwnPropertyNames`, `for...in`, or
-`JSON.stringify`. This method, or `Reflect.ownKeys`, is the only way to list them.
-</Caveat>
-
-<Performance>
-`Object.getOwnPropertySymbols` builds a new array over the own symbol keys, O(n).
-</Performance>
 
 ## Compatibility
 
