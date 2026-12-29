@@ -48,6 +48,14 @@ targets:
     supported: ["1.21", "1.22", "1.23", "1.24", "1.25", "1.26"]
     upstream: "https://endoflife.date/api/go.json"
 
+  rust:
+    name: "Rust"
+    category: language
+    version_scheme: semver
+    current: "1.84.0"
+    supported: ["1.56.0", "1.65.0", "1.70.0", "1.75.0", "1.80.0", "1.84.0"]
+    upstream: "https://blog.rust-lang.org/"
+
   http-spec:
     name: "HTTP"
     category: spec
