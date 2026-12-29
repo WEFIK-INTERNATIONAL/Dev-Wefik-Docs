@@ -345,7 +345,6 @@ function renderPage(opts: {
     '---',
   ].join('\n');
 
-  const sigText = f.sig.replace(/^func /, `${pkg}.`);
   const paramYaml = renderParamYaml(f.params, f.unverified);
   const returnsType = f.returns ?? 'unverified';
 
@@ -416,7 +415,7 @@ function main(): void {
   mkdirSync(outDir, { recursive: true });
 
   let written = 0;
-  let skipped = 0;
+  const skipped = 0;
   for (const { name, sig } of rawFuncs) {
     const parsed = parseGoSignature(sig);
     const since = sinceMap.get(name) ?? null;

@@ -206,17 +206,13 @@ function buildSpec(opts: {
   const compatRows = bcdCompat(className, entityName);
 
   const slug = slugFor(entityName);
-  const qualifiedBase = className ? `${className}.${entityName.startsWith('prototype.') ? 'prototype.' + entityName.slice('prototype.'.length) : entityName}` : entityName;
-  // For display: strip "prototype." from qualified name
-  const qualified = qualifiedBase.replace('.prototype.', '.prototype.').replace(/^(\w+)\.prototype\.(\w+)$/, '$1.prototype.$2');
-  // Actual display: className.memberName (without 'prototype.')
+  // Display name: className.memberName (without the internal 'prototype.' marker)
   const displayQualified = className
     ? (entityName.startsWith('prototype.')
         ? `${className}.prototype.${entityName.slice('prototype.'.length)}`
         : `${className}.${entityName}`)
     : entityName;
 
-  const topicLastSegment = topic.split('/').pop()!;
   const entityId = `${domain}/${topic}#${entityName}`;
 
   return {
