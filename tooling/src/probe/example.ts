@@ -8,7 +8,9 @@
  * re-runs in CI (`verify:examples`), so a runtime change that breaks it fails the build.
  */
 import { spawnSync } from 'node:child_process';
-import { pySignature } from './signature.ts';
+import { pySignature, jsSignature } from './signature.ts';
+import { parseJsSignature } from '../generate.ts';
+import { jsClassName } from './probe.ts';
 
 export interface Param {
   name: string;
@@ -87,15 +89,178 @@ export function pyExample(module: string, name: string): Example | null {
   return null;
 }
 
+// ─── JavaScript example generation ───────────────────────────────────────────
+
+/**
+ * A JS prototype-method instance expression, keyed by class name. The expression must be stable
+ * across timezones and runtimes (no Date local-time, no random, no path-dependent values).
+ */
+const JS_INSTANCES: Record<string, string> = {
+  Array: '[1, 2, 3]',
+  String: "'hello'",
+  Number: '(42)',
+  Object: '({ a: 1, b: 2 })',
+  RegExp: '/foo/',
+  Date: 'new Date(0)',   // Unix epoch — UTC methods are deterministic; local-time methods are excluded by timezone diff check
+  Map: "new Map([['a', 1], ['b', 2]])",
+  Set: 'new Set([1, 2, 3])',
+  Promise: 'Promise.resolve(42)',
+};
+
+/**
+ * Fallback samples by TypeScript type name.
+ * Only covers simple types that reliably produce clean, deterministic output.
+ */
+const JS_TYPE_SAMPLES: Record<string, string> = {
+  number: '1',
+  string: "'x'",
+  boolean: 'true',
+  T: '1',
+  U: '1',
+  K: "'a'",
+  unknown: '1',
+  any: '1',
+};
+
+/**
+ * Name-based sample overrides. Checked before the type table so a param named "maxLength"
+ * gets a value that actually demonstrates padding rather than a no-op.
+ */
+const JS_NAME_SAMPLES: [RegExp, string][] = [
+  [/^(radix)$/, '16'],
+  [/^(fractionDigits)$/, '2'],
+  [/^(precision)$/, '4'],
+  [/^(depth)$/, '1'],
+  [/^(fromIndex|start)$/, '0'],
+  [/^(maxLength|targetLength)$/, '10'],
+  [/^(count)$/, '3'],
+];
+
+/**
+ * Return a safe JS literal for a TypeScript lib parameter.
+ * Returns undefined when the type is too complex to fill automatically (function types, generics with constraints).
+ */
+function jsSampleFor(type: string, name: string): string | undefined {
+  // Name-based override wins
+  const nameHit = JS_NAME_SAMPLES.find(([re]) => re.test(name));
+  if (nameHit) return nameHit[1];
+  // Strip trailing semicolons and extract the primary (non-undefined/null) type from a union
+  const stripped = type.replace(/;$/, '').trim();
+  const parts = stripped.split('|').map((p) => p.trim()).filter((p) => p !== 'undefined' && p !== 'null');
+  const primary = parts[0];
+  if (!primary) return undefined;
+  // Function types — too complex to fill safely
+  if (primary.includes('=>') || (primary.startsWith('(') && primary.includes(')'))) return undefined;
+  // Generic or complex parameterised types
+  const base = primary.replace(/<.*>/, '').replace(/\[\]$/, '').trim();
+  return JS_TYPE_SAMPLES[base];
+}
+
+/**
+ * Build one JS candidate call from the TypeScript lib member declaration.
+ * Returns null when: the declaration is not callable (property), any required param has
+ * no known sample, or no instance is registered for the class.
+ */
+export function jsCandidate(className: string, name: string, signature: string): string | null {
+  const parsed = parseJsSignature(signature);
+  if (!parsed) return null; // not a callable — a plain property
+
+  const args: string[] = [];
+  for (const param of parsed.params) {
+    if (param.optional || param.name.startsWith('...')) continue;
+    const sample = jsSampleFor(param.type, param.name);
+    if (sample === undefined) return null; // complex param — no safe sample
+    args.push(sample);
+  }
+
+  const argStr = args.join(', ');
+
+  if (name === className) {
+    // Constructor
+    return `new ${className}(${argStr})`;
+  } else if (name.startsWith('prototype.')) {
+    const methodName = name.slice('prototype.'.length);
+    const instance = JS_INSTANCES[className];
+    if (!instance) return null;
+    return `${instance}.${methodName}(${argStr})`;
+  } else {
+    // Static method
+    return `${className}.${name}(${argStr})`;
+  }
+}
+
+/**
+ * A JS output worth recording: present, short, free of memory addresses and
+ * non-deterministic runtime objects (Promises, functions, circular refs).
+ * Strips only the trailing newline that console.log always appends; preserves
+ * significant trailing whitespace (e.g. String.prototype.padEnd output).
+ */
+function cleanJs(stdout: string | undefined): string | undefined {
+  const out = stdout?.replace(/\n$/, '');
+  if (!out) return undefined;
+  if (out.length > 200) return undefined;
+  if (/0x[0-9a-fA-F]+/.test(out)) return undefined;      // memory address
+  if (/\bobject at\b/.test(out)) return undefined;
+  if (/\bPromise\s*\{/.test(out)) return undefined;       // Promise { <pending> } etc.
+  if (/\[Function/.test(out)) return undefined;           // [Function: foo]
+  if (/\[AsyncFunction/.test(out)) return undefined;
+  if (/\[Circular/.test(out)) return undefined;
+  if (/<pending>/.test(out)) return undefined;
+  return out;
+}
+
+/**
+ * Execute a JS expression via console.log in Node and return the printed output.
+ * Runs against three TZ settings that cover integer-hour AND half-hour-offset zones:
+ *   UTC (±0), America/New_York (−5/−4), Asia/Kolkata (UTC+5:30).
+ * If any output differs from the others the result is timezone-dependent and is rejected.
+ * This catches local-time Date methods at both integer-hour and half-hour-offset timezones.
+ */
+function runJs(expression: string): string | undefined {
+  const program = `try { console.log(${expression}); } catch { process.exitCode = 3; }`;
+  const env = { PATH: process.env.PATH };
+
+  const run = (tz: string): string | undefined => {
+    const r = spawnSync('node', ['-e', program], { encoding: 'utf8', timeout: 10_000, env: { ...env, TZ: tz } });
+    return r.status === 0 ? r.stdout : undefined;
+  };
+
+  const utc = run('UTC');
+  if (!utc) return undefined;
+  // Reject if any integer-hour-offset zone differs
+  if (run('America/New_York') !== utc) return undefined;
+  // Reject if the half-hour-offset zone (UTC+5:30) differs — catches getMinutes/setMinutes etc.
+  if (run('Asia/Kolkata') !== utc) return undefined;
+  return utc;
+}
+
+/** A verified example for a JS entity: execute the candidate and record the real console.log output. */
+export function jsExample(className: string, name: string): Example | null {
+  const facts = jsSignature(className, [name]);
+  const fact = facts[0];
+  if (!fact || fact.signature === null) return null;
+
+  const candidate = jsCandidate(className, name, fact.signature);
+  if (!candidate) return null;
+
+  const raw = runJs(candidate);
+  if (!raw) return null;
+  const output = cleanJs(raw);
+  if (!output) return null;
+
+  return { expression: candidate, output, source: 'runtime' };
+}
+
 export interface ExampleUniverse {
   topic: string;
   entities: { name: string }[];
 }
 
-/** Every entity for which a verified example could be executed. JS example generation is not built yet. */
+/** Every entity for which a verified example could be executed. */
 export function examplesForUniverse(universe: ExampleUniverse): { examples: Map<string, Example>; language: 'python' | 'js' | 'other' } {
   const parts = universe.topic.split('/');
   const examples = new Map<string, Example>();
+
   if (parts[0] === 'languages' && parts[1] === 'python') {
     const module = parts[parts.length - 1]!;
     for (const entity of universe.entities) {
@@ -104,5 +269,15 @@ export function examplesForUniverse(universe: ExampleUniverse): { examples: Map<
     }
     return { examples, language: 'python' };
   }
-  return { examples, language: parts[1] === 'javascript' ? 'js' : 'other' };
+
+  if (parts[0] === 'languages' && parts[1] === 'javascript') {
+    const className = jsClassName(parts[parts.length - 1]!);
+    for (const entity of universe.entities) {
+      const example = jsExample(className, entity.name);
+      if (example) examples.set(entity.name, example);
+    }
+    return { examples, language: 'js' };
+  }
+
+  return { examples, language: 'other' };
 }

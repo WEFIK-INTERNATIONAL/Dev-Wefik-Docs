@@ -83,6 +83,19 @@ It takes 1 parameter: `string`. It returns a `RegExpExecArray | null`. This desc
 Pending verification.
 </Returns>
 
+
+## Examples
+
+<Example verify="run" target="node@22" title="Verified by execution">
+```js
+console.log(/foo/.exec('x'));
+```
+
+```
+null
+```
+</Example>
+
 ## Compatibility
 
 <Compat entity="languages/javascript/builtins/regexp#prototype.exec" />

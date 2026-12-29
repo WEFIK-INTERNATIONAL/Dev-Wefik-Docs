@@ -91,6 +91,19 @@ It takes 3 parameters: `min`, `sec` (optional), `ms` (optional). It returns a `n
 Pending verification.
 </Returns>
 
+
+## Examples
+
+<Example verify="run" target="node@22" title="Verified by execution">
+```js
+console.log(new Date(0).setUTCMinutes(1));
+```
+
+```
+60000
+```
+</Example>
+
 ## Compatibility
 
 <Compat entity="languages/javascript/builtins/date#prototype.setUTCMinutes" />

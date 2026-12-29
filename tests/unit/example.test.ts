@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseParams, pyCandidate, pyExample } from '../../tooling/src/probe/example.ts';
+import { parseParams, pyCandidate, pyExample, jsCandidate, jsExample } from '../../tooling/src/probe/example.ts';
 
 test('parseParams reads required positionals and skips markers and defaulted params', () => {
   assert.deepEqual(parseParams('(iterable, n, *, strict=False)'), [
@@ -35,4 +35,64 @@ test('pyExample executes the candidate and records the real, deterministic outpu
 test('pyExample yields nothing for a C builtin whose signature cannot be read', () => {
   // functools.reduce has no inspect signature, so no candidate can be built — and that is fine.
   assert.equal(pyExample('functools', 'reduce'), null);
+});
+
+// JS example generation -------------------------------------------------------
+
+test('jsCandidate builds a static call for a known required param type', () => {
+  // Number.isNaN(number: unknown): boolean — unknown maps to sample 1
+  assert.equal(jsCandidate('Number', 'isNaN', 'isNaN(number: unknown): boolean'), 'Number.isNaN(1)');
+});
+
+test('jsCandidate builds a prototype call using the class instance and required param', () => {
+  // String.prototype.includes(searchString: string, position?: number): boolean
+  // string maps to 'x'; position is optional — omitted
+  assert.equal(jsCandidate('String', 'prototype.includes', 'includes(searchString: string, position?: number): boolean'), "'hello'.includes('x')");
+});
+
+test('jsCandidate uses the name-based override for maxLength over the type-based sample', () => {
+  // String.prototype.padStart(maxLength: number, fillString?: string): string
+  // name "maxLength" → 10, not the generic number sample 1
+  assert.equal(jsCandidate('String', 'prototype.padStart', 'padStart(maxLength: number, fillString?: string): string'), "'hello'.padStart(10)");
+});
+
+test('jsCandidate refuses when a required param has a function type', () => {
+  // Array.prototype.forEach has a required callbackfn with an arrow type
+  assert.equal(jsCandidate('Array', 'prototype.forEach', 'forEach(callbackfn: (value: T, index: number, array: T[]) => void, thisArg?: any): void'), null);
+});
+
+test('jsCandidate refuses for a non-callable property declaration', () => {
+  // length: number — no parentheses means parseJsSignature returns null
+  assert.equal(jsCandidate('Array', 'prototype.length', 'length: number'), null);
+});
+
+test('jsCandidate refuses when no instance is registered for the class', () => {
+  assert.equal(jsCandidate('UnknownClass', 'prototype.foo', 'foo(x: number): number'), null);
+});
+
+test('jsExample executes a Number static method and records the real output', () => {
+  const example = jsExample('Number', 'isNaN');
+  assert.ok(example, 'expected an example for Number.isNaN');
+  assert.equal(example!.expression, 'Number.isNaN(1)');
+  assert.equal(example!.output, 'false');
+  assert.equal(example!.source, 'runtime');
+});
+
+test('jsExample executes a String prototype method and records the real output', () => {
+  const example = jsExample('String', 'prototype.includes');
+  assert.ok(example, 'expected an example for String.prototype.includes');
+  assert.equal(example!.expression, "'hello'.includes('x')");
+  assert.equal(example!.output, 'false');
+});
+
+test('jsExample rejects a Promise prototype result that is non-deterministic', () => {
+  // Promise.prototype.then returns a pending Promise; cleanJs should reject it
+  const example = jsExample('Promise', 'prototype.then');
+  assert.equal(example, null);
+});
+
+test('jsExample rejects a callback-requiring method (no candidate can be built)', () => {
+  // Array.prototype.forEach requires a callback — jsCandidate returns null
+  const example = jsExample('Array', 'prototype.forEach');
+  assert.equal(example, null);
 });
