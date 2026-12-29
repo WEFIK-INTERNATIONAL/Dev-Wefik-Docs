@@ -168,6 +168,30 @@ sources:
       establish facts is Mode A; COPYING code into a sample is not, and
       needs its own licence check and attribution.
 
+  go-stdlib:
+    name: "Go standard library documentation"
+    publisher: "The Go Authors"
+    url: "https://pkg.go.dev/std"
+    licence_url: "https://go.dev/LICENSE"
+    type: source-code
+    licence_claimed: "BSD-3-Clause"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [data, quote]
+    attribution_required: true
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: release }
+    notes: >
+      Reading go doc output to establish signatures and descriptions is Mode A
+      citation; the page text is our own. The Go API compatibility files
+      (GOROOT/api/go1*.txt) are the canonical record of when each symbol was
+      added to the standard library. REVIEWER: confirm the BSD-3-Clause licence
+      at https://go.dev/LICENSE and that Mode A citation does not require
+      attribution to be rendered on each page.
+
   postgresql-docs:
     name: "PostgreSQL Documentation"
     publisher: "The PostgreSQL Global Development Group"

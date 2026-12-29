@@ -1,0 +1,67 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/go/stdlib/strings/lines"
+type: reference
+title: "strings.Lines"
+summary: "`strings.Lines` — signature imported from go doc; description is pending verification."
+slug: "lines"
+domain: languages
+topic: "go/stdlib/strings"
+entities:
+  - "languages/go/stdlib/strings#Lines"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: source-code
+    id: "go-stdlib"
+    url: "https://pkg.go.dev/strings"
+    pinned_ref: "go1.26.8, strings.Lines"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: go
+      since: "1.24"
+      source: "go-stdlib"
+related: []
+contributors:
+  - handle: "wefik-go-extract"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat } from '@/components';
+
+`strings.Lines` — signature and since version are imported from the Go standard library source; description is pending verification by a person.
+
+<Signature lang="go">
+{`func Lines(s string) iter.Seq[string]`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: s
+    type: "string"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="iter.Seq[string]">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/go/stdlib/strings#Lines" />

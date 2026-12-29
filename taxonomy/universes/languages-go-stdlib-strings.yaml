@@ -1,0 +1,79 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+
+schema_version: "1.0.0"
+topic: "languages/go/stdlib/strings"
+declared_by: "wefik-go-extract"
+declared_on: "2026-12-29"
+
+source:
+  type: source-code
+  id: go-stdlib
+  url: "https://pkg.go.dev/strings"
+  pinned_ref: "go1.26.8, strings"
+  accessed: "2026-12-29"
+  note: >
+    Every exported function in the strings package as of go1.26.8, read from
+    `go doc strings`. Excludes types (Builder, Reader, Replacer) and their
+    methods; also excludes constructors NewReader and NewReplacer which return
+    those types. First tranche covers the most commonly used search and
+    manipulation functions; tranche 2 covers the remaining functions.
+    Verified against `go doc strings` output on 2026-12-29.
+
+universe_size: 55
+
+entities:
+  - { name: "Clone",          kind: function, tranche: 1 }  # go1.18
+  - { name: "Compare",        kind: function, tranche: 2 }  # go1.5
+  - { name: "Contains",       kind: function, tranche: 1 }  # go1.0
+  - { name: "ContainsAny",    kind: function, tranche: 1 }  # go1.0
+  - { name: "ContainsFunc",   kind: function, tranche: 2 }  # go1.21
+  - { name: "ContainsRune",   kind: function, tranche: 2 }  # go1.0
+  - { name: "Count",          kind: function, tranche: 1 }  # go1.0
+  - { name: "Cut",            kind: function, tranche: 1 }  # go1.18
+  - { name: "CutPrefix",      kind: function, tranche: 2 }  # go1.20
+  - { name: "CutSuffix",      kind: function, tranche: 2 }  # go1.20
+  - { name: "EqualFold",      kind: function, tranche: 2 }  # go1.0
+  - { name: "Fields",         kind: function, tranche: 1 }  # go1.0
+  - { name: "FieldsFunc",     kind: function, tranche: 2 }  # go1.0
+  - { name: "FieldsFuncSeq",  kind: function, tranche: 3 }  # go1.24
+  - { name: "FieldsSeq",      kind: function, tranche: 3 }  # go1.24
+  - { name: "HasPrefix",      kind: function, tranche: 1 }  # go1.0
+  - { name: "HasSuffix",      kind: function, tranche: 1 }  # go1.0
+  - { name: "Index",          kind: function, tranche: 1 }  # go1.0
+  - { name: "IndexAny",       kind: function, tranche: 2 }  # go1.0
+  - { name: "IndexByte",      kind: function, tranche: 2 }  # go1.2
+  - { name: "IndexFunc",      kind: function, tranche: 2 }  # go1.0
+  - { name: "IndexRune",      kind: function, tranche: 2 }  # go1.0
+  - { name: "Join",           kind: function, tranche: 1 }  # go1.0
+  - { name: "LastIndex",      kind: function, tranche: 2 }  # go1.0
+  - { name: "LastIndexAny",   kind: function, tranche: 3 }  # go1.0
+  - { name: "LastIndexByte",  kind: function, tranche: 3 }  # go1.5
+  - { name: "LastIndexFunc",  kind: function, tranche: 3 }  # go1.0
+  - { name: "Lines",          kind: function, tranche: 2 }  # go1.24
+  - { name: "Map",            kind: function, tranche: 2 }  # go1.0
+  - { name: "Repeat",         kind: function, tranche: 1 }  # go1.0
+  - { name: "Replace",        kind: function, tranche: 1 }  # go1.0
+  - { name: "ReplaceAll",     kind: function, tranche: 1 }  # go1.12
+  - { name: "Split",          kind: function, tranche: 1 }  # go1.0
+  - { name: "SplitAfter",     kind: function, tranche: 2 }  # go1.0
+  - { name: "SplitAfterN",    kind: function, tranche: 2 }  # go1.0
+  - { name: "SplitAfterSeq",  kind: function, tranche: 3 }  # go1.24
+  - { name: "SplitN",         kind: function, tranche: 2 }  # go1.0
+  - { name: "SplitSeq",       kind: function, tranche: 3 }  # go1.24
+  - { name: "Title",          kind: function, tranche: 3 }  # go1.0 (deprecated in go1.18)
+  - { name: "ToLower",        kind: function, tranche: 1 }  # go1.0
+  - { name: "ToLowerSpecial", kind: function, tranche: 3 }  # go1.0
+  - { name: "ToTitle",        kind: function, tranche: 2 }  # go1.0
+  - { name: "ToTitleSpecial", kind: function, tranche: 3 }  # go1.0
+  - { name: "ToUpper",        kind: function, tranche: 1 }  # go1.0
+  - { name: "ToUpperSpecial", kind: function, tranche: 3 }  # go1.0
+  - { name: "ToValidUTF8",    kind: function, tranche: 3 }  # go1.13
+  - { name: "Trim",           kind: function, tranche: 1 }  # go1.0
+  - { name: "TrimFunc",       kind: function, tranche: 2 }  # go1.0
+  - { name: "TrimLeft",       kind: function, tranche: 2 }  # go1.0
+  - { name: "TrimLeftFunc",   kind: function, tranche: 3 }  # go1.0
+  - { name: "TrimPrefix",     kind: function, tranche: 1 }  # go1.1
+  - { name: "TrimRight",      kind: function, tranche: 2 }  # go1.0
+  - { name: "TrimRightFunc",  kind: function, tranche: 3 }  # go1.0
+  - { name: "TrimSpace",      kind: function, tranche: 1 }  # go1.0
+  - { name: "TrimSuffix",     kind: function, tranche: 1 }  # go1.1
