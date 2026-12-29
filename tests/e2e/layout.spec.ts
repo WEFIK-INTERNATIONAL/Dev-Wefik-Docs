@@ -84,13 +84,19 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('raw Markdown carries its canonical address and verification state in headers', async ({ request }) => {
+test('raw Markdown carries its verification state in its own frontmatter', async ({ request }) => {
+  // These were X-Wefik-* response headers, one _headers rule per page, which capped the site at ~95
+  // published pages on a host that applies 100 (ADR-0018). They are read from the frontmatter now, so
+  // they survive the file being saved and still answer when the reader is offline.
   const response = await request.get(`${CONTENT.reference.slice(0, -1)}.md`);
-  const headers = response.headers();
-  expect(headers['content-type']).toBe('text/markdown; charset=utf-8');
-  expect(headers.link).toBe(`<https://dev.wefik.in${CONTENT.reference}>; rel="canonical"`);
-  expect(headers['x-wefik-schema-version']).toBe('1.0.0');
-  expect(headers['x-wefik-confidence']).toBe('unverified');
-  expect(headers).not.toHaveProperty('x-wefik-last-verified');
-  expect(await response.text()).toMatch(/^---\n/);
+  expect(response.headers()['content-type']).toBe('text/markdown; charset=utf-8');
+  // Not indexed, so the markdown never competes with its own HTML page as a duplicate. A preview build
+  // sets this on every path already, so assert it is present rather than that it was set exactly once.
+  expect(response.headers()['x-robots-tag']).toContain('noindex');
+  const body = await response.text();
+  expect(body).toMatch(/^---\n/);
+  expect(body).toMatch(/^schema_version: "1\.0\.0"$/m);
+  expect(body).toMatch(/^confidence: unverified$/m);
+  // Absent rather than empty while nobody has verified the page.
+  expect(body).toMatch(/^last_verified: null$/m);
 });

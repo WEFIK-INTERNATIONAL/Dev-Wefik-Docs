@@ -173,13 +173,40 @@ test('a content page may run the script ADR-0012 allows, and no other', (t) => {
   assert.deepEqual(check(search.replace(/<\/?template>/g, '')), ['PB003 _astro/StartSearch.astro_x.js, _astro/preact.js']);
 });
 
-test('the _headers cap counts only the pages that deploy, not drafts (RFC-0005)', () => {
-  const page = (status: string) =>
-    ({ url: '/x/', data: { status, schema_version: '1.0.0', confidence: 'unverified', last_verified: null } });
-  const pages = (status: string, n: number) =>
-    Array.from({ length: n }, () => page(status)) as unknown as Parameters<typeof headerRules>[0];
-  // Drafts never reach Cloudflare, so a draft-heavy preview build must not trip the cap.
-  assert.doesNotThrow(() => headerRules(pages('draft', 200)));
-  // More than 100 published pages would overflow the deployed _headers, so that must still throw.
-  assert.throws(() => headerRules(pages('published', 120)), /Cloudflare Pages applies 100/);
+test('vercel.json serves exactly the headers the build declares, so the two cannot drift', () => {
+  // The build writes _headers for a host that reads it; Vercel reads vercel.json instead. Both must say
+  // the same thing, or the site is served with weaker headers than the gates checked.
+  const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+  const fromVercel = new Map<string, Map<string, string>>(
+    vercel.headers.map((rule: { source: string; headers: { key: string; value: string }[] }) => [
+      // vercel.json writes a path as a regexp; _headers writes the same path as a glob.
+      rule.source.replace('/(.*)', '/*').replace('(.*)', '*'),
+      new Map(rule.headers.map((h) => [h.key.toLowerCase(), h.value])),
+    ]),
+  );
+  for (const block of headerRules().trim().split('\n\n')) {
+    const lines = block.split('\n');
+    const path = lines[0] ?? '';
+    const served = fromVercel.get(path);
+    assert.ok(served, `vercel.json has no rule for ${path}`);
+    for (const line of lines.slice(1)) {
+      const at = line.indexOf(': ');
+      const key = line.slice(0, at).trim();
+      assert.equal(served.get(key.toLowerCase()), line.slice(at + 2), `${path} ${key} differs between _headers and vercel.json`);
+    }
+  }
+});
+
+test('header rules are a fixed set, so the corpus can grow without a host cap', () => {
+  // The old design emitted one rule per page and threw past 100, which capped the site at ~95 published
+  // pages on Cloudflare. The per-page X-Wefik-* values are in each .md's own frontmatter, so the rules
+  // no longer carry them and the count no longer tracks the corpus.
+  const rules = headerRules();
+  const lines = rules.split('\n').filter((line) => line.startsWith('/'));
+  assert.deepEqual(lines, ['/*', '/_astro/*', '/sw.js', '/*.md']);
+  // The guarantee that matters: the output does not depend on how many pages exist.
+  assert.equal(headerRules(), rules);
+  assert.match(rules, /Content-Security-Policy/);
+  // The markdown twin is fetchable but not indexed, so it never competes with the HTML page.
+  assert.match(rules, /\/\*\.md\n(\s+.+\n)*\s+X-Robots-Tag: noindex/);
 });
