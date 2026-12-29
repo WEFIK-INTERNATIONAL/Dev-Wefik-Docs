@@ -87,6 +87,19 @@ It takes 2 parameters: `pattern`, `flags` (optional). It returns a `this`. This 
 Pending verification.
 </Returns>
 
+
+## Examples
+
+<Example verify="run" target="node@22" title="Verified by execution">
+```js
+console.log(/foo/.compile('x'));
+```
+
+```
+/x/
+```
+</Example>
+
 ## Compatibility
 
 <Compat entity="languages/javascript/builtins/regexp#prototype.compile" />

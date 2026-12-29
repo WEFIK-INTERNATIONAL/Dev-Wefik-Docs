@@ -91,6 +91,19 @@ It takes 3 parameters: `year`, `month` (optional), `date` (optional). It returns
 Pending verification.
 </Returns>
 
+
+## Examples
+
+<Example verify="run" target="node@22" title="Verified by execution">
+```js
+console.log(new Date(0).setUTCFullYear(1));
+```
+
+```
+-62135596800000
+```
+</Example>
+
 ## Compatibility
 
 <Compat entity="languages/javascript/builtins/date#prototype.setUTCFullYear" />

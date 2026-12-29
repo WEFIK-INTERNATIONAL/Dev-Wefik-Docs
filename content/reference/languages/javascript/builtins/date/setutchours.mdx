@@ -95,6 +95,19 @@ It takes 4 parameters: `hours`, `min` (optional), `sec` (optional), `ms` (option
 Pending verification.
 </Returns>
 
+
+## Examples
+
+<Example verify="run" target="node@22" title="Verified by execution">
+```js
+console.log(new Date(0).setUTCHours(1));
+```
+
+```
+3600000
+```
+</Example>
+
 ## Compatibility
 
 <Compat entity="languages/javascript/builtins/date#prototype.setUTCHours" />
