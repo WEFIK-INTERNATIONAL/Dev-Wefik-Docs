@@ -19,22 +19,25 @@ pages that cite the source today (`sources[]` or a compat row).
 
 | # | Source | Mode | Pages | Licence file | Claimed | Answer in a minute |
 |---|--------|:----:|------:|--------------|---------|--------------------|
-| 1 | `bcd` | C | 205 | https://github.com/mdn/browser-compat-data/blob/main/LICENSE | CC0-1.0 | Does the LICENSE dedicate the data to the public domain under CC0-1.0, with no attribution required? |
-| 2 | `endoflife-date` | C | 0 | per dataset — confirm | unconfirmed | When a page cites it: does the dataset's own licence (not just the site) permit redistributing the version facts? |
-| 3 | `tldr-pages` | B | 0 | https://github.com/tldr-pages/tldr/blob/main/LICENSE.md | CC0-1.0 | When a page adapts it: does the LICENSE dedicate the pages to the public domain under CC0-1.0? |
-| 4 | `mdn` | B | 0 | https://developer.mozilla.org/docs/MDN/Writing_guidelines/Attrib_copyright_license | CC-BY-SA prose, CC0 code | ⚠ Share-alike on prose — prefer authoring from the primary spec. Confirm the exact CC version and that adapted prose must carry CC-BY-SA, not CC0. |
+| 1 | `bcd` | C | 225 | https://github.com/mdn/browser-compat-data/blob/main/LICENSE | CC0-1.0 | Does the LICENSE dedicate the data to the public domain under CC0-1.0, with no attribution required? |
+| 2 | `rustdoc-nightly-core` | C | 41 | https://github.com/rust-lang/rust (LICENSE-APACHE, LICENSE-MIT) | MIT OR Apache-2.0 | Does Rust's licence permit redistributing std signature/stability facts extracted from rustdoc JSON? (Permissive — should clear in a minute.) |
+| 3 | `endoflife-date` | C | 0 | per dataset — confirm | unconfirmed | When a page cites it: does the dataset's own licence (not just the site) permit redistributing the version facts? |
+| 4 | `tldr-pages` | B | 0 | https://github.com/tldr-pages/tldr/blob/main/LICENSE.md | CC0-1.0 | When a page adapts it: does the LICENSE dedicate the pages to the public domain under CC0-1.0? |
+| 5 | `mdn` | B | 0 | https://developer.mozilla.org/docs/MDN/Writing_guidelines/Attrib_copyright_license | CC-BY-SA prose, CC0 code | ⚠ Share-alike on prose — prefer authoring from the primary spec. Confirm the exact CC version and that adapted prose must carry CC-BY-SA, not CC0. |
 
-`bcd` is the only one that gates anything today. It is cited by 205 pages; clearing it is the sole
-remaining licence step for the **123 machine-ready** pages (`wefik publishable` confirms the count and
-names `bcd` as the only remaining blocker, every other cited source being a Mode A citation). The other
-three reproduce nothing yet — review each when its first page cites it, not before.
+`bcd` (225 pages) and `rustdoc-nightly-core` (41 pages) are the reproduction sources that gate content
+today; both licences are permissive (CC0; MIT OR Apache-2.0) and should clear in a minute each. Clearing
+`bcd` is the sole remaining licence step for the **123 machine-ready** JS pages (`wefik publishable`
+confirms the count and names `bcd`). The other three reproduce nothing yet — review each when its first
+page cites it, not before.
 
 ## Cite freely — no licence review needed (ADR-0017)
 
 Mode A: cited as authority, our own text, a pinned section reference. No `licence_verified` is needed to
 cite them — only an accurate `pinned_ref` (FM004):
 
-`ecma262`, `rfc`, `whatwg`, `w3c`, `posix`, `cpython`, `postgresql-docs`.
+`ecma262`, `rfc`, `whatwg`, `w3c`, `posix`, `cpython`, `postgresql-docs`, `go-stdlib` (reading `go doc`
+to establish signatures is citation, not reproduction — unlike Rust's rustdoc-JSON *data* import above).
 
 POSIX and ECMA-262 are not open-licensed and never will be — which is exactly why forcing a licence
 review before *citing* them was the category error ADR-0017 corrects. We quote nothing from them; we
