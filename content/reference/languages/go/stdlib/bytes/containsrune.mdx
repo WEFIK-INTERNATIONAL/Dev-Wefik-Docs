@@ -1,0 +1,71 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/go/stdlib/bytes/containsrune"
+type: reference
+title: "bytes.ContainsRune"
+summary: "`bytes.ContainsRune` — signature imported from go doc; description is pending verification."
+slug: "containsrune"
+domain: languages
+topic: "go/stdlib/bytes"
+entities:
+  - "languages/go/stdlib/bytes#ContainsRune"
+tags: []
+difficulty: working
+lifecycle: current
+status: draft
+last_verified: null
+verified_against: []
+verified_by: null
+confidence: unverified
+sources:
+  - type: source-code
+    id: "go-stdlib"
+    url: "https://pkg.go.dev/bytes"
+    pinned_ref: "go1.26.8, bytes.ContainsRune"
+    accessed: "2026-12-29"
+compat:
+  targets:
+    - target: go
+      since: "1.7"
+      source: "go-stdlib"
+related: []
+contributors:
+  - handle: "wefik-go-extract"
+    role: author
+created: "2026-12-29"
+updated: "2026-12-29"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-29"
+---
+
+import { Signature, Params, Returns, Compat } from '@/components';
+
+`bytes.ContainsRune` — signature and since version are imported from the Go standard library source; description is pending verification by a person.
+
+<Signature lang="go">
+{`func ContainsRune(b []byte, r rune) bool`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: b
+    type: "[]byte"
+    required: true
+    description: Pending verification.
+  - name: r
+    type: "rune"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="bool">
+Pending verification.
+</Returns>
+
+## Compatibility
+
+<Compat entity="languages/go/stdlib/bytes#ContainsRune" />

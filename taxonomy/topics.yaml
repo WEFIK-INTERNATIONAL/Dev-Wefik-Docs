@@ -66,6 +66,7 @@ domains:
               strings: { name: "strings" }
               errors:  { name: "errors" }
               strconv: { name: "strconv" }
+              bytes:   { name: "bytes" }
       rust:
         name: "Rust"
         required_targets: [rust]
