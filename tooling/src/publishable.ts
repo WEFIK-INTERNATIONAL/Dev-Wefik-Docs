@@ -20,9 +20,12 @@ interface VerdictPage {
 }
 
 /** Whether a page's facts all re-derive from source, with the reasons any do not. Prose is out of scope. */
-export function pageVerdict(page: VerdictPage, extractedSignature: string | null, exists: boolean): { machine: boolean; reasons: string[] } {
+export function pageVerdict(page: VerdictPage, extractedSignature: string | null, exists: boolean | 'unchecked'): { machine: boolean; reasons: string[] } {
   const reasons: string[] = [];
-  if (!exists) reasons.push('the entity does not exist in the runtime');
+  // 'unchecked' = no runtime prober ran for this page's language (e.g. Rust, web-platform). It is NOT a
+  // failure and must never be reported as absence; the page simply cannot be confirmed machine-ready yet.
+  if (exists === 'unchecked') reasons.push('existence not checked — no runtime prober for this language');
+  else if (!exists) reasons.push('the entity does not exist in the runtime');
   if (!extractedSignature) {
     reasons.push('no machine-readable signature (unverified)');
   } else {
@@ -64,8 +67,11 @@ export function machineReadiness(corpus: Corpus): Readiness {
     }
     let facts: Map<string, { exists: boolean }>;
     let sigs: Map<string, { signature: string | null; unverified: boolean }>;
+    let checked: boolean;
     try {
-      facts = new Map(probeUniverse(universe).facts.map((f) => [f.name, f]));
+      const probe = probeUniverse(universe);
+      checked = probe.checked;
+      facts = new Map(probe.facts.map((f) => [f.name, f]));
       sigs = new Map(signaturesForUniverse(universe).facts.map((s) => [s.name, s]));
     } catch {
       for (const page of pages) blocked.push({ file: page.file, reasons: ['could not reach the runtime to re-derive its facts'] });
@@ -74,7 +80,9 @@ export function machineReadiness(corpus: Corpus): Readiness {
     for (const page of pages) {
       const name = page.data.entities![0]!.split('#')[1] ?? '';
       const sig = sigs.get(name);
-      const verdict = pageVerdict(page, sig && !sig.unverified ? sig.signature : null, facts.get(name)?.exists ?? false);
+      // When the prober did not run for this language, existence is NOT CHECKED (never assumed absent).
+      const existence: boolean | 'unchecked' = checked ? (facts.get(name)?.exists ?? false) : 'unchecked';
+      const verdict = pageVerdict(page, sig && !sig.unverified ? sig.signature : null, existence);
       if (verdict.machine) ready.push(page.file);
       else blocked.push({ file: page.file, reasons: verdict.reasons });
     }

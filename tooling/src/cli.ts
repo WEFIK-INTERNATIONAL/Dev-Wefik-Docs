@@ -171,14 +171,19 @@ async function main(): Promise<number> {
       const only = rest[0];
       const findings: Finding[] = [];
       let probed = 0;
+      const notChecked: string[] = [];
       for (const universe of corpus.vocab.universes.values()) {
         if (only && !universe.topic.includes(only)) continue;
-        const { findings: found, language } = probeUniverse(universe);
-        if (language === 'other') continue;
+        const { findings: found, language, checked } = probeUniverse(universe);
+        if (!checked) { notChecked.push(`${universe.topic} (${language})`); continue; }
         probed++;
         findings.push(...found);
       }
-      return report(findings, `${probed} universes probed against their runtimes; every declared entity exists`);
+      if (notChecked.length) {
+        console.log(`\nNOT CHECKED — no runtime prober for these languages yet; reported as unknown, never as absent:`);
+        for (const t of notChecked) console.log(`  ${t}`);
+      }
+      return report(findings, `${probed} universes probed against their runtimes; ${notChecked.length} not checked (no prober for their language)`);
     }
     case 'signature': {
       const { signaturesForUniverse } = await import('./probe/signature.ts');

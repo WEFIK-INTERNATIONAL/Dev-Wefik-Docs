@@ -28,6 +28,13 @@ test('a non-existent entity is not machine-ready', () => {
   assert.match(v.reasons.join(' '), /exist/);
 });
 
+test('an entity whose existence was NOT CHECKED is never claimed absent (and is not machine-ready)', () => {
+  const v = pageVerdict(base, SIG, 'unchecked');
+  assert.equal(v.machine, false);
+  assert.match(v.reasons.join(' '), /not checked/i);
+  assert.doesNotMatch(v.reasons.join(' '), /does not exist/i);
+});
+
 test('a signature the page does not show is not machine-ready', () => {
   const v = pageVerdict({ ...base, source: 'x <Signature>{`Number.isInteger(obj)`}</Signature>' }, SIG, true);
   assert.equal(v.machine, false);

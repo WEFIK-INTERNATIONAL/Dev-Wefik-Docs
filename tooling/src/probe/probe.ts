@@ -7,6 +7,8 @@
  * is not there. Nothing here can invent a fact; it can only report what the runtime reflects.
  */
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Finding } from '../validate/rules.ts';
 
 export interface ProbeFact {
@@ -87,6 +89,52 @@ export function runPyProbe(module: string, names: string[]): ProbeFact[] {
   throw new Error(`no CPython runtime could probe ${module}`);
 }
 
+/** Every exported symbol of a Go standard-library package, read once from `go doc <pkg>`. */
+function goExportedSymbols(pkg: string): Set<string> | undefined {
+  const result = spawnSync('go', ['doc', pkg], { encoding: 'utf8', timeout: 30_000 });
+  if (result.status !== 0 || !result.stdout) return undefined;
+  const names = new Set<string>();
+  for (const line of result.stdout.split('\n')) {
+    const m =
+      /^func (?:\([^)]*\)\s*)?([A-Z][A-Za-z0-9_]*)/.exec(line) ?? // func Name( / func (recv) Name(
+      /^type ([A-Z][A-Za-z0-9_]*)/.exec(line) ?? // type Name
+      /^(?:const|var) ([A-Z][A-Za-z0-9_]*)/.exec(line); // const Name / var Name (ungrouped)
+    if (m) names.add(m[1]!);
+  }
+  return names;
+}
+
+/** True when `go doc <pkg>.<name>` resolves — the fallback for symbols a summary parse misses (grouped consts). */
+function goSymbolExists(pkg: string, name: string): boolean {
+  const r = spawnSync('go', ['doc', `${pkg}.${name}`], { encoding: 'utf8', timeout: 15_000 });
+  return r.status === 0;
+}
+
+/**
+ * Probe a Go stdlib package: does each declared symbol exist, per `go doc`? A `Type.method` name is
+ * checked at the type. Returns undefined — NOT CHECKED — when the Go toolchain is unavailable, so a Go
+ * page is never reported absent just because the prober could not run.
+ */
+export function runGoProbe(pkg: string, names: string[]): ProbeFact[] | undefined {
+  const symbols = goExportedSymbols(pkg);
+  if (!symbols) return undefined;
+  return names.map((name) => {
+    const base = name.split('.')[0]!;
+    const exists = symbols.has(base) || goSymbolExists(pkg, base);
+    return { name, exists, arity: null, kind: null };
+  });
+}
+
+/** The rustdoc-JSON directory, if one is configured (`WEFIK_RUST_JSON_DIR`) or installed in the sysroot. */
+export function rustJsonDir(): string | undefined {
+  const explicit = process.env.WEFIK_RUST_JSON_DIR;
+  if (explicit) return existsSync(explicit) ? explicit : undefined;
+  const sysroot = spawnSync('rustc', ['--print', 'sysroot'], { encoding: 'utf8', timeout: 10_000 }).stdout?.trim();
+  if (!sysroot) return undefined;
+  const dir = join(sysroot, 'share', 'doc', 'rust', 'json');
+  return existsSync(dir) ? dir : undefined;
+}
+
 /** A hard error for every declared entity the runtime does not actually have. */
 export function existenceFindings(file: string, declared: string[], facts: ProbeFact[]): Finding[] {
   const have = new Map(facts.map((f) => [f.name, f]));
@@ -107,19 +155,41 @@ const BUILTIN_CASE: Record<string, string> = {
 /** The real global name for a JS builtin topic segment (global/BCD casing). */
 export const jsClassName = (segment: string): string => BUILTIN_CASE[segment] ?? segment.charAt(0).toUpperCase() + segment.slice(1);
 
-/** Probe one universe against its runtime, returning the facts and any non-existent declarations. */
-export function probeUniverse(universe: Universe): { facts: ProbeFact[]; findings: Finding[]; language: 'js' | 'python' | 'other' } {
+/**
+ * Probe one universe against its runtime. `checked` says whether a runtime prober actually ran for this
+ * language: when it is false the facts and findings are empty and the caller must treat every entity as
+ * NOT CHECKED, never as absent. A check that reported an un-probed language's entities as failing would,
+ * over time, get a correct page deleted.
+ */
+export function probeUniverse(universe: Universe): {
+  facts: ProbeFact[];
+  findings: Finding[];
+  language: 'js' | 'python' | 'go' | 'rust' | 'other';
+  checked: boolean;
+} {
   const names = universe.entities.map((e) => e.name);
   const parts = universe.topic.split('/');
   const last = parts[parts.length - 1]!;
   if (parts[0] === 'languages' && parts[1] === 'javascript') {
     const className = universe.entities.find((e) => e.kind === 'class' || e.kind === 'namespace')?.name ?? jsClassName(last);
     const facts = runJsProbe(className, names);
-    return { facts, findings: existenceFindings(universe.topic, names, facts), language: 'js' };
+    return { facts, findings: existenceFindings(universe.topic, names, facts), language: 'js', checked: true };
   }
   if (parts[0] === 'languages' && parts[1] === 'python') {
     const facts = runPyProbe(last, names);
-    return { facts, findings: existenceFindings(universe.topic, names, facts), language: 'python' };
+    return { facts, findings: existenceFindings(universe.topic, names, facts), language: 'python', checked: true };
   }
-  return { facts: [], findings: [], language: 'other' };
+  if (parts[0] === 'languages' && parts[1] === 'go') {
+    // The package is the path below stdlib/: go/stdlib/strings -> strings, go/stdlib/encoding/json -> encoding/json.
+    const facts = runGoProbe(parts.slice(3).join('/'), names);
+    if (!facts) return { facts: [], findings: [], language: 'go', checked: false }; // go toolchain unavailable
+    return { facts, findings: existenceFindings(universe.topic, names, facts), language: 'go', checked: true };
+  }
+  if (parts[0] === 'languages' && parts[1] === 'rust') {
+    // NOT CHECKED: no in-gate rustdoc-JSON artifact exists here or in CI (rustJsonDir() is the hook for when
+    // one is installed). The method-existence index already lives in tooling/src/rust-extract.py and is the
+    // follow-up to lift once an artifact is wired. Never report a Rust entity absent on an unavailable prober.
+    return { facts: [], findings: [], language: 'rust', checked: false };
+  }
+  return { facts: [], findings: [], language: 'other', checked: false };
 }

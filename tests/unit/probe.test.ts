@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existenceFindings, runJsProbe, runPyProbe, jsClassName } from '../../tooling/src/probe/probe.ts';
+import { existenceFindings, runJsProbe, runPyProbe, runGoProbe, jsClassName, probeUniverse } from '../../tooling/src/probe/probe.ts';
 
 test('existenceFindings flags a declared entity the runtime does not have', () => {
   const findings = existenceFindings('u.mdx', ['from', 'reduce'], [
@@ -45,4 +45,37 @@ test('runPyProbe resolves real stdlib members by reflection and misses a fabrica
   assert.equal(by.reduce!.exists, true);
   assert.equal(by.lru_cache!.exists, true);
   assert.equal(by.totallyMadeUp!.exists, false);
+});
+
+test('runGoProbe resolves real Go stdlib symbols via go doc and misses a fabricated one', () => {
+  const facts = runGoProbe('strings', ['Contains', 'Split', 'totallyMadeUp']);
+  assert.ok(facts, 'go doc should be available on this machine');
+  const by = Object.fromEntries(facts!.map((f) => [f.name, f]));
+  assert.equal(by.Contains!.exists, true);
+  assert.equal(by.Split!.exists, true);
+  assert.equal(by.totallyMadeUp!.exists, false);
+});
+
+test('probeUniverse checks a Go universe against go doc (checked), flagging only the fabricated name', () => {
+  const u = { topic: 'languages/go/stdlib/errors', entities: [{ name: 'New' }, { name: 'Is' }, { name: 'madeUpGoSymbol' }] };
+  const r = probeUniverse(u);
+  assert.equal(r.language, 'go');
+  assert.equal(r.checked, true);
+  assert.match(r.findings.map((f) => f.message).join(' '), /madeUpGoSymbol/);
+  assert.ok(!r.findings.some((f) => /"New"|"Is"/.test(f.message)), 'real symbols produce no finding');
+});
+
+test('probeUniverse reports a language it cannot read (Rust, no rustdoc JSON) as NOT CHECKED, never failing', () => {
+  const u = { topic: 'languages/rust/std/option', entities: [{ name: 'Option.map' }, { name: 'Option.madeUp' }] };
+  const r = probeUniverse(u);
+  assert.equal(r.language, 'rust');
+  assert.equal(r.checked, false); // no rustdoc JSON artifact on this machine → not checked
+  assert.deepEqual(r.findings, [], 'NOT CHECKED means it emits no existence failures — never claims absence');
+});
+
+test('probeUniverse treats a topic with no runtime prober as not checked, not absent', () => {
+  const u = { topic: 'web-platform/fetch/headers', entities: [{ name: 'Headers' }] };
+  const r = probeUniverse(u);
+  assert.equal(r.checked, false);
+  assert.deepEqual(r.findings, []);
 });
