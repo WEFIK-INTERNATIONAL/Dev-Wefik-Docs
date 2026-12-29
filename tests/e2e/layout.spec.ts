@@ -39,7 +39,7 @@ for (const [type, path] of Object.entries(CONTENT)) {
     expect(files).toEqual([]);
     // Typed at once, before the code can have arrived.
     await page.keyboard.press('/');
-    await page.keyboard.type('reduce');
+    await page.keyboard.type('Array.prototype.reduce');
     await expect(page.locator('#search-dialog a[data-result]').first()).toHaveAttribute('href', CONTENT.reference);
     expect(files.length).toBeGreaterThan(0);
   });

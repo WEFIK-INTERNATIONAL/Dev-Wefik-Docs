@@ -3,20 +3,25 @@ import { expect, test, type Page } from '@playwright/test';
 import { COMMON } from '../../tooling/src/budget.ts';
 import { CONTENT } from './pages.ts';
 
-/** The lookup task set. Each query must put this page first. */
+/**
+ * The lookup task set. Each query names exactly one page, so it tests retrieval, not a ranking opinion
+ * between equally-matching pages. A term that several languages share (reduce, map, filter, …) is NOT a
+ * lookup — adding a language would change the winner; that case is the ambiguity invariant below.
+ */
 const LOOKUPS: [string, string][] = [
   ['Array.prototype.reduce', CONTENT.reference],
   ['Array.prototype.reduce()', CONTENT.reference],
-  ['reduce', CONTENT.reference],
   ['sum an array', CONTENT.recipe],
   ['how do I sum an array', CONTENT.recipe],
   ['Cache-Control', CONTENT.concept],
   ['no-cache', CONTENT.concept],
   ['cache headers static assets', CONTENT.guide],
   ['how to set cache headers', CONTENT.guide],
-  ['defaultdict', CONTENT.cheatsheet],
-  ['namedtuple', CONTENT.cheatsheet],
-  ['OrderedDict', CONTENT.cheatsheet],
+  // Python-only names: each can only mean one page, and lands on its own reference page — the explainer —
+  // over the module cheatsheet that merely lists it (ADR-0005, "explain a term above pages that use it").
+  ['defaultdict', '/languages/python/stdlib/collections/defaultdict/'],
+  ['namedtuple', '/languages/python/stdlib/collections/namedtuple/'],
+  ['OrderedDict', '/languages/python/stdlib/collections/ordereddict/'],
   ['count words python', CONTENT.tutorial],
 ];
 
@@ -26,6 +31,19 @@ for (const [query, url] of LOOKUPS) {
   test(`"${query}" finds ${url} first`, async ({ page }) => {
     await page.goto(`/search/?q=${encodeURIComponent(query)}`);
     await expect(first(page)).toHaveAttribute('href', url);
+  });
+}
+
+// A bare term that names an entity in more than one language must surface every one of them, never an
+// arbitrary winner. Which ranks first is a product decision (ADR-0019, proposed); this invariant holds
+// whichever way that lands, and keeps holding as more languages add a `reduce`.
+const SHARED: Record<string, string[]> = {
+  reduce: ['/languages/javascript/builtins/array/reduce/', '/languages/python/stdlib/functools/reduce/'],
+};
+for (const [query, urls] of Object.entries(SHARED)) {
+  test(`"${query}" returns every language's entity, not one arbitrary winner`, async ({ page }) => {
+    await page.goto(`/search/?q=${encodeURIComponent(query)}`);
+    for (const url of urls) await expect(page.locator(`a[data-result][href="${url}"]`)).toBeVisible();
   });
 }
 
@@ -78,7 +96,7 @@ test('search does not wait for the screen, which a slow device repaints late', a
   // From here on no frame is ever drawn, as far as the page can tell.
   await page.evaluate(() => void (window.requestAnimationFrame = () => 0));
   await page.keyboard.press('/');
-  await page.keyboard.type('reduce');
+  await page.keyboard.type('Array.prototype.reduce');
   await expect(page.locator('#search-dialog a[data-result]').first()).toHaveAttribute('href', CONTENT.reference);
 });
 
@@ -86,7 +104,7 @@ test('search recovers when its engine could not be loaded the first time', async
   await page.route('**/pagefind/**', (route) => route.abort());
   await page.goto(CONTENT.concept);
   await page.keyboard.press('/');
-  await page.keyboard.type('redu');
+  await page.keyboard.type('Array.prototype.redu');
   await expect(page.getByRole('status')).toHaveText(/could not load/);
   await page.unroute('**/pagefind/**');
   await page.keyboard.type('ce');
@@ -103,9 +121,9 @@ test('filters narrow the results', async ({ page }) => {
 
 test('a query typed in the header box leads to the results page', async ({ page }) => {
   await page.goto(CONTENT.concept);
-  await page.locator('#site-search').fill('reduce');
+  await page.locator('#site-search').fill('Array.prototype.reduce');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/search\/\?q=reduce$/);
+  await expect(page).toHaveURL(/\/search\/\?q=Array\.prototype\.reduce$/);
   await expect(first(page)).toHaveAttribute('href', CONTENT.reference);
 });
 
