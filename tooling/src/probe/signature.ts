@@ -107,6 +107,14 @@ export function jsSignature(className: string, names: string[]): SignatureFact[]
   });
 }
 
+/** All declared overloads for a single JS member (for trying multiple call shapes during example generation). */
+export function jsSignatures(className: string, name: string): string[] {
+  libIndex ??= buildLibIndex();
+  const member = memberNameOf(name);
+  if (!member) return [];
+  return interfacesFor(className, name).flatMap((iface) => libIndex!.get(iface)?.get(member) ?? []);
+}
+
 export interface SignatureUniverse {
   topic: string;
   entities: { name: string; kind?: string }[];

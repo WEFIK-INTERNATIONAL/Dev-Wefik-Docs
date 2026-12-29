@@ -8,7 +8,7 @@
  * re-runs in CI (`verify:examples`), so a runtime change that breaks it fails the build.
  */
 import { spawnSync } from 'node:child_process';
-import { pySignature, jsSignature } from './signature.ts';
+import { pySignature, jsSignatures } from './signature.ts';
 import { parseJsSignature } from '../generate.ts';
 import { jsClassName } from './probe.ts';
 
@@ -120,6 +120,7 @@ const JS_TYPE_SAMPLES: Record<string, string> = {
   K: "'a'",
   unknown: '1',
   any: '1',
+  RegExp: '/l/g',  // global flag required for matchAll; /l/ matches 'hello' instance
 };
 
 /**
@@ -134,6 +135,7 @@ const JS_NAME_SAMPLES: [RegExp, string][] = [
   [/^(fromIndex|start)$/, '0'],
   [/^(maxLength|targetLength)$/, '10'],
   [/^(count)$/, '3'],
+  [/^(codes?|codePoints?)$/, '65'],  // String.fromCharCode/fromCodePoint(65) → 'A'
 ];
 
 /**
@@ -149,8 +151,12 @@ function jsSampleFor(type: string, name: string): string | undefined {
   const parts = stripped.split('|').map((p) => p.trim()).filter((p) => p !== 'undefined' && p !== 'null');
   const primary = parts[0];
   if (!primary) return undefined;
+  // String literal type (e.g. "NFC" | "NFD") — use the first option as-is
+  if (/^"[^"]*"$/.test(primary) || /^'[^']*'$/.test(primary)) return primary;
   // Function types — too complex to fill safely
   if (primary.includes('=>') || (primary.startsWith('(') && primary.includes(')'))) return undefined;
+  // Object/Symbol types (Symbol-keyed interfaces, plain object shapes) — too complex
+  if (primary.startsWith('{')) return undefined;
   // Generic or complex parameterised types
   const base = primary.replace(/<.*>/, '').replace(/\[\]$/, '').trim();
   return JS_TYPE_SAMPLES[base];
@@ -190,6 +196,39 @@ export function jsCandidate(className: string, name: string, signature: string):
 }
 
 /**
+ * Build one JS candidate call, handling rest parameters by providing one sample element.
+ * Returns null when any required non-rest param has no known sample.
+ */
+export function jsCandidateWithRest(className: string, name: string, signature: string): string | null {
+  const parsed = parseJsSignature(signature);
+  if (!parsed) return null;
+
+  const args: string[] = [];
+  for (const param of parsed.params) {
+    if (param.optional) continue;
+    if (param.name.startsWith('...')) {
+      // Rest parameter — provide one sample using the element type (strip [])
+      const elemType = param.type.replace(/\[\]$/, '').trim();
+      const sample = jsSampleFor(elemType, param.name.slice(3));
+      if (sample !== undefined) args.push(sample);
+      continue;
+    }
+    const sample = jsSampleFor(param.type, param.name);
+    if (sample === undefined) return null;
+    args.push(sample);
+  }
+
+  const argStr = args.join(', ');
+  if (name === className) return `new ${className}(${argStr})`;
+  if (name.startsWith('prototype.')) {
+    const instance = JS_INSTANCES[className];
+    if (!instance) return null;
+    return `${instance}.${name.slice('prototype.'.length)}(${argStr})`;
+  }
+  return `${className}.${name}(${argStr})`;
+}
+
+/**
  * A JS output worth recording: present, short, free of memory addresses and
  * non-deterministic runtime objects (Promises, functions, circular refs).
  * Strips only the trailing newline that console.log always appends; preserves
@@ -206,6 +245,7 @@ function cleanJs(stdout: string | undefined): string | undefined {
   if (/\[AsyncFunction/.test(out)) return undefined;
   if (/\[Circular/.test(out)) return undefined;
   if (/<pending>/.test(out)) return undefined;
+  if (/\[.*Iterator\]/.test(out)) return undefined;       // Iterator objects — use spread instead
   return out;
 }
 
@@ -234,21 +274,71 @@ function runJs(expression: string): string | undefined {
   return utc;
 }
 
+/**
+ * Like runJs but runs the expression in a Node ES-module context (--input-type=module),
+ * allowing top-level await. The expression stored in the MDX becomes `await (candidate)`
+ * which is valid at the top level of a .mjs file, matching how verify:examples executes it.
+ */
+function runJsAsync(expression: string): string | undefined {
+  // Top-level await — works in Node ESM. The expression here is the already-awaited form.
+  const program = `try { console.log(${expression}); } catch { process.exitCode = 3; }`;
+  const env = { PATH: process.env.PATH };
+
+  const run = (tz: string): string | undefined => {
+    const r = spawnSync('node', ['--input-type=module', '-e', program], { encoding: 'utf8', timeout: 10_000, env: { ...env, TZ: tz } });
+    return r.status === 0 ? r.stdout : undefined;
+  };
+
+  const utc = run('UTC');
+  if (!utc) return undefined;
+  if (run('America/New_York') !== utc) return undefined;
+  if (run('Asia/Kolkata') !== utc) return undefined;
+  return utc;
+}
+
 /** A verified example for a JS entity: execute the candidate and record the real console.log output. */
 export function jsExample(className: string, name: string): Example | null {
-  const facts = jsSignature(className, [name]);
-  const fact = facts[0];
-  if (!fact || fact.signature === null) return null;
+  const sigs = jsSignatures(className, name);
+  if (sigs.length === 0) return null;
 
-  const candidate = jsCandidate(className, name, fact.signature);
-  if (!candidate) return null;
+  for (const sig of sigs) {
+    // Try both candidate builders: the standard one (skips rest params) and the rest-aware one.
+    const candidates = [jsCandidate(className, name, sig), jsCandidateWithRest(className, name, sig)].filter(
+      (c): c is string => c !== null,
+    );
+    // Deduplicate: if both builders produce the same string, only try it once.
+    const unique = [...new Set(candidates)];
 
-  const raw = runJs(candidate);
-  if (!raw) return null;
-  const output = cleanJs(raw);
-  if (!output) return null;
+    for (const candidate of unique) {
+      // 1. Synchronous execution
+      const raw = runJs(candidate);
+      if (raw) {
+        const output = cleanJs(raw);
+        if (output) return { expression: candidate, output, source: 'runtime' };
 
-  return { expression: candidate, output, source: 'runtime' };
+        // 2. Spread for iterator-returning expressions (e.g. String.prototype.matchAll)
+        if (/\[.*Iterator\]/.test(raw)) {
+          const spreadExpr = `[...(${candidate})]`;
+          const spreadRaw = runJs(spreadExpr);
+          if (spreadRaw) {
+            const spreadOutput = cleanJs(spreadRaw);
+            if (spreadOutput) return { expression: spreadExpr, output: spreadOutput, source: 'runtime' };
+          }
+        }
+      }
+
+      // 3. Async fallback for Promise-returning expressions.
+      // The expression stored in MDX becomes `await (candidate)` — valid at top level in .mjs.
+      const awaitExpr = `await (${candidate})`;
+      const asyncRaw = runJsAsync(awaitExpr);
+      if (asyncRaw) {
+        const output = cleanJs(asyncRaw);
+        if (output) return { expression: awaitExpr, output, source: 'runtime' };
+      }
+    }
+  }
+
+  return null;
 }
 
 export interface ExampleUniverse {
