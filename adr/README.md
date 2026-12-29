@@ -25,6 +25,7 @@ record it, the next person will re-litigate it and may reverse it without knowin
 | [0016](0016-machine-verified-facts.md) | A machine verification tier for imported/executed facts (re-checked in CI), so facts-only pages can publish | proposed |
 | [0017](0017-citation-is-not-reproduction.md) | Citation is not reproduction; a cited authority (Mode A) needs no licence clearance | proposed |
 | [0018](0018-vercel-hosting.md) | Vercel for hosting, one deployment tier, and header rules that do not grow with the corpus | proposed |
+| [0019](0019-ambiguous-queries-across-languages.md) | A bare ambiguous query ranks by declared prominence; search tests assert retrieval, not a winner | proposed |
 
 ## When an ADR is required
 
