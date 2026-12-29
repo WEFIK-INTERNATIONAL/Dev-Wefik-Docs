@@ -118,7 +118,8 @@ export function headerRules(_pages?: unknown): string {
     // The .md twin of every page: same content as the HTML, so it is served but never indexed. Machines
     // and AI crawlers may still fetch it; only search engines are asked to skip it, to avoid the HTML and
     // the markdown competing as duplicates.
-    ['/*.md', ['Content-Type: text/markdown; charset=utf-8', 'X-Robots-Tag: noindex']],
+    // PREVIEW already sets X-Robots-Tag on /*, and a host that merges matching rules would send it twice.
+    ['/*.md', ['Content-Type: text/markdown; charset=utf-8', ...(PREVIEW ? [] : ['X-Robots-Tag: noindex'])]],
   ];
   return rules.map(([path, headers]) => `${path}\n${headers.map((header) => `  ${header}\n`).join('')}`).join('\n');
 }
