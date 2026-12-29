@@ -112,6 +112,7 @@ export const t = {
   removed: (since: string, until: string) => `${since} until ${until}`,
   partial: (since: string) => `Partial since ${since}`,
   unsupported: 'Not supported',
+  unverifiedTarget: 'Support not verified',
 
   task: 'What this achieves',
   prerequisites: 'Before you start',

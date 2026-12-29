@@ -534,6 +534,10 @@ summary {
   color: var(--color-compat-partial);
 }
 
+.support-unknown > [aria-hidden]:first-child {
+  color: var(--color-text-muted);
+}
+
 .compat tfoot td {
   border: 0;
   color: var(--color-text-muted);

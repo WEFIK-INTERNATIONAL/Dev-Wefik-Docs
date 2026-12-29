@@ -13,13 +13,14 @@ const SIG = 'isInteger(number: unknown): boolean;'; // as the extractor returns 
 const base = {
   source: 'x <Signature lang="js">\n{`Number.isInteger(number: unknown): boolean`}</Signature> x',
   data: { compat: { targets: [{ target: 'chrome', since: '5', source: 'bcd' }, { target: 'node', since: '0.12.0', source: 'bcd' }] } },
-  body: { codes: [] },
+  body: { codes: [{ example: true, verify: 'run' }] },
 };
 
-test('a facts-only page with a matching signature, all-BCD compat and no stray example is machine-ready', () => {
+test('a facts-only page with a matching signature, all-machine compat and an executed example is machine-ready', () => {
   const v = pageVerdict(base, SIG, true);
   assert.deepEqual(v.reasons, []);
   assert.equal(v.machine, true);
+  assert.equal(v.compatDeferred, false);
 });
 
 test('a non-existent entity is not machine-ready', () => {
@@ -41,14 +42,21 @@ test('a signature the page does not show is not machine-ready', () => {
   assert.match(v.reasons.join(' '), /signature/);
 });
 
-test('a hand-read spec compat row (non-BCD source) is not machine-ready', () => {
+test('a non-machine compat row is DEFERRED, not a blocker (ADR-0021): a verified signature and a working example still publish', () => {
   const v = pageVerdict({ ...base, data: { compat: { targets: [{ target: 'ecmascript', since: '6', source: 'ecma262' }, { target: 'chrome', since: '5', source: 'bcd' }] } } }, SIG, true);
-  assert.equal(v.machine, false);
-  assert.match(v.reasons.join(' '), /compat/i);
+  assert.equal(v.machine, true);
+  assert.equal(v.compatDeferred, true);
+  assert.ok(!v.reasons.some((r) => /compat/i.test(r)), 'compat is deferred, so it adds no blocking reason');
 });
 
 test('an unexecuted example blocks machine-readiness', () => {
   const v = pageVerdict({ ...base, body: { codes: [{ example: true, verify: 'none' }] } }, SIG, true);
+  assert.equal(v.machine, false);
+  assert.match(v.reasons.join(' '), /example/);
+});
+
+test('a page with no executed example at all is not machine-ready (ADR-0021 requires a working example)', () => {
+  const v = pageVerdict({ ...base, body: { codes: [] } }, SIG, true);
   assert.equal(v.machine, false);
   assert.match(v.reasons.join(' '), /example/);
 });

@@ -25,11 +25,11 @@ tags:
 difficulty: working
 
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-28"
+verified_against:
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
 
 sources:
@@ -50,6 +50,9 @@ compat:
       since: "3.12"
       source: "cpython"
       verified_against: "cpython v3.14.4"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
 
 related:
   - relation: see_also

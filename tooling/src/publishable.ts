@@ -10,8 +10,12 @@ import { reproduces, type Source } from './lib/vocab.ts';
 import { probeUniverse } from './probe/probe.ts';
 import { signaturesForUniverse } from './probe/signature.ts';
 
-/** Sources whose values re-derive mechanically on every build. A human-read spec is not one of them. */
-const MACHINE_SOURCES = new Set(['bcd']);
+/**
+ * Sources whose compat values re-derive mechanically on every build (ADR-0021): BCD, and go-stdlib (the
+ * `since` version is read from GOROOT/api/go1*.txt). A human-read spec (ecma262), a hand-inferred note
+ * (cpython) or an un-built artifact (rustdoc) is not one of them — those rows are deferred, not machine.
+ */
+const MACHINE_SOURCES = new Set(['bcd', 'go-stdlib']);
 
 interface VerdictPage {
   source: string;
@@ -20,7 +24,7 @@ interface VerdictPage {
 }
 
 /** Whether a page's facts all re-derive from source, with the reasons any do not. Prose is out of scope. */
-export function pageVerdict(page: VerdictPage, extractedSignature: string | null, exists: boolean | 'unchecked'): { machine: boolean; reasons: string[] } {
+export function pageVerdict(page: VerdictPage, extractedSignature: string | null, exists: boolean | 'unchecked'): { machine: boolean; reasons: string[]; compatDeferred: boolean } {
   const reasons: string[] = [];
   // 'unchecked' = no runtime prober ran for this page's language (e.g. Rust, web-platform). It is NOT a
   // failure and must never be reported as absence; the page simply cannot be confirmed machine-ready yet.
@@ -32,12 +36,17 @@ export function pageVerdict(page: VerdictPage, extractedSignature: string | null
     const shape = extractedSignature.replace(/^[A-Za-z0-9_$]+/, '').replace(/;\s*$/, '').trim();
     if (shape && !page.source.includes(shape)) reasons.push('the page signature does not match the extracted one');
   }
+  // ADR-0016 + ADR-0021: a machine page shows a verified signature AND carries a working (executed) example.
+  // A page with no runnable example is not machine-ready — and could not publish (a published page must
+  // have one, BK010).
+  const examples = page.body.codes.filter((c) => c.example);
+  if (!examples.length) reasons.push('no executed example');
+  else if (examples.some((c) => c.verify !== 'run')) reasons.push('has an example that is not executed');
+  // ADR-0021: compatibility is a deferrable dimension. A row from a non-machine source is DEFERRED (rendered
+  // unverified, ADR-0015), not a blocker: it must not hold back a verified signature and a working example.
   const targets = page.data.compat?.targets ?? [];
-  if (!targets.length || !targets.every((t) => t.source && MACHINE_SOURCES.has(t.source))) {
-    reasons.push('compat has a non-machine (non-BCD) source');
-  }
-  if (page.body.codes.some((c) => c.example && c.verify !== 'run')) reasons.push('has an example that is not executed');
-  return { machine: reasons.length === 0, reasons };
+  const compatDeferred = !targets.length || !targets.every((t) => t.source && MACHINE_SOURCES.has(t.source));
+  return { machine: reasons.length === 0, reasons, compatDeferred };
 }
 
 export interface Readiness {

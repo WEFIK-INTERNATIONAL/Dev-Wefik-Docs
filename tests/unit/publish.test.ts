@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { emptySiteGate, planPublish, publishText, unpublishText } from '../../tooling/src/publish.ts';
+import { emptySiteGate, planPublish, publishText, unpublishText, exampleTargets, coverRequiredTargets } from '../../tooling/src/publish.ts';
 import type { Source } from '../../tooling/src/lib/vocab.ts';
 
 const page = (type: string, status: string) => ({ data: { type, status } });
@@ -104,4 +104,25 @@ test('unpublishText reverses publishText exactly (reversible)', () => {
 test('publishText never re-stamps a page that is already published', () => {
   const once = publishText(draftPage, at);
   assert.equal(publishText(once, { last_verified: '2099-01-01', verified_against: ['x@9'], verified_by: 'z' }), once);
+});
+
+test('exampleTargets reads the runtimes the executed examples ran against, de-duplicated', () => {
+  const text = '<Example verify="run" target="python@3.14" title="a">x</Example>\n<Example verify="run" target="python@3.14">y</Example>';
+  assert.deepEqual(exampleTargets(text), ['python@3.14']);
+});
+
+test('coverRequiredTargets adds a deferred since:null row for a required target with no machine source (ADR-0021)', () => {
+  const text = [
+    '---', 'compat:', '  targets:', '    - target: python', '      since: "3.0"', '      source: "cpython"', 'related: []', '---', '', 'body',
+  ].join('\n');
+  const out = coverRequiredTargets(text, [{ target: 'python', since: '3.0', source: 'cpython' }], ['python', 'pypy']);
+  assert.match(out, /- target: pypy\n {6}since: null/);
+  assert.match(out, /not verified/i);
+  assert.match(out, /- target: python\n {6}since: "3.0"/); // the covered target is left intact
+  assert.match(out, /\nrelated: \[\]/); // the rest of the frontmatter is preserved
+});
+
+test('coverRequiredTargets leaves a page that already covers its targets untouched', () => {
+  const text = '---\ncompat:\n  targets:\n    - target: python\n      since: "3.0"\nrelated: []\n---';
+  assert.equal(coverRequiredTargets(text, [{ target: 'python', since: '3.0' }], ['python']), text);
 });

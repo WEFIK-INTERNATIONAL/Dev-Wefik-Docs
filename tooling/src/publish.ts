@@ -5,6 +5,7 @@
  */
 import { isPublic } from './lib/corpus.ts';
 import { reproduces, type Source } from './lib/vocab.ts';
+import { renderCompatBlock, type CompatRow } from './compat/bcd.ts';
 
 /** The page types a reader comes to read. A domain or topic landing page is not one of them. */
 const CONTENT_TYPES = new Set(['reference', 'concept', 'guide', 'recipe', 'cheatsheet', 'tutorial']);
@@ -100,6 +101,40 @@ export function publishText(text: string, at: Attestation): string {
     .replace(/^last_verified:\s*null\s*$/m, `last_verified: "${at.last_verified}"`)
     .replace(/^verified_against:\s*\[\]\s*$/m, `verified_against:${list || ' []'}`)
     .replace(/^verified_by:\s*null\s*$/m, `verified_by: "${at.verified_by}"`);
+}
+
+/**
+ * The runtimes a page's executed examples ran against (`<Example target="…">`), de-duplicated. These are
+ * the honest `verified_against` for a machine-tier publish: a published page must say what it was verified
+ * against (FM002), and for a facts-only page that is the runtime the examples re-run in, not a person's note.
+ */
+export function exampleTargets(text: string): string[] {
+  return [...new Set([...text.matchAll(/<Example\b[^>]*\btarget="([^"]+)"/g)].map((m) => m[1]!))];
+}
+
+/**
+ * Ensure the compat block lists every required target for the topic. A target with no machine source gets
+ * a `since: null` row that says, in a note, that support is not verified — the honest deferral CV006 asks
+ * for and ADR-0021 sanctions, never an invented version. Pages already covering their targets are untouched.
+ */
+export function coverRequiredTargets(text: string, existing: CompatRow[], required: string[]): string {
+  const have = new Set(existing.map((t) => t.target));
+  const missing = required.filter((t) => !have.has(t));
+  if (!missing.length) return text;
+  const added: CompatRow[] = missing.map((target) => ({
+    target,
+    since: null,
+    notes: 'Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021).',
+  }));
+  // Append-only: keep every existing row verbatim (its source and notes intact) and add just the new rows.
+  const lines = text.split('\n');
+  const start = lines.findIndex((l) => l === 'compat:');
+  if (start === -1) return text;
+  let end = start + 1;
+  while (end < lines.length && /^\s/.test(lines[end]!)) end++; // the indented targets block, up to a blank/top-level line
+  const newRows = renderCompatBlock(added).replace(/\n$/, '').split('\n').slice(2); // drop 'compat:' + '  targets:' header
+  lines.splice(end, 0, ...newRows);
+  return lines.join('\n');
 }
 
 /** Reverse {@link publishText}: a machine-tier publish leaves no trace a person's verification would. */

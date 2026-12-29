@@ -19,7 +19,9 @@ const cells = rows.map((row) => {
   const target = vocab.targets.get(row.target)!;
   const [state, symbol, text] =
     row.since === null
-      ? ['no', '✗', t.unsupported]
+      ? row.source
+        ? ['no', '✗', t.unsupported] // a cited source confirms the target lacks it
+        : ['unknown', '?', t.unverifiedTarget] // no source: support is not verified, not a confirmed "no" (ADR-0021)
       : row.until
         ? ['no', '✗', t.removed(row.since, row.until)]
         : row.partial

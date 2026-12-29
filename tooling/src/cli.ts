@@ -249,7 +249,7 @@ async function main(): Promise<number> {
     case 'publish': {
       const corpus = loadCorpus(root);
       const abs = (f: string) => (existsSync(f) ? f : join(root, f));
-      const { planPublish, publishText, unpublishText } = await import('./publish.ts');
+      const { planPublish, publishText, unpublishText, coverRequiredTargets, exampleTargets } = await import('./publish.ts');
       if (flags.undo) {
         const pages = corpus.pages.filter((p) => isPublic(p.data.status) && p.data.verified_by === 'wefik-machine-tier');
         let n = 0;
@@ -277,9 +277,16 @@ async function main(): Promise<number> {
       for (const file of plan.publish) {
         const page = corpus.pages.find((p) => p.file === file)!;
         const text = readFileSync(abs(file), 'utf8');
-        // The attestation is the extraction's OWN recorded run date, never a bare today (TODO: lift the
-        // pinned source versions out of each page's sources[].pinned_ref into verified_against).
-        const out = publishText(text, { last_verified: String(page.data.updated ?? page.data.created), verified_against: [], verified_by: 'wefik-machine-tier' });
+        // A published page must cover its topic's required targets (CV006) and say what it was verified
+        // against (FM002). Cover any target with no machine source with a deferred since:null row (ADR-0021),
+        // and record verified_against as the runtime(s) the examples re-run in — never a bare today.
+        const required = corpus.vocab.topics.get(`${page.data.domain}/${page.data.topic}`)?.requiredTargets ?? [];
+        const covered = coverRequiredTargets(text, page.data.compat?.targets ?? [], required);
+        const out = publishText(covered, {
+          last_verified: String(page.data.updated ?? page.data.created),
+          verified_against: exampleTargets(covered),
+          verified_by: 'wefik-machine-tier',
+        });
         if (out !== text) { writeFileSync(abs(file), out); n += 1; }
       }
       console.log(`\nPublished ${n} page(s) as machine-verified facts (prose stays unverified, ADR-0016). Reverse with 'pnpm wefik publish --undo --write'.`);
