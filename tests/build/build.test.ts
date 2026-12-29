@@ -87,7 +87,11 @@ test('builds', { concurrency: 4 }, async (t) => {
       const { read, searchable } = inspect(copy);
       assert.match(read(`${URL}/index.html`), /Checked 2026-12-23 against node@22\.9\.0\./);
       assert.doesNotMatch(read(`${URL}/index.html`), /noindex|Preview build/);
-      assert.match(read('_headers'), new RegExp(`/${URL}\\.md\\n(  .*\\n)*  X-Wefik-Last-Verified: 2026-12-23`));
+      // This used to be an X-Wefik-Last-Verified header, one rule per page, which capped the site at
+      // ~95 published pages. The value lives in the .md's own frontmatter now, so it survives a download
+      // and the header count no longer grows with the corpus (ADR-0018).
+      assert.match(read(`${URL}.md`), /^last_verified: "2026-12-23"$/m);
+      assert.match(read(`${URL}.md`), /^confidence: verified$/m);
       assert.match(read('sitemap.xml'), new RegExp(`${URL}/</loc><lastmod>2026-12-23`));
       assert.equal(searchable(), 1);
       assert.equal(read('languages/javascript/builtins/array/sum-an-array/index.html'), '');

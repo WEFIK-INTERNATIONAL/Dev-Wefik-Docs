@@ -236,7 +236,7 @@ async function main(): Promise<number> {
         console.log(`${`${w.type}  ${w.page}`.slice(0, 64).padEnd(64)}${[w.html, w.css, w.js, w.allJs, w.fonts, w.images, w.total].map(kb).join(' ')} ${String(w.requests).padStart(5)}`);
       }
       const files = countFiles(dist, [...loadCorpus(root).vocab.domains.keys()]);
-      console.log(`\n${files.total} files, of the ${FILES_PER_PROJECT} one Cloudflare project can hold: ${files.parts.map(([part, n]) => `${part} ${n}`).join(', ')}`);
+      console.log(`\n${files.total} files, of the ${FILES_PER_PROJECT} a Cloudflare Pages project holds, the tighter of the hosts this build targets (ADR-0018): ${files.parts.map(([part, n]) => `${part} ${n}`).join(', ')}`);
       const offline = weighOffline(dist);
       console.log(`${kb(offline.size).trim()} KB saved for offline use on a first visit, of ${OFFLINE_LIMIT / 1024}`);
       return report([...found, ...files.found, ...offline.found], `${weights.length} pages within budget`);

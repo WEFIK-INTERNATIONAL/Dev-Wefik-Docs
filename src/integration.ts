@@ -15,7 +15,7 @@ import { toStandardMdx } from '../tooling/src/lib/mdx.ts';
 import { findRoot } from '../tooling/src/lib/root.ts';
 import { checkCorpus } from '../tooling/src/validate/rules.ts';
 import { t } from './i18n/en.ts';
-import { inBuild, PARTS, PREVIEW, SITE } from './lib/site.ts';
+import { inBuild, PARTS, PREVIEW } from './lib/site.ts';
 
 const root = findRoot();
 
@@ -26,8 +26,6 @@ const SECURITY_HEADERS = [
   'Referrer-Policy: strict-origin-when-cross-origin',
   'X-Content-Type-Options: nosniff',
 ];
-/** Cloudflare Pages ignores header rules past this number. */
-const MAX_HEADER_RULES = 100;
 
 export function wefik(): AstroIntegration {
   return {
@@ -106,33 +104,22 @@ export async function finish(dist: string): Promise<string> {
   return `${pages.length} content pages, ${indexed} searchable, ${count} files saved for offline use`;
 }
 
-// ponytail: one rule per page fits Cloudflare's 100-rule limit until about 95 published pages. Drafts are
-// excluded from the production _headers, so only published pages count toward the cap (checked below).
-// Past ~95 published pages, move these to a Pages Function on *.md, which reads them from the file's own
-// frontmatter (RFC-0005).
-export function headerRules(pages: ReturnType<typeof loadCorpus>['pages']): string {
+// Header rules are a fixed set: four, whatever the corpus size. The per-page metadata that used to be
+// sent as X-Wefik-* headers (schema version, confidence, last_verified) is already in the frontmatter of
+// the .md each rule described, so the headers only duplicated the body and made the rule count grow with
+// the corpus. Any host caps that count — Cloudflare Pages at 100 — which put a ceiling on publishable
+// pages. Reading the frontmatter is now the only way to get those fields, and it works offline and from
+// a saved file, which a header never did.
+export function headerRules(_pages?: unknown): string {
   const rules: [string, string[]][] = [
     ['/*', [...SECURITY_HEADERS, ...(PREVIEW ? ['X-Robots-Tag: noindex'] : [])]],
     ['/_astro/*', ['Cache-Control: public, max-age=31536000, immutable']],
     ['/sw.js', ['Cache-Control: no-cache']],
-    ...pages.map(({ url, data }): [string, string[]] => [
-      `${url.slice(0, -1)}.md`,
-      [
-        'Content-Type: text/markdown; charset=utf-8',
-        `Link: <${SITE}${url}>; rel="canonical"`,
-        `X-Wefik-Schema-Version: ${data.schema_version}`,
-        `X-Wefik-Confidence: ${data.confidence}`,
-        // Absent rather than empty when nobody has verified the page.
-        ...(data.last_verified ? [`X-Wefik-Last-Verified: ${data.last_verified}`] : []),
-      ],
-    ]),
+    // The .md twin of every page: same content as the HTML, so it is served but never indexed. Machines
+    // and AI crawlers may still fetch it; only search engines are asked to skip it, to avoid the HTML and
+    // the markdown competing as duplicates.
+    ['/*.md', ['Content-Type: text/markdown; charset=utf-8', 'X-Robots-Tag: noindex']],
   ];
-  // Drafts never reach Cloudflare (the production build excludes them), so only the rules that deploy
-  // count. The preview _headers still lists every page; it is a local artefact Cloudflare never serves.
-  const deployed = rules.length - pages.filter((page) => !isPublic(page.data.status)).length;
-  if (deployed > MAX_HEADER_RULES) {
-    throw new Error(`_headers needs ${deployed} rules, and Cloudflare Pages applies ${MAX_HEADER_RULES}. See the note in src/integration.ts`);
-  }
   return rules.map(([path, headers]) => `${path}\n${headers.map((header) => `  ${header}\n`).join('')}`).join('\n');
 }
 
