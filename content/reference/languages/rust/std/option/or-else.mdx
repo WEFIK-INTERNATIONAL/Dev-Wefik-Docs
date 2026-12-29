@@ -56,7 +56,7 @@ import { Signature, Params, Returns, Compat } from '@/components';
 `Option::or_else` — Returns the option if it contains a value, otherwise calls `f` and. This description is derived from the rustdoc JSON import and is not yet verified by a person.
 
 <Signature lang="rust">
-{`pub const fn or_else<F: FnOnce() -> Option<T>>(self, f: F) -> Option<T>`}
+{`pub fn or_else<F: FnOnce() -> Option<T>>(self, f: F) -> Option<T>`}
 </Signature>
 
 ## Parameters

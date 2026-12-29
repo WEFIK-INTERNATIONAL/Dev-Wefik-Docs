@@ -56,7 +56,7 @@ import { Signature, Params, Returns, Compat } from '@/components';
 `Option::get_or_insert_with` — Inserts a value computed from `f` into the option if it is `None`,. This description is derived from the rustdoc JSON import and is not yet verified by a person.
 
 <Signature lang="rust">
-{`pub const fn get_or_insert_with<F: FnOnce() -> T>(&mut self, f: F) -> &mut T`}
+{`pub fn get_or_insert_with<F: FnOnce() -> T>(&mut self, f: F) -> &mut T`}
 </Signature>
 
 ## Parameters

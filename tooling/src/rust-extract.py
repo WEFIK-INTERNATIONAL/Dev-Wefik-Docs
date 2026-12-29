@@ -221,6 +221,30 @@ def render_generics(generics: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Const-stability check
+# ---------------------------------------------------------------------------
+
+def is_stable_const(item: dict) -> bool:
+    """True only when the item is const AND the const-ness itself is stable.
+
+    The nightly rustdoc JSON marks every future-stable const fn with
+    header.is_const=True, but that includes methods whose const-ness is
+    gated behind an unstable feature (e.g. const_option_ops for `map`).
+    The separate `const_stability` field distinguishes them:
+      - {"level": {"stable": {"since": "X.Y.Z"}}} → stable-const → const fn
+      - {"level": "unstable"}                      → nightly-only  → plain fn
+      - null with is_const=True                    → conservative: plain fn
+    """
+    if not item.get("inner", {}).get("function", {}).get("header", {}).get("is_const"):
+        return False
+    cs = item.get("const_stability")
+    if not isinstance(cs, dict):
+        return False
+    level = cs.get("level", {})
+    return isinstance(level, dict) and "stable" in level
+
+
+# ---------------------------------------------------------------------------
 # Signature assembly
 # ---------------------------------------------------------------------------
 
@@ -239,8 +263,8 @@ def build_signature(item: dict) -> tuple[str, list[tuple[str, str]]]:
     output = sig.get("output")
     gen_str = render_generics(generics)
 
-    # Modifiers
-    is_const = "const " if header.get("is_const") else ""
+    # Modifiers — emit "const " only when the const-ness is stable
+    is_const = "const " if is_stable_const(item) else ""
     is_unsafe = "unsafe " if header.get("is_unsafe") else ""
     is_async = "async " if header.get("is_async") else ""
 
@@ -300,7 +324,7 @@ def make_mdx(item: dict, path_info: dict, handle: str, date: str) -> str:
     stab = item.get("stability", {})
     level = stab.get("level", {})
     since = level.get("stable", {}).get("since") if isinstance(level, dict) else None
-    is_const = item.get("inner", {}).get("function", {}).get("header", {}).get("is_const", False)
+    is_const = is_stable_const(item)
     is_unsafe = item.get("inner", {}).get("function", {}).get("header", {}).get("is_unsafe", False)
 
     sig_str, param_list = build_signature(item)

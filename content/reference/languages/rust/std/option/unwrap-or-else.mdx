@@ -56,7 +56,7 @@ import { Signature, Params, Returns, Compat } from '@/components';
 `Option::unwrap_or_else` — Returns the contained `Some` value or computes it from a closure. This description is derived from the rustdoc JSON import and is not yet verified by a person.
 
 <Signature lang="rust">
-{`pub const fn unwrap_or_else<F: FnOnce() -> T>(self, f: F) -> T`}
+{`pub fn unwrap_or_else<F: FnOnce() -> T>(self, f: F) -> T`}
 </Signature>
 
 ## Parameters

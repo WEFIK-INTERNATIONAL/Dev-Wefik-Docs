@@ -56,7 +56,7 @@ import { Signature, Params, Returns, Compat } from '@/components';
 `Option::and_then` — Returns `None` if the option is `None`, otherwise calls `f` with the. This description is derived from the rustdoc JSON import and is not yet verified by a person.
 
 <Signature lang="rust">
-{`pub const fn and_then<U, F: FnOnce(T) -> Option<U>>(self, f: F) -> Option<U>`}
+{`pub fn and_then<U, F: FnOnce(T) -> Option<U>>(self, f: F) -> Option<U>`}
 </Signature>
 
 ## Parameters

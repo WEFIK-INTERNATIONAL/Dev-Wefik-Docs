@@ -56,7 +56,7 @@ import { Signature, Params, Returns, Compat } from '@/components';
 `Option::inspect` — Calls a function with a reference to the contained value if `Some`. This description is derived from the rustdoc JSON import and is not yet verified by a person.
 
 <Signature lang="rust">
-{`pub const fn inspect<F: FnOnce(&T)>(self, f: F) -> Self`}
+{`pub fn inspect<F: FnOnce(&T)>(self, f: F) -> Self`}
 </Signature>
 
 ## Parameters

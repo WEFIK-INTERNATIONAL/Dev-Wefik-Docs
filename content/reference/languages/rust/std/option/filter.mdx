@@ -56,7 +56,7 @@ import { Signature, Params, Returns, Compat } from '@/components';
 `Option::filter` — Returns `None` if the option is `None`, otherwise calls `predicate`. This description is derived from the rustdoc JSON import and is not yet verified by a person.
 
 <Signature lang="rust">
-{`pub const fn filter<P: FnOnce(&T) -> bool>(self, predicate: P) -> Self`}
+{`pub fn filter<P: FnOnce(&T) -> bool>(self, predicate: P) -> Self`}
 </Signature>
 
 ## Parameters

@@ -56,7 +56,7 @@ import { Signature, Params, Returns, Compat } from '@/components';
 `Option::ok_or_else` — Transforms the `Option` into a `Result`, mapping `Some(v)` to. This description is derived from the rustdoc JSON import and is not yet verified by a person.
 
 <Signature lang="rust">
-{`pub const fn ok_or_else<E, F: FnOnce() -> E>(self, err: F) -> Result<T, E>`}
+{`pub fn ok_or_else<E, F: FnOnce() -> E>(self, err: F) -> Result<T, E>`}
 </Signature>
 
 ## Parameters
