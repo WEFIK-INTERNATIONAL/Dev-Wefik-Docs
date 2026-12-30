@@ -35,10 +35,47 @@ test('goExample records a real integer/string result', () => {
 });
 
 test('goExample refuses a function whose parameter type it cannot safely build', () => {
-  // Map takes a `func(rune) rune` — no safe sample value exists, so refuse (no fabricated example).
-  assert.equal(goExample('strings', 'Map', 'func Map(mapping func(rune) rune, s string) string'), null);
+  // an io.Reader parameter has no safe literal sample → refuse (no fabricated example).
+  assert.equal(goExample('bufio', 'NewReader', 'func NewReader(rd io.Reader) *Reader'), null);
 });
 
 test('goExample refuses a function that returns nothing to print', () => {
   assert.equal(goExample('x', 'Noop', 'func Noop(s string)'), null);
+});
+
+test('goSignatureParts keeps a parenthesized multi-return separate from the params', () => {
+  assert.deepEqual(goSignatureParts('func Atoi(s string) (int, error)'), {
+    name: 'Atoi',
+    params: [{ name: 's', type: 'string', variadic: false }],
+    returns: 'int, error',
+  });
+  const cut = goSignatureParts('func Cut(s, sep string) (before, after string, found bool)')!;
+  assert.deepEqual(cut.params, [{ name: 's', type: 'string', variadic: false }, { name: 'sep', type: 'string', variadic: false }]);
+  // a func-typed parameter keeps its spaces (split on the FIRST space, not the last)
+  const cf = goSignatureParts('func ContainsFunc(s string, f func(rune) bool) bool')!;
+  assert.deepEqual(cf.params, [{ name: 's', type: 'string', variadic: false }, { name: 'f', type: 'func(rune) bool', variadic: false }]);
+});
+
+test('goExample runs a multi-return function and records every returned value', () => {
+  assert.equal(goExample('strconv', 'Atoi', 'func Atoi(s string) (int, error)')!.output, '42 <nil>');
+  assert.equal(goExample('strings', 'Cut', 'func Cut(s, sep string) (before, after string, found bool)')!.output, 'Hell , World true');
+  // the strconv "42" sample is wrong for a bool parser — a name-aware rule gives ParseBool a real bool string
+  assert.equal(goExample('strconv', 'ParseBool', 'func ParseBool(str string) (bool, error)')!.output, 'true <nil>');
+});
+
+test('goExample builds a rune predicate / mapper / byte-slice and an error argument', () => {
+  assert.equal(goExample('strings', 'ContainsFunc', 'func ContainsFunc(s string, f func(rune) bool) bool')!.output, 'true');
+  assert.equal(goExample('strings', 'Map', 'func Map(mapping func(rune) rune, s string) string')!.output, 'Hell0, W0rld');
+  assert.equal(goExample('bytes', 'Join', 'func Join(s [][]byte, sep []byte) []byte')!.output, 'aob');
+  assert.equal(goExample('errors', 'Join', 'func Join(errs ...error) error')!.output, 'a\nb');
+});
+
+test('goExample renders a [][]byte return readably with %q, not raw byte numbers', () => {
+  const ex = goExample('bytes', 'Fields', 'func Fields(s []byte) [][]byte')!;
+  assert.match(ex.program, /fmt\.Printf\("%q/);
+  assert.equal(ex.output, '["Hello," "World"]');
+});
+
+test('goExample still refuses a type it has no safe sample for (unicode.SpecialCase)', () => {
+  assert.equal(goExample('strings', 'ToUpperSpecial', 'func ToUpperSpecial(c unicode.SpecialCase, s string) string'), null);
 });

@@ -3,9 +3,9 @@
  *
  * It builds a candidate call from a `go doc` signature, compiles and runs a complete `package main` program
  * with `go run`, and records the REAL stdout. It is refusal-based: a parameter whose type has no safe sample
- * value (a func, interface, pointer, map, channel, struct, io.Reader, …) or a function that returns nothing to
- * print is REFUSED (returns null) — never given a fabricated example (CLAUDE.md §6). Nothing is recorded that
- * `go run` did not actually print.
+ * value (unicode.SpecialCase, a bare interface, a pointer, a map, a channel, io.Reader, a generic) or a function
+ * that returns nothing to print is REFUSED (returns null) — never a fabricated example (CLAUDE.md §6). Nothing is
+ * recorded that `go run` did not actually print.
  */
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -37,20 +37,36 @@ function splitTop(s: string): string[] {
 }
 
 /** Parse a `go doc` func line — `func Name(params) returns` — into its name, params and return text.
- * Go lets consecutive params share a trailing type (`a, b string`); that grouping is expanded here. */
+ * The params are the first balanced (…) group (so a parenthesized multi-return like `(int, error)` stays with
+ * the return, not the params). A Go param is `name type`; consecutive params may share a trailing type
+ * (`a, b string`). A func-typed param's type contains spaces, so the name/type split is on the FIRST space. */
 export function goSignatureParts(sig: string): { name: string; params: GoParam[]; returns: string } | null {
-  const m = /^func\s+([A-Za-z0-9_]+)\s*\(([\s\S]*)\)\s*(.*)$/.exec(sig.trim());
-  if (!m) return null;
-  const name = m[1]!;
-  const inner = m[2]!.trim();
-  const returns = m[3]!.trim().replace(/^\(/, '').replace(/\)$/, '').trim();
+  const s = sig.trim();
+  const head = /^func\s+([A-Za-z0-9_]+)\s*\(/.exec(s);
+  if (!head) return null;
+  const name = head[1]!;
+  const open = s.indexOf('(');
+  let depth = 0;
+  let close = -1;
+  for (let i = open; i < s.length; i++) {
+    if (s[i] === '(') depth++;
+    else if (s[i] === ')') {
+      depth--;
+      if (depth === 0) { close = i; break; }
+    }
+  }
+  if (close === -1) return null;
+  const inner = s.slice(open + 1, close).trim();
+  let returns = s.slice(close + 1).trim();
+  if (returns.startsWith('(') && returns.endsWith(')')) returns = returns.slice(1, -1).trim();
+
   const params: GoParam[] = [];
   if (inner) {
     const pending: string[] = [];
     for (const raw of splitTop(inner)) {
       const t = raw.trim();
       if (!t) continue;
-      const sp = t.lastIndexOf(' ');
+      const sp = t.indexOf(' ');
       if (sp === -1) {
         pending.push(t); // a bare name; its type is the next typed part's (Go grouped params)
         continue;
@@ -62,26 +78,39 @@ export function goSignatureParts(sig: string): { name: string; params: GoParam[]
       if (variadic) type = type.slice(3);
       for (const n of names) params.push({ name: n, type, variadic });
     }
-    // A trailing bare name with no type (an unnamed-param signature) leaves `pending` non-empty; those params
-    // are left out, so the generated call will not match arity and the candidate is refused at compile time.
+    // A trailing bare name with no type (an unnamed-param signature) is dropped, so the generated call will not
+    // match arity and the candidate is refused at compile time — never guessed.
   }
   return { name, params, returns };
 }
 
 const STRING_SAMPLES = ['"Hello, World"', '"o"', '"0"', '"x"'];
 
+interface Sample {
+  value: string;
+  imports?: string[];
+}
+
 /** A safe Go literal for a supported parameter type, or null to REFUSE (no sample we would trust). */
-function sample(type: string, counter: { s: number }, pkg: string): string | null {
+function sample(type: string, counter: { s: number; e: number }, pkg: string, fn: string): Sample | null {
+  // A rune predicate / mapper: a simple inline literal, needing no extra import.
+  if (/^func\s*\([^)]*\brune\b[^)]*\)\s*bool$/.test(type)) return { value: "func(r rune) bool { return r == ',' }" };
+  if (/^func\s*\([^)]*\brune\b[^)]*\)\s*rune$/.test(type)) return { value: "func(r rune) rune { if r == 'o' { return '0' }; return r }" };
   switch (type) {
     case 'string':
-      // strconv parsers want a parseable string; everything else reads better with real text.
+      // strconv parsers want a parseable string; a Bool parser wants a bool string, not "42".
       if (pkg === 'strconv' && counter.s === 0) {
         counter.s++;
-        return '"42"';
+        return { value: /Bool/.test(fn) ? '"true"' : '"42"' };
       }
-      return STRING_SAMPLES[Math.min(counter.s++, STRING_SAMPLES.length - 1)]!;
+      return { value: STRING_SAMPLES[Math.min(counter.s++, STRING_SAMPLES.length - 1)]! };
     case '[]byte':
-      return `[]byte(${STRING_SAMPLES[Math.min(counter.s++, STRING_SAMPLES.length - 1)]})`;
+      return { value: `[]byte(${STRING_SAMPLES[Math.min(counter.s++, STRING_SAMPLES.length - 1)]})` };
+    case '[][]byte':
+      counter.s++; // advance so a following separator argument differs from the "a"/"b" elements
+      return { value: '[][]byte{[]byte("a"), []byte("b")}' };
+    case 'error':
+      return { value: `errors.New("${['a', 'b', 'c'][counter.e++ % 3]}")`, imports: ['errors'] };
     case 'int':
     case 'int8':
     case 'int16':
@@ -93,22 +122,22 @@ function sample(type: string, counter: { s: number }, pkg: string): string | nul
     case 'uint32':
     case 'uint64':
     case 'uintptr':
-      return '3';
+      return { value: '3' };
     case 'float32':
     case 'float64':
-      return '3.5';
+      return { value: '3.5' };
     case 'bool':
-      return 'true';
+      return { value: 'true' };
     case 'rune':
-      return "'o'";
+      return { value: "'o'" };
     case 'byte':
-      return "'x'";
+      return { value: "'x'" };
     case '[]string':
-      return '[]string{"a", "b", "c"}';
+      return { value: '[]string{"a", "b", "c"}' };
     case '[]int':
-      return '[]int{1, 2, 3}';
+      return { value: '[]int{1, 2, 3}' };
     default:
-      return null; // func, interface, pointer, map, chan, struct, io.Reader, any … — refuse
+      return null; // unicode.SpecialCase, interface, pointer, map, chan, io.Reader, any, generic … — refuse
   }
 }
 
@@ -124,17 +153,29 @@ export interface GoExample {
 export function goExample(pkg: string, name: string, sig: string): GoExample | null {
   const parsed = goSignatureParts(sig);
   if (!parsed || !parsed.returns) return null; // nothing to print → refuse
-  const counter = { s: 0 };
+  const counter = { s: 0, e: 0 };
+  const imports = new Set<string>(['fmt', pkg]);
   const args: string[] = [];
   for (const p of parsed.params) {
-    const value = sample(p.type, counter, pkg);
-    if (value === null) return null; // an unsupported parameter type → refuse the whole example
-    args.push(value);
+    const first = sample(p.type, counter, pkg, name);
+    if (!first) return null; // an unsupported parameter type → refuse the whole example
+    first.imports?.forEach((i) => imports.add(i));
+    args.push(first.value);
+    if (p.variadic) {
+      // A variadic parameter gets a second value so the example is not trivially empty.
+      const second = sample(p.type, counter, pkg, name);
+      if (second) {
+        second.imports?.forEach((i) => imports.add(i));
+        args.push(second.value);
+      }
+    }
   }
   const expr = `${pkg}.${name}(${args.join(', ')})`;
-  // A []byte result prints as a list of byte numbers under Println; show it as the string it is.
-  const printer = parsed.returns === '[]byte' ? `fmt.Printf("%s\\n", ${expr})` : `fmt.Println(${expr})`;
-  const program = `package main\n\nimport (\n\t"fmt"\n\t"${pkg}"\n)\n\nfunc main() {\n\t${printer}\n}\n`;
+  // Print each return shape as the thing it is: []byte as its string, [][]byte as a list of quoted strings
+  // (not raw byte numbers), everything else with Println (which handles multi-value returns).
+  const printer = parsed.returns === '[]byte' ? `fmt.Printf("%s\\n", ${expr})` : parsed.returns === '[][]byte' ? `fmt.Printf("%q\\n", ${expr})` : `fmt.Println(${expr})`;
+  const importBlock = [...imports].sort().map((i) => `\t"${i}"`).join('\n');
+  const program = `package main\n\nimport (\n${importBlock}\n)\n\nfunc main() {\n\t${printer}\n}\n`;
   const dir = mkdtempSync(join(tmpdir(), 'wefik-go-'));
   try {
     writeFileSync(join(dir, 'sample.go'), program);

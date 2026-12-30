@@ -79,17 +79,17 @@ Pending verification.
 package main
 
 import (
-	"fmt"
 	"bytes"
+	"fmt"
 )
 
 func main() {
-	fmt.Println(bytes.SplitN([]byte("Hello, World"), []byte("o"), 3))
+	fmt.Printf("%q\n", bytes.SplitN([]byte("Hello, World"), []byte("o"), 3))
 }
 ```
 
 ```
-[[72 101 108 108] [44 32 87] [114 108 100]]
+["Hell" ", W" "rld"]
 ```
 </Example>
 

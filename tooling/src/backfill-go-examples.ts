@@ -19,6 +19,9 @@ import { goExample } from './probe/go-example.ts';
 
 const repoRoot = new URL('../../', import.meta.url).pathname;
 const corpus = loadCorpus(repoRoot);
+// --force regenerates the example even on a page that already has one (to pick up executor improvements); the
+// new example is computed FIRST and only replaces the old one on success, so a page never loses its example.
+const force = process.argv.includes('--force');
 
 let wrote = 0;
 let refused = 0;
@@ -32,12 +35,16 @@ for (const page of corpus.pages) {
   const name = m[2]!;
 
   let text = readFileSync(join(repoRoot, page.file), 'utf8');
-  if (text.includes('<Example')) { skipped++; continue; } // already has one (idempotent)
+  const hasExample = text.includes('<Example');
+  if (hasExample && !force) { skipped++; continue; } // already has one (idempotent, unless --force)
 
   const sig = goSignature(pkg, [name])[0]?.signature;
   if (!sig) { skipped++; continue; }
   const ex = goExample(pkg, name, sig);
-  if (!ex) { refused++; continue; }
+  if (!ex) { refused++; continue; } // refuse: leave any existing example untouched
+
+  // --force: drop the old Examples section (only now that we have a replacement) before re-splicing.
+  if (hasExample) text = text.replace(/## Examples\n[\s\S]*?\n## Compatibility/, '## Compatibility');
 
   // Add `Example` to the components import if it is not already there.
   text = text.replace(/import \{([^}]*)\} from '@\/components';/, (full, names: string) =>
