@@ -149,6 +149,16 @@ figcaption,
   border-inline-start: var(--border-width-strong) solid var(--confidence, var(--color-border-strong));
 }
 
+/* An unverified page is machine-extracted but unchecked by a person — a loud banner, not a quiet left edge. */
+.verification.confidence-unverified {
+  border-color: var(--color-unverified);
+  background: color-mix(in oklab, var(--color-unverified) 9%, var(--color-bg-subtle));
+}
+
+.verification.confidence-unverified .verification-note {
+  color: var(--color-text);
+}
+
 .verification-state {
   display: flex;
   gap: var(--space-2);

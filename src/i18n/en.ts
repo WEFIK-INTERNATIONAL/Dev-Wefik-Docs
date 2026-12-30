@@ -43,8 +43,8 @@ export const t = {
   inferred: 'Inferred',
   inferredNote: 'Taken from reliable sources, but not confirmed against a primary one.',
   unverified: 'Not verified',
-  unverifiedNote: 'Nobody has checked this page against its sources yet. Before you rely on it, check',
-  unverifiedNoSource: 'Nobody has checked this page yet, and it cites no source.',
+  unverifiedNote: 'Machine-extracted and not verified by a person. Before you rely on it, check',
+  unverifiedNoSource: 'Machine-extracted and not verified by a person; it cites no source.',
   stale: 'Due for a re-check',
   staleNote: (date: string, days: number) =>
     `Last checked ${date}. Pages in this domain are re-checked every ${days} days, so details may have changed.`,

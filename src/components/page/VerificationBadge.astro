@@ -29,7 +29,7 @@ const fresh = fraction !== undefined && fraction > 1 / 3;
     <strong>{label}</strong>
     <span class="verification-note">
       {data.confidence === 'inferred' && <Fragment>{t.inferredNote}{' '}</Fragment>}
-      {checked}{' '}
+      {data.confidence !== 'unverified' && checked}{' '}
       {
         data.confidence === 'unverified' &&
           (source ? <Fragment>{t.unverifiedNote}{' '}<a href={source.url}>{source.pinned_ref}</a>.</Fragment> : t.unverifiedNoSource)
