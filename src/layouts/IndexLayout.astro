@@ -4,7 +4,7 @@ import Breadcrumb from '@/components/page/Breadcrumb.astro';
 import TopicTree from '@/components/site/TopicTree.astro';
 import { t } from '@/i18n/en.ts';
 import { corpus, coverage, isBuiltCategory, pagesUnder, topicKey, trail, type Page } from '@/lib/data.ts';
-import { PREVIEW, REPO } from '@/lib/site.ts';
+import { PREVIEW, mailto } from '@/lib/site.ts';
 import BaseLayout from './BaseLayout.astro';
 interface Props {
   domain: string;
@@ -25,7 +25,7 @@ const own = pagesUnder(key).filter((page) => topicKey(page) === key);
 // Only sub-topics that the build actually renders a page under — never a link to an empty category.
 const builtChildren = children.filter((child) => isBuiltCategory(`${id}/${child}`));
 const description = topic ? `${crumbs.map((crumb) => crumb.name).join(', ')}: ${name}` : (domain.description ?? domain.name);
-const request = `${REPO}/issues/new?template=content-request.yml&subject=${encodeURIComponent(name)}`;
+const request = mailto(`Page request: ${name}`);
 const byType = (pages: Page[]) => Object.keys(t.types).flatMap((type) => pages.filter((page) => page.data.type === type));
 ---
 

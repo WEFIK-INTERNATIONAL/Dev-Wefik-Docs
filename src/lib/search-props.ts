@@ -1,6 +1,6 @@
 import { t } from '@/i18n/en.ts';
 import { corpus, visiblePages } from './data.ts';
-import { REPO } from './site.ts';
+import { mailto } from './site.ts';
 
 /** Props for the search island. Only the strings it shows are sent to the browser. */
 export function searchProps() {
@@ -15,6 +15,6 @@ export function searchProps() {
     },
     types: t.types,
     domains: Object.fromEntries(domains.map((domain) => [domain.id, domain.name])),
-    requestUrl: `${REPO}/issues/new?template=content-request.yml`,
+    requestUrl: mailto('Page request: '),
   };
 }

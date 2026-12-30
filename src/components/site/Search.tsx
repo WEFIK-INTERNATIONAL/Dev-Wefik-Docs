@@ -198,7 +198,7 @@ export default function Search({ labels, types, domains, requestUrl, page = fals
         <div>
           <p>{labels.tryDomains}</p>
           <ul>{Object.entries(domains).map(([id, name]) => <li key={id}><a href={`/${id}/`}>{name}</a></li>)}</ul>
-          <p><a href={`${requestUrl}&subject=${encodeURIComponent(query.trim())}`}>{labels.request}</a></p>
+          <p><a href={requestUrl + encodeURIComponent(query.trim())}>{labels.request}</a></p>
         </div>
       )}
     </div>

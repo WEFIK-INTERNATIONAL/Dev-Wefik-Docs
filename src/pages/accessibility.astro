@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { REPO } from '@/lib/site.ts';
+import { mailto } from '@/lib/site.ts';
 const shortcuts = [
   [['/', 'k'], 'Open search'],
   [['↑', '↓'], 'Move through the results'],
@@ -36,7 +36,7 @@ const shortcuts = [
       <li>Copy buttons appear on tutorials only. The other page types run one small script, and copying is not part of it.</li>
     </ul>
     <h2>Report a barrier</h2>
-    <p><a href={`${REPO}/issues/new?title=${encodeURIComponent('[accessibility] ')}`}>Open an issue</a> and say which page it is on and what you use to read it.</p>
+    <p><a href={mailto('Accessibility problem on dev.wefik.in')}>Email us</a> and say which page it is on and what you use to read it.</p>
   </main>
 </BaseLayout>
 <script>
