@@ -113,6 +113,21 @@ export function exampleTargets(text: string): string[] {
 }
 
 /**
+ * The versions a page's facts were extracted from, read from each source's pinned_ref (e.g. cpython
+ * "v3.14.0, Lib/functools.py" -> "cpython@3.14.0"). These belong in verified_against beside the example
+ * runtimes: the attestation must name the fact baseline, not only the runtime an example happened to
+ * target — otherwise a 3.12 example on a 3.14-sourced page reads as if the signature itself were 3.12.
+ */
+export function sourceVersions(sources: { id: string; pinned_ref?: string }[]): string[] {
+  const out: string[] = [];
+  for (const s of sources) {
+    const m = /(\d+\.\d+(?:\.\d+)?)/.exec(s.pinned_ref ?? '');
+    if (m) out.push(`${s.id}@${m[1]}`);
+  }
+  return [...new Set(out)];
+}
+
+/**
  * Ensure the compat block lists every required target for the topic. A target with no machine source gets
  * a `since: null` row that says, in a note, that support is not verified — the honest deferral CV006 asks
  * for and ADR-0021 sanctions, never an invented version. Pages already covering their targets are untouched.
@@ -128,12 +143,19 @@ export function coverRequiredTargets(text: string, existing: CompatRow[], requir
   }));
   // Append-only: keep every existing row verbatim (its source and notes intact) and add just the new rows.
   const lines = text.split('\n');
+  const block = renderCompatBlock(added).replace(/\n$/, '').split('\n');
   const start = lines.findIndex((l) => l === 'compat:');
-  if (start === -1) return text;
+  if (start === -1) {
+    // No compat block at all: insert a whole one (header + the missing rows) before the frontmatter's close,
+    // so the required targets are never left uncovered (a published page must cover them, CV006).
+    const fmEnd = lines.indexOf('---', 1);
+    if (fmEnd === -1) return text;
+    lines.splice(fmEnd, 0, ...block);
+    return lines.join('\n');
+  }
   let end = start + 1;
   while (end < lines.length && /^\s/.test(lines[end]!)) end++; // the indented targets block, up to a blank/top-level line
-  const newRows = renderCompatBlock(added).replace(/\n$/, '').split('\n').slice(2); // drop 'compat:' + '  targets:' header
-  lines.splice(end, 0, ...newRows);
+  lines.splice(end, 0, ...block.slice(2)); // drop the 'compat:' + '  targets:' header; append just the new rows
   return lines.join('\n');
 }
 

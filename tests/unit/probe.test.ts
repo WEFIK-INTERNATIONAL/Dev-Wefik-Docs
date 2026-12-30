@@ -56,6 +56,14 @@ test('runGoProbe resolves real Go stdlib symbols via go doc and misses a fabrica
   assert.equal(by.totallyMadeUp!.exists, false);
 });
 
+test('runGoProbe checks the METHOD for a Type.method name, not just the type (no false exists on a real type)', () => {
+  const facts = runGoProbe('strings', ['Builder.WriteString', 'Builder.NoSuchMethod']);
+  assert.ok(facts);
+  const by = Object.fromEntries(facts!.map((f) => [f.name, f]));
+  assert.equal(by['Builder.WriteString']!.exists, true);
+  assert.equal(by['Builder.NoSuchMethod']!.exists, false); // the type exists, the method does not
+});
+
 test('probeUniverse checks a Go universe against go doc (checked), flagging only the fabricated name', () => {
   const u = { topic: 'languages/go/stdlib/errors', entities: [{ name: 'New' }, { name: 'Is' }, { name: 'madeUpGoSymbol' }] };
   const r = probeUniverse(u);

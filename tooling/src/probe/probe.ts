@@ -112,15 +112,17 @@ function goSymbolExists(pkg: string, name: string): boolean {
 
 /**
  * Probe a Go stdlib package: does each declared symbol exist, per `go doc`? A `Type.method` name is
- * checked at the type. Returns undefined — NOT CHECKED — when the Go toolchain is unavailable, so a Go
- * page is never reported absent just because the prober could not run.
+ * resolved at the method itself (`go doc pkg.Type.Method`), never shortcut through the type — the type
+ * existing must not pass a non-existent method off as present. Returns undefined — NOT CHECKED — when the
+ * Go toolchain is unavailable, so a Go page is never reported absent just because the prober could not run.
  */
 export function runGoProbe(pkg: string, names: string[]): ProbeFact[] | undefined {
   const symbols = goExportedSymbols(pkg);
   if (!symbols) return undefined;
   return names.map((name) => {
-    const base = name.split('.')[0]!;
-    const exists = symbols.has(base) || goSymbolExists(pkg, base);
+    const exists = name.includes('.')
+      ? goSymbolExists(pkg, name) // a method/field: resolve the full path, not just the type
+      : symbols.has(name) || goSymbolExists(pkg, name);
     return { name, exists, arity: null, kind: null };
   });
 }

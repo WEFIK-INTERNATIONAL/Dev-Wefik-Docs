@@ -249,7 +249,7 @@ async function main(): Promise<number> {
     case 'publish': {
       const corpus = loadCorpus(root);
       const abs = (f: string) => (existsSync(f) ? f : join(root, f));
-      const { planPublish, publishText, unpublishText, coverRequiredTargets, exampleTargets } = await import('./publish.ts');
+      const { planPublish, publishText, unpublishText, coverRequiredTargets, exampleTargets, sourceVersions } = await import('./publish.ts');
       if (flags.undo) {
         const pages = corpus.pages.filter((p) => isPublic(p.data.status) && p.data.verified_by === 'wefik-machine-tier');
         let n = 0;
@@ -284,7 +284,9 @@ async function main(): Promise<number> {
         const covered = coverRequiredTargets(text, page.data.compat?.targets ?? [], required);
         const out = publishText(covered, {
           last_verified: String(page.data.updated ?? page.data.created),
-          verified_against: exampleTargets(covered),
+          // Name the fact baseline (the source version) AND the example runtimes, so the attestation is not
+          // read as if the signature came from an example's demo version (ADR-0021 review finding).
+          verified_against: [...new Set([...sourceVersions(page.data.sources ?? []), ...exampleTargets(covered)])],
           verified_by: 'wefik-machine-tier',
         });
         if (out !== text) { writeFileSync(abs(file), out); n += 1; }

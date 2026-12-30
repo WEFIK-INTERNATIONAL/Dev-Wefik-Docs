@@ -5,12 +5,20 @@ import { cpSync, existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, read
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
-import { loadCorpus } from '../../tooling/src/lib/corpus.ts';
+import { loadCorpus, isPublic } from '../../tooling/src/lib/corpus.ts';
 import { findRoot } from '../../tooling/src/lib/root.ts';
 
 const root = findRoot();
 const PAGE = 'content/reference/languages/javascript/builtins/array/reduce.mdx';
 const URL = 'languages/javascript/builtins/array/reduce';
+// reduce.mdx is now a regenerated machine page (tags: [], related: []). These tests mutate the tag and the
+// related block, so each build copy is seeded with the old hand-authored form (the same frozen fixture
+// rules.test.ts uses), keeping the build tests independent of content regeneration.
+const SEED = join(root, 'tests/fixtures/rules-seed.mdx');
+// Pagefind indexes exactly the published content pages, so searchable() in a plain build equals this count
+// (the 15 machine-published Python pages this round; reduce itself stays a draft and is not counted).
+const CONTENT_TYPES = new Set(['reference', 'concept', 'guide', 'recipe', 'cheatsheet', 'tutorial']);
+const PUBLISHED = loadCorpus(root).pages.filter((p) => CONTENT_TYPES.has(p.data.type) && isPublic(p.data.status)).length;
 
 function copyRepo(t: TestContext): string {
   const copy = mkdtempSync(join(tmpdir(), 'wefik-build-'));
@@ -24,6 +32,7 @@ function copyRepo(t: TestContext): string {
     if (name !== '.astro' && name !== '.vite') symlinkSync(join(root, 'node_modules', name), join(copy, 'node_modules', name));
   }
   symlinkSync(join(root, 'tooling/node_modules'), join(copy, 'tooling/node_modules'));
+  cpSync(SEED, join(copy, PAGE)); // seed reduce.mdx with the hand-authored form these tests edit
   return copy;
 }
 
@@ -93,7 +102,7 @@ test('builds', { concurrency: 4 }, async (t) => {
       assert.match(read(`${URL}.md`), /^last_verified: "2026-12-23"$/m);
       assert.match(read(`${URL}.md`), /^confidence: verified$/m);
       assert.match(read('sitemap.xml'), new RegExp(`${URL}/</loc><lastmod>2026-12-23`));
-      assert.equal(searchable(), 1);
+      assert.equal(searchable(), PUBLISHED + 1); // reduce joins the already-published corpus
       assert.equal(read('languages/javascript/builtins/array/sum-an-array/index.html'), '');
       assert.doesNotMatch(read('sitemap.xml') + read('_headers') + read('languages/javascript/builtins/array/index.html'), /sum-an-array/);
     }),
@@ -105,7 +114,7 @@ test('builds', { concurrency: 4 }, async (t) => {
       const { read, searchable } = inspect(copy);
       assert.equal(read(`${URL}/index.html`) + read(`${URL}.md`), '');
       assert.doesNotMatch(read('sitemap.xml') + read('_headers') + read('languages/index.html') + read('sw.js'), /array\/reduce/);
-      assert.equal(searchable(), 0);
+      assert.equal(searchable(), PUBLISHED); // reduce (a draft) is gone; the published corpus remains
     }),
   ]);
 

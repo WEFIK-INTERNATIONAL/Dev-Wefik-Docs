@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { emptySiteGate, planPublish, publishText, unpublishText, exampleTargets, coverRequiredTargets } from '../../tooling/src/publish.ts';
+import { emptySiteGate, planPublish, publishText, unpublishText, exampleTargets, sourceVersions, coverRequiredTargets } from '../../tooling/src/publish.ts';
 import type { Source } from '../../tooling/src/lib/vocab.ts';
 
 const page = (type: string, status: string) => ({ data: { type, status } });
@@ -111,6 +111,17 @@ test('exampleTargets reads the runtimes the executed examples ran against, de-du
   assert.deepEqual(exampleTargets(text), ['python@3.14']);
 });
 
+test('sourceVersions names the fact baseline from each pinned_ref, so verified_against is not only the example runtime', () => {
+  // The honest attestation must include the version the signature was extracted from (the source), not just
+  // the runtime an example happened to target — otherwise a 3.12 example on a 3.14-sourced page misleads.
+  const sources = [
+    { id: 'cpython', pinned_ref: 'v3.14.0, Lib/functools.py, def reduce' },
+    { id: 'cpython', pinned_ref: 'v3.14.0, Doc/library/functools.rst, functools.reduce' },
+  ];
+  assert.deepEqual(sourceVersions(sources), ['cpython@3.14.0']);
+  assert.deepEqual(sourceVersions([{ id: 'ecma262', pinned_ref: 'ECMA-262, 17th edition' }]), []); // no x.y.z token
+});
+
 test('coverRequiredTargets adds a deferred since:null row for a required target with no machine source (ADR-0021)', () => {
   const text = [
     '---', 'compat:', '  targets:', '    - target: python', '      since: "3.0"', '      source: "cpython"', 'related: []', '---', '', 'body',
@@ -125,4 +136,13 @@ test('coverRequiredTargets adds a deferred since:null row for a required target 
 test('coverRequiredTargets leaves a page that already covers its targets untouched', () => {
   const text = '---\ncompat:\n  targets:\n    - target: python\n      since: "3.0"\nrelated: []\n---';
   assert.equal(coverRequiredTargets(text, [{ target: 'python', since: '3.0' }], ['python']), text);
+});
+
+test('coverRequiredTargets inserts a compat block when a page has none (never leaves required targets uncovered)', () => {
+  const text = '---\nid: "x"\ntype: reference\nrelated: []\n---\n\nbody';
+  const out = coverRequiredTargets(text, [], ['python', 'pypy']);
+  assert.match(out, /^compat:\n {2}targets:\n/m);
+  assert.match(out, /- target: python\n {6}since: null/);
+  assert.match(out, /- target: pypy\n {6}since: null/);
+  assert.match(out, /\n---\n\nbody$/); // inserted inside the frontmatter, body intact
 });
