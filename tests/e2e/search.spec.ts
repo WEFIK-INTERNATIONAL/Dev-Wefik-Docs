@@ -69,7 +69,8 @@ test('a search with no result offers ways on', async ({ page }) => {
   await page.goto('/search/?q=zzxxqq');
   await expect(page.getByRole('status')).toHaveText('No results');
   await expect(page.getByRole('main').getByRole('link', { name: 'Languages' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Request this page' })).toHaveAttribute('href', /subject=zzxxqq/);
+  // The request link opens an email whose subject carries the searched term (now "Page request: <query>").
+  await expect(page.getByRole('link', { name: 'Request this page' })).toHaveAttribute('href', /^mailto:.*subject=.*zzxxqq/);
 });
 
 test('Enter without a result leads to the search page, and does nothing in an empty box', async ({ page }) => {
