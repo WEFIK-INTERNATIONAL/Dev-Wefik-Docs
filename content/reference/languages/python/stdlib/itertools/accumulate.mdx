@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (accumulate), check every claim and compat row, set last_verified, ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/accumulate"
 type: reference
 title: "itertools.accumulate"
-summary: >
-  Returns an iterator of running results — cumulative sums by default, or any binary function folded from
-  the left, yielding each intermediate.
+summary: "`itertools.accumulate` — signature and compatibility are imported from source; a verified description is pending."
 slug: "accumulate"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#accumulate"
-tags:
-  - "paradigm:functional"
-  - "task:aggregation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,65 +30,55 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.accumulate"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.2"
       source: "cpython"
       verified_against: "cpython v3.14.4"
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/functools#reduce"
-    note: "reduce returns only the final value; accumulate yields every intermediate result."
-
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.accumulate` returns an iterator of accumulated results. By default it yields running sums; with
-a `func` argument it folds any two-argument function from left to right, yielding the result after each
-element. It is like `functools.reduce`, but it emits every intermediate value rather than only the last.
+It takes 3 parameters: `iterable`, `func` (optional), `initial` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`accumulate(iterable)
-accumulate(iterable, func)
-accumulate(iterable, func, *, initial=None)`}
+{`itertools.accumulate(iterable, func=None, *, initial=None)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The values to accumulate over.
+    description: Pending verification.
   - name: func
-    type: "callable(accumulator, item)"
+    type: "unverified"
     required: false
-    description: The combining function. Defaults to addition. The parameter was added in Python 3.3.
+    description: Pending verification.
   - name: initial
-    type: any
+    type: "unverified"
     required: false
-    description: >
-      A keyword-only starting value placed before the items; when given (any value other than the default
-      `None` sentinel), the output is one longer than the input. Added in Python 3.8.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator of the running results. Its first value is the first item (or `initial`), and each later value
-combines the previous result with the next item.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -130,24 +107,6 @@ print(list(accumulate([1, 2, 3, 4], operator.mul)))
 [1, 2, 6, 24]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="It yields intermediates; reduce returns one value">
-Reach for `accumulate` when you want the running series (a cumulative sum, a running maximum). When you
-only need the final value, `functools.reduce` is clearer.
-</Caveat>
-
-<Caveat title="The output length matches the input">
-Without `initial` — or with `initial=None`, the default — `accumulate` yields exactly as many values as
-the input. With a non-`None` `initial` it yields one more, starting from that value. `None` is the
-sentinel meaning "not given", so it cannot be used as a real starting value.
-</Caveat>
-
-<Performance>
-`accumulate` makes a single pass, O(n), calling `func` once per element after the first, with constant
-overhead beyond the values themselves.
-</Performance>
 
 ## Compatibility
 

@@ -96,6 +96,26 @@ export function unionOverloads(signatures: string[]): { params: JsParam[]; retur
   return { params, returns: parsed[0]?.returns ?? null };
 }
 
+/**
+ * Parse a CPython `inspect.signature` string — "(a, b=1, /, *args, c, **kw)" — into documented params.
+ * A default, or a `*`/`**` varargs prefix, makes a param optional; the `/` and bare `*` markers are dropped.
+ * A type is taken from an annotation when present, else "unverified": CPython stdlib rarely annotates, and a
+ * guessed type would be a fabricated fact (CLAUDE.md §6).
+ */
+export function parsePyParams(signature: string): JsParam[] {
+  const inner = signature.replace(/^\(/, '').replace(/\)$/, '').trim();
+  if (!inner) return [];
+  const out: JsParam[] = [];
+  for (const raw of splitTop(inner)) {
+    const p = raw.trim();
+    if (!p || p === '/' || p === '*') continue;
+    const m = /^(\*{0,2}[A-Za-z_][A-Za-z0-9_]*)(?:\s*:\s*([^=]+?))?(\s*=\s*[\s\S]+)?$/.exec(p);
+    if (!m) continue;
+    out.push({ name: m[1]!, type: m[2]?.trim() || 'unverified', optional: m[1]!.startsWith('*') || m[3] !== undefined });
+  }
+  return out;
+}
+
 /** A valid draft reference page, or null when there is no signature to show (signature is required). */
 export function assembleReference(spec: GenSpec): string | null {
   if (!spec.signature) return null;
@@ -114,7 +134,8 @@ export function assembleReference(spec: GenSpec): string | null {
   const strip = (s: string) => `${spec.qualified}${s.replace(/^[A-Za-z0-9_$]+/, '').replace(/;\s*$/, '')}`;
   const sigText = (spec.signatures ?? [spec.signature]).map(strip).join('\n');
   const paramYaml = params.length
-    ? params.map((p) => `  - name: ${p.name}\n    type: ${q(p.type)}\n    required: ${!p.optional}\n    description: Pending verification.`).join('\n')
+    // Quote a name that is not a plain identifier (Python *args / **kwargs), or YAML reads the leading * as an alias.
+    ? params.map((p) => `  - name: ${/^[A-Za-z_]/.test(p.name) ? p.name : q(p.name)}\n    type: ${q(p.type)}\n    required: ${!p.optional}\n    description: Pending verification.`).join('\n')
     : '  - name: (none)\n    type: "—"\n    required: false\n    description: This method takes no arguments.';
   const sourcesYaml = spec.sources
     .map((s) => `  - type: ${s.type}\n    id: ${q(s.id)}\n    url: ${q(s.url)}\n    pinned_ref: ${q(s.pinned_ref)}\n    accessed: "${s.accessed}"`)

@@ -1,45 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║                                                                     ║
-# ║  Written from knowledge of the library, not from a verification     ║
-# ║  pass against it. Every claim and every compat row is provisional   ║
-# ║  until a human checks it.                                           ║
-# ║                                                                     ║
-# ║  Before this page may be published, a human verifier who is not the ║
-# ║  author must open CPython Doc/library/collections.rst (namedtuple), ║
-# ║  check every claim below, confirm each compat row, and set          ║
-# ║  last_verified, verified_against, verified_by and confidence.       ║
-# ║  See docs/06-governance/02-quality-bar.                             ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/collections/namedtuple"
 type: reference
 title: "collections.namedtuple"
-summary: >
-  A factory that builds a tuple subclass whose fields can be read by name as
-  well as by index.
+summary: "`collections.namedtuple` — signature and compatibility are imported from source; a verified description is pending."
 slug: "namedtuple"
-
 domain: languages
 topic: "python/stdlib/collections"
 entities:
   - "languages/python/stdlib/collections#namedtuple"
-tags:
-  - "paradigm:oop"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: published
-last_verified: "2026-12-28"
+last_verified: "2026-12-30"
 verified_against:
   - "cpython@3.14.0"
   - "python@3.12"
 verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -51,7 +30,6 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/collections.rst"
     pinned_ref: "v3.14.0, Doc/library/collections.rst, collections.namedtuple"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
@@ -61,60 +39,54 @@ compat:
     - target: pypy
       since: null
       notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/collections#Counter"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`collections.namedtuple` is a factory function: you call it with a type name and field names, and it
-returns a new subclass of `tuple` whose elements can be read by name as well as by index. The result is a
-lightweight, immutable record with readable field access and the full behaviour of a tuple.
+It takes 5 parameters: `typename`, `field_names`, `rename` (optional), `defaults` (optional), `module` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`namedtuple(typename, field_names, *, rename=False, defaults=None, module=None)`}
+{`collections.namedtuple(typename, field_names, *, rename=False, defaults=None, module=None)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: typename
-    type: str
+    type: "unverified"
     required: true
-    description: The name of the generated class, used in its `repr`.
+    description: Pending verification.
   - name: field_names
-    type: sequence | str
+    type: "unverified"
     required: true
-    description: >
-      The field names, as a list of strings or a single string of names separated by spaces or commas.
+    description: Pending verification.
   - name: rename
-    type: bool
+    type: "unverified"
     required: false
-    default: "False"
-    description: Replace invalid or duplicate field names with positional names like `_1` instead of raising.
+    description: Pending verification.
   - name: defaults
-    type: iterable | None
+    type: "unverified"
     required: false
-    default: None
-    description: Default values applied to the rightmost fields.
+    description: Pending verification.
+  - name: module
+    type: "unverified"
+    required: false
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="type">
-A new subclass of `tuple`. Its instances support field access by name (`p.x`) and by index (`p[0]`),
-unpacking, and the helpers `_make()`, `_asdict()`, `_replace()`, and `_fields`.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -147,26 +119,6 @@ print(Point(1, 2)._asdict())
 {'x': 1, 'y': 2}
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="It is immutable, like the tuple it is">
-A named tuple cannot be changed in place. To produce a modified copy, use `_replace(field=value)`, which
-returns a new instance. When you need mutability or type annotations, a `dataclass` or `typing.NamedTuple`
-is usually a better fit than reaching for the helper methods here.
-</Caveat>
-
-<Caveat title="defaults fill from the right">
-The `defaults` iterable is applied to the rightmost fields, so with fields `(a, b, c)` and
-`defaults=(1, 2)`, `b` defaults to 1 and `c` to 2 while `a` stays required. This mirrors how default
-arguments work in a function signature.
-</Caveat>
-
-<Performance>
-Building the class happens once and is relatively expensive because the code is generated; do it at module
-load, not in a hot loop. Each instance is as small and fast as a plain `tuple`, and name access resolves
-through a property to the right index.
-</Performance>
 
 ## Compatibility
 

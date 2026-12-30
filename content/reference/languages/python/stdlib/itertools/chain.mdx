@@ -1,38 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (chain), check every claim and compat row, and set last_verified,  ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/chain"
 type: reference
 title: "itertools.chain"
-summary: >
-  Returns an iterator that yields the elements of several iterables in turn, treating them as one
-  continuous sequence.
+summary: "`itertools.chain` — signature and compatibility are imported from source; a verified description is pending."
 slug: "chain"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#chain"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: published
-last_verified: "2026-12-28"
+last_verified: "2026-12-30"
 verified_against:
   - "cpython@3.14.0"
   - "python@3.14"
 verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -44,7 +30,6 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.chain"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
@@ -54,45 +39,38 @@ compat:
     - target: pypy
       since: null
       notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#islice"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.chain` returns an iterator that yields every element of its first iterable, then every element
-of the next, and so on — letting you treat several iterables as one without copying them into a single
-list. The classmethod `chain.from_iterable` does the same for a single iterable of iterables.
+It takes 1 parameter: `*iterables` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`chain(*iterables)
-chain.from_iterable(iterable)`}
+{`itertools.chain(*iterables)`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: iterables
-    type: iterable
+  - name: "*iterables"
+    type: "unverified"
     required: false
-    description: Zero or more iterables, yielded one after another in the order given.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator over the elements of each iterable in turn.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -120,22 +98,6 @@ print(list(chain.from_iterable([[1, 2], [3], [4, 5]])))
 [1, 2, 3, 4, 5]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Use from_iterable for a lazy source of iterables">
-`chain(*groups)` unpacks `groups` immediately, which consumes it if it is an iterator. When the iterables
-themselves come from a generator, use `chain.from_iterable(groups)`, which stays lazy.
-</Caveat>
-
-<Caveat title="It flattens only one level">
-`chain` concatenates its iterables; it does not recurse. Flattening a deeply nested structure needs a
-recursive helper, not `chain`.
-</Caveat>
-
-<Performance>
-`chain` yields each element once, O(1) per element, and holds nothing beyond the current iterable.
-</Performance>
 
 ## Compatibility
 

@@ -1,38 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (combinations), check every claim and compat row, set last_verified║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/combinations"
 type: reference
 title: "itertools.combinations"
-summary: >
-  Returns an iterator over all length-r subsequences of an iterable, in input order, with no element
-  reused within a tuple.
+summary: "`itertools.combinations` — signature and compatibility are imported from source; a verified description is pending."
 slug: "combinations"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#combinations"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: published
-last_verified: "2026-12-28"
+last_verified: "2026-12-30"
 verified_against:
   - "cpython@3.14.0"
   - "python@3.14"
 verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -44,7 +30,6 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.combinations"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
@@ -54,50 +39,42 @@ compat:
     - target: pypy
       since: null
       notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#permutations"
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#combinations_with_replacement"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.combinations` returns an iterator over all length-`r` subsequences of an iterable. Order does
-not matter and no element is used twice within a tuple, so it answers "which groups of `r` can I pick".
-Tuples come out in the order the elements appear in the input.
+It takes 2 parameters: `iterable`, `r`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`combinations(iterable, r)`}
+{`itertools.combinations(iterable, r)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The source of elements, read into a pool first, so it must be finite.
+    description: Pending verification.
   - name: r
-    type: int
+    type: "unverified"
     required: true
-    description: The size of each combination.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator of `r`-length tuples, each a subset of the input in input order, with no repeated position.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -125,21 +102,6 @@ print(list(combinations("ABC", 1)))
 [('A',), ('B',), ('C',)]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Positions, not values, make an element distinct">
-As with `permutations`, elements are unique by position. A repeated value in the input yields tuples that
-look like duplicates.
-</Caveat>
-
-<Caveat title="r larger than the input yields nothing">
-If `r` exceeds the number of elements, the iterator is empty rather than an error.
-</Caveat>
-
-<Performance>
-Each tuple is produced in O(r); the total is n! / (r! (n - r)!). The input pool is held in memory.
-</Performance>
 
 ## Compatibility
 

@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (dropwhile), check every claim and compat row, set last_verified,  ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/dropwhile"
 type: reference
 title: "itertools.dropwhile"
-summary: >
-  Returns an iterator that skips elements while a predicate is true, then yields every remaining element
-  once the predicate first fails.
+summary: "`itertools.dropwhile` — signature and compatibility are imported from source; a verified description is pending."
 slug: "dropwhile"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#dropwhile"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,55 +30,51 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.dropwhile"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/itertools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#takewhile"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.dropwhile` returns an iterator that discards elements from the start as long as `predicate` is
-true, then yields the element that first failed the test and every element after it — without testing
-them. It is `takewhile`'s complement.
+It takes 2 parameters: `predicate`, `iterable`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`dropwhile(predicate, iterable)`}
+{`itertools.dropwhile(predicate, iterable, /)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: predicate
-    type: "callable(element)"
+    type: "unverified"
     required: true
-    description: Tested on each leading element; dropping stops the first time it returns a falsy value.
+    description: Pending verification.
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The source of elements.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator over the elements from the first failing element onward, inclusive.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -119,17 +102,6 @@ print(list(dropwhile(str.islower, "abcDEf")))
 ['D', 'E', 'f']
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Only the leading run is dropped">
-Once the predicate fails once, dropping stops for good. Later elements that would match are kept — note
-the trailing `1, 2` in the first example. To drop every matching element, use `filterfalse`.
-</Caveat>
-
-<Performance>
-`dropwhile` tests each leading element once, then yields the rest untested; a single lazy pass, O(n).
-</Performance>
 
 ## Compatibility
 

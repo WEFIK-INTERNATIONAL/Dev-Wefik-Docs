@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (takewhile), check every claim and compat row, set last_verified,  ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/takewhile"
 type: reference
 title: "itertools.takewhile"
-summary: >
-  Returns an iterator that yields elements while a predicate is true and stops for good the moment it
-  first fails.
+summary: "`itertools.takewhile` — signature and compatibility are imported from source; a verified description is pending."
 slug: "takewhile"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#takewhile"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,55 +30,51 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.takewhile"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/itertools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#dropwhile"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.takewhile` returns an iterator that yields elements from the start as long as `predicate` is
-true, and stops entirely the first time it fails — ignoring everything after, even elements that would
-match. It is `dropwhile`'s complement.
+It takes 2 parameters: `predicate`, `iterable`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`takewhile(predicate, iterable)`}
+{`itertools.takewhile(predicate, iterable, /)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: predicate
-    type: "callable(element)"
+    type: "unverified"
     required: true
-    description: Tested on each element; the first falsy result ends iteration.
+    description: Pending verification.
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The source of elements.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator over the leading run of elements that satisfy the predicate.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -119,22 +102,6 @@ print(list(takewhile(str.isdigit, "123abc")))
 ['1', '2', '3']
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="It stops at the first failure">
-`takewhile` returns only the leading run. Later matching elements are not reached — note the trailing
-`1, 2` is dropped in the first example. To keep every matching element, use `filter`.
-</Caveat>
-
-<Caveat title="The failing element is consumed">
-On a shared iterator, `takewhile` consumes the element that fails the test in order to examine it, so that
-element is gone from the underlying iterator.
-</Caveat>
-
-<Performance>
-`takewhile` tests and yields each element once and stops early; a lazy pass, O(k) in the length of the run.
-</Performance>
 
 ## Compatibility
 

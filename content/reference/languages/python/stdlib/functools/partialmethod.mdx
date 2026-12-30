@@ -1,38 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/functools.rst       ║
-# ║  (partialmethod), check every claim and compat row, and set         ║
-# ║  last_verified, verified_against, verified_by and confidence.       ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/functools/partialmethod"
 type: reference
 title: "functools.partialmethod"
-summary: >
-  Like partial, but for a method defined in a class body: it fixes some arguments ahead of time and
-  still binds the instance as self when called.
+summary: "`functools.partialmethod` — signature and compatibility are imported from source; a verified description is pending."
 slug: "partialmethod"
-
 domain: languages
 topic: "python/stdlib/functools"
 entities:
   - "languages/python/stdlib/functools#partialmethod"
-tags:
-  - "paradigm:functional"
-  - "paradigm:oop"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: published
-last_verified: "2026-12-28"
+last_verified: "2026-12-30"
 verified_against:
   - "cpython@3.14.0"
   - "python@3.14"
 verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -44,7 +30,6 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
     pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.partialmethod"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
@@ -54,53 +39,46 @@ compat:
     - target: pypy
       since: null
       notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/functools#partial"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`functools.partialmethod` fixes some of a method's arguments at class-definition time, the way `partial`
-does for a plain function. Unlike `partial`, it follows the descriptor protocol, so the instance is still
-passed as `self` when the method is called.
+It takes 3 parameters: `func`, `*args` (optional), `**keywords` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`partialmethod(func, /, *args, **keywords)`}
+{`functools.partialmethod(func, /, *args, **keywords)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: func
-    type: callable
+    type: "unverified"
     required: true
-    description: The method (or other descriptor or callable) to wrap.
-  - name: args
-    type: any
+    description: Pending verification.
+  - name: "*args"
+    type: "unverified"
     required: false
-    description: Positional arguments fixed ahead of the call. The instance is still supplied as `self`.
-  - name: keywords
-    type: any
+    description: Pending verification.
+  - name: "**keywords"
+    type: "unverified"
     required: false
-    description: Keyword arguments fixed ahead of the call; a caller may override them.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="partialmethod">
-A descriptor. Accessed on an instance, it produces a bound call that applies the fixed arguments and
-passes the instance as `self`.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -140,18 +118,6 @@ print(Greeter().shout("Hi"))
 Hi!
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Use partialmethod, not partial, in a class body">
-A `partial` stored as a class attribute does not implement the descriptor protocol, so it is never bound
-to the instance and `self` is not passed. `partialmethod` is the version that binds correctly.
-</Caveat>
-
-<Performance>
-Binding builds a small wrapper per access; the call itself adds one indirection over calling the method
-directly. Negligible outside hot loops.
-</Performance>
 
 ## Compatibility
 

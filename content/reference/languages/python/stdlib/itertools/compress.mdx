@@ -1,38 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (compress), check every claim and compat row, set last_verified,   ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/compress"
 type: reference
 title: "itertools.compress"
-summary: >
-  Returns an iterator of the elements of one iterable where the matching element of a second selector
-  iterable is truthy.
+summary: "`itertools.compress` — signature and compatibility are imported from source; a verified description is pending."
 slug: "compress"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#compress"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: published
-last_verified: "2026-12-28"
+last_verified: "2026-12-30"
 verified_against:
   - "cpython@3.14.0"
   - "python@3.14"
 verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -44,7 +30,6 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.compress"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
@@ -54,48 +39,42 @@ compat:
     - target: pypy
       since: null
       notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#filterfalse"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.compress` returns an iterator that yields the elements of `data` for which the element at the
-same position in `selectors` is truthy. It is a mask: keep an element where the selector says `1` (or
-`True`), drop it where the selector says `0`. It stops at whichever iterable runs out first.
+It takes 2 parameters: `data`, `selectors`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`compress(data, selectors)`}
+{`itertools.compress(data, selectors)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: data
-    type: iterable
+    type: "unverified"
     required: true
-    description: The elements to filter.
+    description: Pending verification.
   - name: selectors
-    type: iterable
+    type: "unverified"
     required: true
-    description: Aligned with `data`; a truthy value keeps the corresponding element, a falsy one drops it.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator of the kept elements, in order, ending when either `data` or `selectors` is exhausted.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -123,22 +102,6 @@ print(list(compress(range(5), [True, False, True])))
 [0, 2]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="It stops at the shorter of the two">
-Iteration ends when either `data` or `selectors` runs out. A selector shorter than the data silently
-drops the tail of the data, as in the second example.
-</Caveat>
-
-<Caveat title="Use it when you already have a mask">
-`compress` shines when the mask exists as a separate sequence. When the condition is a function of the
-element, `filter` (keep) or `filterfalse` (drop) is clearer.
-</Caveat>
-
-<Performance>
-`compress` is a single lazy pass, O(n), holding nothing beyond the current pair.
-</Performance>
 
 ## Compatibility
 

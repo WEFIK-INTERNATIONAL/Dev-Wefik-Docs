@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/functools.rst       ║
-# ║  (update_wrapper), check every claim and compat row, and set        ║
-# ║  last_verified, verified_against, verified_by and confidence.       ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/functools/update_wrapper"
 type: reference
 title: "functools.update_wrapper"
-summary: >
-  Copies the identifying attributes of a wrapped function onto a wrapper function and links the two,
-  so the wrapper reports as the original under introspection.
+summary: "`functools.update_wrapper` — signature and compatibility are imported from source; a verified description is pending."
 slug: "update_wrapper"
-
 domain: languages
 topic: "python/stdlib/functools"
 entities:
   - "languages/python/stdlib/functools#update_wrapper"
-tags:
-  - "paradigm:functional"
-  - "task:debugging"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,66 +30,59 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
     pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.update_wrapper"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/functools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/functools#wraps"
-  - relation: see_also
-    target: "languages/python/stdlib/functools#WRAPPER_ASSIGNMENTS"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`functools.update_wrapper` copies the identifying attributes — name, qualified name, module, docstring,
-and more — from a wrapped function onto the wrapper function, and sets the wrapper's `__wrapped__` to
-point back at the original. The `wraps` decorator is `update_wrapper` applied for you.
+It takes 4 parameters: `wrapper`, `wrapped`, `assigned` (optional), `updated` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`update_wrapper(wrapper, wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES)`}
+{`functools.update_wrapper(wrapper, wrapped, assigned=('__module__', '__name__', '__qualname__', '__doc__', '__annotate__', '__type_params__'), updated=('__dict__',))`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: wrapper
-    type: callable
+    type: "unverified"
     required: true
-    description: The function to update — the one your decorator returns.
+    description: Pending verification.
   - name: wrapped
-    type: callable
+    type: "unverified"
     required: true
-    description: The original function to copy identity from.
+    description: Pending verification.
   - name: assigned
-    type: tuple of str
+    type: "unverified"
     required: false
-    description: Attribute names copied by overwriting. Defaults to `WRAPPER_ASSIGNMENTS`.
+    description: Pending verification.
   - name: updated
-    type: tuple of str
+    type: "unverified"
     required: false
-    description: Attribute names merged with `update()` rather than overwritten. Defaults to `WRAPPER_UPDATES`.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="callable">
-The `wrapper`, so you can `return update_wrapper(wrapper, func)` in one line. The wrapper also gains
-`__wrapped__`, set to `wrapped`.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -150,23 +130,6 @@ print(w.__wrapped__ is original)
 True
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Prefer the wraps decorator">
-`@wraps(func)` does the same work with less code. Call `update_wrapper` directly only when you cannot
-apply a decorator — for example when wrapping a callable you built at runtime.
-</Caveat>
-
-<Caveat title="Missing attributes are skipped">
-If the wrapped object lacks one of the `assigned` attributes, that attribute is skipped rather than
-raising, so wrapping partials and other non-function callables works.
-</Caveat>
-
-<Performance>
-The copy happens once, at wrap time, and touches a handful of attributes. It adds nothing to each call of
-the wrapped function.
-</Performance>
 
 ## Compatibility
 

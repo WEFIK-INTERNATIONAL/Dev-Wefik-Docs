@@ -1,38 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (groupby), check every claim and compat row, set last_verified,    ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/groupby"
 type: reference
 title: "itertools.groupby"
-summary: >
-  Returns an iterator of (key, group) pairs for consecutive runs of elements that share a key. The input
-  must already be ordered by that key.
+summary: "`itertools.groupby` — signature and compatibility are imported from source; a verified description is pending."
 slug: "groupby"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#groupby"
-tags:
-  - "paradigm:functional"
-  - "task:aggregation"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: published
-last_verified: "2026-12-28"
+last_verified: "2026-12-30"
 verified_against:
   - "cpython@3.14.0"
   - "python@3.14"
 verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -44,7 +30,6 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.groupby"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
@@ -54,49 +39,42 @@ compat:
     - target: pypy
       since: null
       notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/collections#Counter"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.groupby` returns an iterator of `(key, group)` pairs, where each group is a sub-iterator over a
-run of **consecutive** elements that share the same key. Because it only groups adjacent elements, the
-input must already be sorted by the same key to collect every element of a key into one group.
+It takes 2 parameters: `iterable`, `key` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`groupby(iterable)
-groupby(iterable, key=None)`}
+{`itertools.groupby(iterable, key=None)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The elements to group. Sort it by `key` first if you want one group per distinct key.
+    description: Pending verification.
   - name: key
-    type: "callable(element)"
+    type: "unverified"
     required: false
-    description: Computes the grouping key for each element. Defaults to the element itself.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator of `(key, group)` pairs. Each `group` is itself an iterator over the elements of that run.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -127,22 +105,6 @@ print([k for k, g in groupby("aabbbc")])
 ['a', 'b', 'c']
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Sort first, or groups fragment">
-`groupby` groups only consecutive equal keys. On unsorted input the same key appears in several separate
-groups. To group globally, `sorted(iterable, key=key)` before grouping with the same `key`.
-</Caveat>
-
-<Caveat title="Each group is live and shared">
-The group sub-iterator draws from the same underlying iterator, and advancing to the next `(key, group)`
-exhausts the current group. Materialise a group you need to keep — `list(g)` — before moving on.
-</Caveat>
-
-<Performance>
-`groupby` is a single lazy pass, O(n), but reaching one group per key costs the sort, O(n log n), first.
-</Performance>
 
 ## Compatibility
 

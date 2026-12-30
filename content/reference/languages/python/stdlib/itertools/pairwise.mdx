@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (pairwise), check every claim and compat row, set last_verified,   ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/pairwise"
 type: reference
 title: "itertools.pairwise"
-summary: >
-  Returns an iterator of successive overlapping pairs from an iterable, so each element is paired with the
-  one after it.
+summary: "`itertools.pairwise` — signature and compatibility are imported from source; a verified description is pending."
 slug: "pairwise"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#pairwise"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,51 +30,47 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.pairwise"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.10"
       source: "cpython"
       verified_against: "cpython v3.14.4"
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#batched"
-
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.pairwise` returns an iterator of overlapping consecutive pairs: `(s0, s1)`, `(s1, s2)`, and so
-on. Each element except the first and last appears in two pairs. It is the clean way to compare each item
-with its neighbour. It was added in Python 3.10.
+It takes 1 parameter: `iterable`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`pairwise(iterable)`}
+{`itertools.pairwise(iterable, /)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The source of elements, taken in order.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator of 2-tuples of consecutive elements. An input of fewer than two elements yields nothing.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -115,21 +98,6 @@ print(list(pairwise("ABC")))
 [('A', 'B'), ('B', 'C')]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="One or zero elements yields nothing">
-`pairwise` of an empty or single-element iterable is empty, since there is no pair to form. Code that
-expects at least one pair should guard the short case.
-</Caveat>
-
-<Caveat title="New in Python 3.10">
-Before 3.10, build it by teeing the source: `a, b = tee(iterable); next(b, None); zip(a, b)`.
-</Caveat>
-
-<Performance>
-`pairwise` is a single lazy pass, O(n), holding only the previous element.
-</Performance>
 
 ## Compatibility
 

@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (tee), check every claim and compat row, set last_verified,        ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/tee"
 type: reference
 title: "itertools.tee"
-summary: >
-  Splits one iterable into several independent iterators. Once teed, stop using the original iterator and
-  do not let the branches diverge far.
+summary: "`itertools.tee` — signature and compatibility are imported from source; a verified description is pending."
 slug: "tee"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#tee"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,56 +30,51 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.tee"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/itertools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#cycle"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.tee` returns `n` independent iterators from a single iterable, so you can traverse the same
-data more than once. It works by buffering elements that one branch has consumed but another has not, so
-the branches must be read at roughly the same pace to keep that buffer small.
+It takes 2 parameters: `iterable`, `n` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`tee(iterable)
-tee(iterable, n=2)`}
+{`itertools.tee(iterable, n=2, /)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The source to split. Do not use it directly again after teeing it.
+    description: Pending verification.
   - name: n
-    type: int
+    type: "unverified"
     required: false
-    description: How many independent iterators to return. Defaults to 2.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="tuple of iterators">
-A tuple of `n` independent iterators over the same elements.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -123,24 +105,6 @@ print(next(a), next(b), next(a))
 10 10 20
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Do not use the original iterator after teeing">
-`tee` takes over the source iterator. Advancing the original after teeing it skips elements for the
-branches and corrupts the split. Use only the returned iterators.
-</Caveat>
-
-<Caveat title="Diverging branches buffer everything between them">
-`tee` holds every element that one branch has read but another has not. If one branch races far ahead,
-the buffer grows to that gap. When you need the whole thing twice and can afford it, a `list` is simpler
-and cheaper than letting branches diverge widely.
-</Caveat>
-
-<Performance>
-Each branch yields in O(1), but memory is O(gap) — the largest distance between the fastest and slowest
-branch — so balanced consumption keeps it small.
-</Performance>
 
 ## Compatibility
 

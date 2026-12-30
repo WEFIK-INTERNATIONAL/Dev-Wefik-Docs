@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseJsSignature, unionOverloads, assembleReference, type GenSpec } from '../../tooling/src/generate.ts';
+import { parseJsSignature, unionOverloads, parsePyParams, assembleReference, type GenSpec } from '../../tooling/src/generate.ts';
 import { loadCorpus, parsePage, type Corpus } from '../../tooling/src/lib/corpus.ts';
 import { checkPage } from '../../tooling/src/validate/rules.ts';
 
@@ -27,6 +27,19 @@ test('parseJsSignature splits a callback signature correctly (the => arrow is no
     { name: 'callbackfn', optional: false },
     { name: 'thisArg', optional: true },
   ]);
+});
+
+test('parsePyParams keeps *args/**kwargs, drops the / and * markers, and marks defaults and stars optional', () => {
+  assert.deepEqual(parsePyParams('(func, /, *args, **keywords)').map((p) => ({ name: p.name, optional: p.optional })), [
+    { name: 'func', optional: false },
+    { name: '*args', optional: true },
+    { name: '**keywords', optional: true },
+  ]);
+  assert.deepEqual(parsePyParams('(start=0, step=1)').map((p) => ({ name: p.name, optional: p.optional })), [
+    { name: 'start', optional: true },
+    { name: 'step', optional: true },
+  ]);
+  assert.deepEqual(parsePyParams('()'), []);
 });
 
 test('unionOverloads merges params across overloads: present-in-all stays required, present-in-some is optional', () => {
@@ -78,6 +91,16 @@ test('assembleReference emits the real signature and imported compat, and no exa
   assert.match(page, /- target: chrome\n {6}since: "25"/);
   assert.doesNotMatch(page, /<Example/); // never an invented example
   assert.doesNotMatch(page, /replace this sample/); // never the template placeholder
+});
+
+test('assembleReference quotes a non-identifier param name (Python *args) so the Params YAML stays valid', () => {
+  const page = assembleReference(spec({
+    signature: '(iterable, *args)', signatures: ['(iterable, *args)'], lang: 'python',
+    params: [{ name: 'iterable', type: 'unverified', optional: false }, { name: '*args', type: 'unverified', optional: true }],
+    returns: null,
+  }))!;
+  assert.match(page, /- name: iterable\n/); // a plain identifier stays unquoted
+  assert.match(page, /- name: "\*args"\n/); // the star name is quoted, or YAML reads * as an alias
 });
 
 test('assembleReference returns null for an entity with no extractable signature, never guessing one', () => {

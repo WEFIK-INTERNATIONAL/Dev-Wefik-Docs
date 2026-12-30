@@ -1,44 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║                                                                     ║
-# ║  Written from knowledge of the library, not from a verification     ║
-# ║  pass against it. Every claim and every compat row is provisional   ║
-# ║  until a human checks it.                                           ║
-# ║                                                                     ║
-# ║  Before this page may be published, a human verifier who is not the ║
-# ║  author must open CPython Doc/library/functools.rst (cache), check  ║
-# ║  every claim below, confirm each compat row, and set last_verified, ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ║  See docs/06-governance/02-quality-bar.                             ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/functools/cache"
 type: reference
 title: "functools.cache"
-summary: >
-  A decorator that memoizes a function with no size limit — the simple,
-  unbounded form of lru_cache.
+summary: "`functools.cache` — signature and compatibility are imported from source; a verified description is pending."
 slug: "cache"
-
 domain: languages
 topic: "python/stdlib/functools"
 entities:
   - "languages/python/stdlib/functools#cache"
-tags:
-  - "paradigm:functional"
-  - "task:caching"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.12"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -50,59 +30,48 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
     pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.cache"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.9"
       source: "cpython"
       verified_against: "cpython v3.14.4"
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/functools#lru_cache"
-    note: "cache is exactly lru_cache(maxsize=None), with a clearer name."
-
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`functools.cache` is a decorator that memoizes a function and never evicts. It is exactly
-`lru_cache(maxsize=None)` under a clearer name: every distinct set of arguments is remembered for the life
-of the program, and a repeat call returns the stored result.
+It takes 1 parameter: `user_function`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`@cache`}
+{`functools.cache(user_function, /)`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: none
-    type: —
-    description: cache is applied directly to a function and takes no options. For a bounded cache, use lru_cache.
+  - name: user_function
+    type: "unverified"
+    required: true
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="callable">
-The wrapped function, with `cache_info()` and `cache_clear()` as on `lru_cache`.
+<Returns type="unverified">
+Pending verification.
 </Returns>
-
-## Errors
-
-<Errors>
-  - condition: The function is called with an unhashable argument (for example a list)
-    throws: TypeError
-</Errors>
 
 ## Examples
 
@@ -143,19 +112,6 @@ print(calls)
 1
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Unbounded means it only grows">
-Because `cache` never evicts, a function called with ever-changing arguments keeps every result forever —
-an unbounded memory cost. Use it for a fixed, small set of inputs (or a recursion over one), and reach for
-`lru_cache(maxsize=…)` when the set of arguments is open-ended.
-</Caveat>
-
-<Performance>
-A hit is an O(1) dictionary lookup. `cache` is marginally faster than `lru_cache` with a size, because it
-skips the eviction bookkeeping — at the cost of never reclaiming memory.
-</Performance>
 
 ## Compatibility
 

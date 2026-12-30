@@ -1,36 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/functools.rst       ║
-# ║  (singledispatchmethod), check every claim and compat row, and set  ║
-# ║  last_verified, verified_against, verified_by and confidence.       ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/functools/singledispatchmethod"
 type: reference
 title: "functools.singledispatchmethod"
-summary: >
-  singledispatch for methods: the implementation is chosen by the type of the first argument after self.
+summary: "`functools.singledispatchmethod` — signature and compatibility are imported from source; a verified description is pending."
 slug: "singledispatchmethod"
-
 domain: languages
 topic: "python/stdlib/functools"
 entities:
   - "languages/python/stdlib/functools#singledispatchmethod"
-tags:
-  - "paradigm:oop"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -42,63 +30,47 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
     pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.singledispatchmethod"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.8"
       source: "cpython"
       verified_against: "cpython v3.14.4"
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/functools#singledispatch"
-
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`functools.singledispatchmethod` is `singledispatch` for methods. It chooses the implementation by the
-type of the first argument after `self`, so a class can offer one method name with type-specific
-behaviour.
+It takes 1 parameter: `func`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`class C:
-    @singledispatchmethod
-    def meth(self, arg): ...
-
-    @meth.register
-    def _(self, arg: SomeType): ...`}
+{`functools.singledispatchmethod(func)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: func
-    type: callable
+    type: "unverified"
     required: true
-    description: The default method, used when no registered type matches the first argument after `self`.
-  - name: register
-    type: "meth.register(cls=None)"
-    required: false
-    description: >
-      Registers an implementation for a type, from the argument's annotation or passed explicitly.
-      Returns the undecorated function, so registrations stack.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="singledispatchmethod">
-A method descriptor. Called on an instance, it dispatches on the type of the first argument after `self`
-and runs the matching implementation.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -144,22 +116,6 @@ print(d.kind(1), d.kind("hi"))
 other text
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Dispatch skips self">
-The type examined is the first argument after `self`, not `self` itself. For dispatch on a plain
-function's first argument, use `singledispatch`.
-</Caveat>
-
-<Caveat title="bool is its own type for dispatch">
-`bool` is a subclass of `int`, so registering `bool` catches `True` and `False` while plain integers fall
-through to the default or to an `int` registration.
-</Caveat>
-
-<Performance>
-As with `singledispatch`, the implementation for each concrete type is resolved once and cached.
-</Performance>
 
 ## Compatibility
 

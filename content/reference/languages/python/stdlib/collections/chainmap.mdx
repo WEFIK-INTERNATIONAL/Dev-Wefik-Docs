@@ -1,45 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║                                                                     ║
-# ║  Written from knowledge of the library, not from a verification     ║
-# ║  pass against it. Every claim and every compat row is provisional   ║
-# ║  until a human checks it.                                           ║
-# ║                                                                     ║
-# ║  Before this page may be published, a human verifier who is not the ║
-# ║  author must open CPython Doc/library/collections.rst (ChainMap),   ║
-# ║  check every claim below, confirm each compat row, and set          ║
-# ║  last_verified, verified_against, verified_by and confidence.       ║
-# ║  See docs/06-governance/02-quality-bar.                             ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/collections/chainmap"
 type: reference
 title: "collections.ChainMap"
-summary: >
-  Groups several mappings into one updatable view, searched in order. Lookups try
-  each mapping in turn; writes affect only the first.
+summary: "`collections.ChainMap` — signature and compatibility are imported from source; a verified description is pending."
 slug: "chainmap"
-
 domain: languages
 topic: "python/stdlib/collections"
 entities:
   - "languages/python/stdlib/collections#ChainMap"
-tags:
-  - "paradigm:oop"
-  - "task:configuration"
+tags: []
 difficulty: working
-
 lifecycle: current
 status: published
-last_verified: "2026-12-28"
+last_verified: "2026-12-30"
 verified_against:
   - "cpython@3.14.0"
   - "python@3.14"
 verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -51,7 +30,6 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/collections.rst"
     pinned_ref: "v3.14.0, Doc/library/collections.rst, collections.ChainMap"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
@@ -61,50 +39,38 @@ compat:
     - target: pypy
       since: null
       notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/collections#defaultdict"
-  - relation: see_also
-    target: "languages/python/stdlib/collections#OrderedDict"
-
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`collections.ChainMap` groups several mappings into a single view you can read and update. A lookup
-tries each mapping in order and returns the first match; writes, updates, and deletions affect only the
-first mapping. Nothing is copied, so the view reflects later changes to the underlying mappings.
+It takes 1 parameter: `*maps` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`ChainMap(*maps)`}
+{`collections.ChainMap(*maps)`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: maps
-    type: mapping
+  - name: "*maps"
+    type: "unverified"
     required: false
-    description: >
-      The mappings to chain, searched left to right. The first is the one writes go to. With no
-      arguments, the chain starts with a single empty dict.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="ChainMap">
-A view over the given mappings. `.maps` is the underlying list of them; lookups search the list in order;
-`new_child()` returns a chain with a fresh writable mapping in front, and `.parents` returns the chain
-without its first mapping.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -138,23 +104,6 @@ print(cm.maps[0], defaults)
 {'a': 99} {'a': 1}
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="A ChainMap is a view, not a merge">
-The underlying mappings are not copied, so later changes to them show through the chain. To take a flat
-snapshot, build a plain dict with `dict(cm)`.
-</Caveat>
-
-<Caveat title="Writes touch only the first mapping">
-Assignment, `update()`, and `del` act on `maps[0]`. Deleting a key that exists only in a deeper mapping
-raises `KeyError`. Push a fresh writable layer with `new_child()` and drop it with `.parents`.
-</Caveat>
-
-<Performance>
-A lookup is O(k) in the number of mappings, since it tries each until a key is found. A deep chain makes
-every miss walk the whole list; flatten with `dict(cm)` when the chain is read far more than it changes.
-</Performance>
 
 ## Compatibility
 

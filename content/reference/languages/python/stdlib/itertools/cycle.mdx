@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (cycle), check every claim and compat row, and set last_verified,  ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/cycle"
 type: reference
 title: "itertools.cycle"
-summary: >
-  Returns an iterator that repeats the elements of an iterable endlessly, keeping a saved copy so it can
-  repeat a one-pass source.
+summary: "`itertools.cycle` — signature and compatibility are imported from source; a verified description is pending."
 slug: "cycle"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#cycle"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,53 +30,47 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.cycle"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/itertools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#count"
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#repeat"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.cycle` returns an iterator that yields the elements of an iterable in order, then starts again
-from the beginning, forever. As it yields the first pass it saves a copy of each element, so it can keep
-cycling even when the source is a one-pass iterator.
+It takes 1 parameter: `iterable`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`cycle(iterable)`}
+{`itertools.cycle(iterable, /)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The elements to repeat. A copy is kept so the cycle survives after the source is exhausted.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An infinite iterator repeating the elements of `iterable` in order.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -118,22 +99,6 @@ print(next(c), next(c), next(c))
 1 2 1
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="It stores every element">
-To repeat after the source runs out, `cycle` keeps a copy of all elements it has seen, so memory grows
-with the length of the iterable. It suits small sequences; cycling a huge or truly unbounded source holds
-it all in memory.
-</Caveat>
-
-<Caveat title="It never stops">
-`cycle` is infinite. Bound it with `islice` or a `break`, or it loops forever.
-</Caveat>
-
-<Performance>
-After the first pass each value is O(1). Memory is O(n) in the number of elements, which are all retained.
-</Performance>
 
 ## Compatibility
 

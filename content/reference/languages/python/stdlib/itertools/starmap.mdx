@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (starmap), check every claim and compat row, set last_verified,    ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/starmap"
 type: reference
 title: "itertools.starmap"
-summary: >
-  Returns an iterator that calls a function with each element of an iterable unpacked as the arguments —
-  like map, but for pre-grouped argument tuples.
+summary: "`itertools.starmap` — signature and compatibility are imported from source; a verified description is pending."
 slug: "starmap"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#starmap"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,55 +30,51 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.starmap"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/itertools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#repeat"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.starmap` returns an iterator that applies `function` to each element of an iterable, unpacking
-that element as the function's arguments. Use it when the arguments are already grouped into tuples:
-`starmap(f, [(1, 2), (3, 4)])` calls `f(1, 2)` then `f(3, 4)`. It is `map` for argument tuples.
+It takes 2 parameters: `function`, `iterable`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`starmap(function, iterable)`}
+{`itertools.starmap(function, iterable, /)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: function
-    type: callable
+    type: "unverified"
     required: true
-    description: Called once per element, with that element unpacked as its positional arguments.
+    description: Pending verification.
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: An iterable of argument tuples (or other iterables), one per call.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator of the function's return values, one per element, in order.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -119,17 +102,6 @@ print(list(starmap(lambda a, b: a + b, [(1, 2), (3, 4)])))
 [3, 7]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="starmap unpacks; map zips">
-Use `map(f, a, b)` when the arguments are in separate iterables. Use `starmap(f, pairs)` when they are
-already grouped into tuples. `starmap(f, pairs)` is `map(lambda t: f(*t), pairs)`.
-</Caveat>
-
-<Performance>
-`starmap` calls the function once per element and yields lazily; a single pass, O(n) in calls.
-</Performance>
 
 ## Compatibility
 

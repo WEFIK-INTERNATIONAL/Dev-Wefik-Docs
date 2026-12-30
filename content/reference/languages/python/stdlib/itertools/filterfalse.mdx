@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (filterfalse), check every claim and compat row, set last_verified,║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/filterfalse"
 type: reference
 title: "itertools.filterfalse"
-summary: >
-  Returns an iterator of the elements for which a predicate is false — the complement of the built-in
-  filter.
+summary: "`itertools.filterfalse` — signature and compatibility are imported from source; a verified description is pending."
 slug: "filterfalse"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#filterfalse"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,55 +30,51 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.filterfalse"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/itertools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#compress"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.filterfalse` returns an iterator of the elements for which `predicate` returns a falsy value —
-the opposite of the built-in `filter`, which keeps the truthy ones. With a predicate of `None`, it keeps
-the elements that are themselves falsy.
+It takes 2 parameters: `function`, `iterable`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`filterfalse(predicate, iterable)`}
+{`itertools.filterfalse(function, iterable, /)`}
 </Signature>
 
 ## Parameters
 
 <Params>
-  - name: predicate
-    type: "callable(element) | None"
+  - name: function
+    type: "unverified"
     required: true
-    description: Elements where this returns falsy are kept. `None` uses the element's own truthiness.
+    description: Pending verification.
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The source of elements.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator of the elements for which the predicate is falsy, in order.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -119,17 +102,6 @@ print(list(filterfalse(None, [0, 1, 0, 2, 0])))
 [0, 0, 0]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="It is the complement of filter">
-`filter(pred, it)` keeps the truthy results; `filterfalse(pred, it)` keeps the falsy ones. Together they
-partition the input. There is no built-in `filterfalse`, which is why it lives in `itertools`.
-</Caveat>
-
-<Performance>
-`filterfalse` calls the predicate once per element and yields lazily; a single pass, O(n).
-</Performance>
 
 ## Compatibility
 
