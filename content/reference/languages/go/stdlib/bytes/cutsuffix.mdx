@@ -80,12 +80,12 @@ import (
 )
 
 func main() {
-	fmt.Println(bytes.CutSuffix([]byte("Hello, World"), []byte("o")))
+	fmt.Println(bytes.CutSuffix([]byte("Hello, World"), []byte("World")))
 }
 ```
 
 ```
-[72 101 108 108 111 44 32 87 111 114 108 100] false
+[72 101 108 108 111 44 32] true
 ```
 </Example>
 

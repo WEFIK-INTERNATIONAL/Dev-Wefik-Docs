@@ -79,3 +79,23 @@ test('goExample renders a [][]byte return readably with %q, not raw byte numbers
 test('goExample still refuses a type it has no safe sample for (unicode.SpecialCase)', () => {
   assert.equal(goExample('strings', 'ToUpperSpecial', 'func ToUpperSpecial(c unicode.SpecialCase, s string) string'), null);
 });
+
+test('goExample renders a []rune return as characters (%c), not raw code points', () => {
+  const ex = goExample('bytes', 'Runes', 'func Runes(s []byte) []rune')!;
+  assert.match(ex.program, /fmt\.Printf\("%c/);
+  assert.equal(ex.output, '[H e l l o ,   W o r l d]');
+});
+
+test('goExample advances the sample after a []string so a separator argument differs', () => {
+  // strings.Join(elems []string, sep string): the separator must not reuse the first string sample.
+  assert.equal(goExample('strings', 'Join', 'func Join(elems []string, sep string) string')!.output, 'aoboc');
+});
+
+test('goExample gives affix/equality functions a real second argument so the headline is meaningful', () => {
+  // HasPrefix/HasSuffix/EqualFold/Equal/Trim*/Cut* get a true prefix/suffix/case-variant, not an unrelated "o".
+  assert.equal(goExample('strings', 'HasPrefix', 'func HasPrefix(s, prefix string) bool')!.output, 'true');
+  assert.equal(goExample('strings', 'HasSuffix', 'func HasSuffix(s, suffix string) bool')!.output, 'true');
+  assert.equal(goExample('strings', 'EqualFold', 'func EqualFold(s, t string) bool')!.output, 'true');
+  assert.equal(goExample('bytes', 'Equal', 'func Equal(a, b []byte) bool')!.output, 'true');
+  assert.equal(goExample('strings', 'TrimPrefix', 'func TrimPrefix(s, prefix string) string')!.output, ', World');
+});

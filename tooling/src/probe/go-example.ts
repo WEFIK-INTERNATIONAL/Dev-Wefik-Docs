@@ -86,6 +86,21 @@ export function goSignatureParts(sig: string): { name: string; params: GoParam[]
 
 const STRING_SAMPLES = ['"Hello, World"', '"o"', '"0"', '"x"'];
 
+// For the affix / equality functions, the SECOND string-ish argument is chosen to be a real prefix / suffix /
+// case-variant / equal value of the first ("Hello, World"), so the example's headline result is a meaningful
+// true (or a clean trimmed string) rather than an unrelated false. The value is still a plain literal the real
+// function acts on — the output is whatever Go prints, never fabricated.
+const SECOND_STRING: Record<string, string> = {
+  HasPrefix: '"Hello"',
+  TrimPrefix: '"Hello"',
+  CutPrefix: '"Hello"',
+  HasSuffix: '"World"',
+  TrimSuffix: '"World"',
+  CutSuffix: '"World"',
+  EqualFold: '"HELLO, WORLD"',
+  Equal: '"Hello, World"',
+};
+
 interface Sample {
   value: string;
   imports?: string[];
@@ -103,8 +118,16 @@ function sample(type: string, counter: { s: number; e: number }, pkg: string, fn
         counter.s++;
         return { value: /Bool/.test(fn) ? '"true"' : '"42"' };
       }
+      if (counter.s === 1 && SECOND_STRING[fn]) {
+        counter.s++;
+        return { value: SECOND_STRING[fn]! };
+      }
       return { value: STRING_SAMPLES[Math.min(counter.s++, STRING_SAMPLES.length - 1)]! };
     case '[]byte':
+      if (counter.s === 1 && SECOND_STRING[fn]) {
+        counter.s++;
+        return { value: `[]byte(${SECOND_STRING[fn]})` };
+      }
       return { value: `[]byte(${STRING_SAMPLES[Math.min(counter.s++, STRING_SAMPLES.length - 1)]})` };
     case '[][]byte':
       counter.s++; // advance so a following separator argument differs from the "a"/"b" elements
@@ -133,6 +156,7 @@ function sample(type: string, counter: { s: number; e: number }, pkg: string, fn
     case 'byte':
       return { value: "'x'" };
     case '[]string':
+      counter.s++; // advance so a following separator argument differs from the elements
       return { value: '[]string{"a", "b", "c"}' };
     case '[]int':
       return { value: '[]int{1, 2, 3}' };
@@ -173,7 +197,11 @@ export function goExample(pkg: string, name: string, sig: string): GoExample | n
   const expr = `${pkg}.${name}(${args.join(', ')})`;
   // Print each return shape as the thing it is: []byte as its string, [][]byte as a list of quoted strings
   // (not raw byte numbers), everything else with Println (which handles multi-value returns).
-  const printer = parsed.returns === '[]byte' ? `fmt.Printf("%s\\n", ${expr})` : parsed.returns === '[][]byte' ? `fmt.Printf("%q\\n", ${expr})` : `fmt.Println(${expr})`;
+  const printer =
+    parsed.returns === '[]byte' ? `fmt.Printf("%s\\n", ${expr})`
+    : parsed.returns === '[][]byte' ? `fmt.Printf("%q\\n", ${expr})`
+    : parsed.returns === '[]rune' ? `fmt.Printf("%c\\n", ${expr})`
+    : `fmt.Println(${expr})`;
   const importBlock = [...imports].sort().map((i) => `\t"${i}"`).join('\n');
   const program = `package main\n\nimport (\n${importBlock}\n)\n\nfunc main() {\n\t${printer}\n}\n`;
   const dir = mkdtempSync(join(tmpdir(), 'wefik-go-'));
