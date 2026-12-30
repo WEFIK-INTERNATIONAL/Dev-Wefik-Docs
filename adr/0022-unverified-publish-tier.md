@@ -50,6 +50,13 @@ the content model's contract intact:
   codebase can miss; the banner and `indexable()` are the only load-bearing signals.
 - Pagefind indexes unverified pages, so on-site search can surface a page the banner calls unverified. This
   is intended (a reader already here is not a search engine) but is a seam worth naming.
+- The signature-only case this Context motivates — a verified signature with no executed example yet — is not
+  publishable today: BK010 (`tooling/src/validate/rules.ts`) requires an executed example on every published
+  page. Extending the tier to those pages needs BK010 amended so the executed-example bar applies to the
+  indexable (verified) surface, not to a noindexed unverified page — a separate content-model decision, not
+  taken here. So every unverified page published so far still carries an executed example (the machine tier,
+  ADR-0016); this ADR delivers the policy (noindex, banner, `indexable()`, `wefik verify`), not yet a lower
+  publish bar.
 
 ### Neutral
 - `verified_by: wefik-machine-tier` (set by `wefik publish`) marks machine extraction; a human verifier
