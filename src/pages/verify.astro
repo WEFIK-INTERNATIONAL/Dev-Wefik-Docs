@@ -1,0 +1,109 @@
+---
+/**
+ * The verification queue. Every machine-extracted page is noindex until a person signs it off (ADR-0022).
+ * This page says how many wait — per domain, as counts, never per-page links, so its own HTML does not grow
+ * with the corpus (per-page output scaling) — and how a reader can help verify one. No codebase needed.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { corpus, indexable, visiblePages } from '@/lib/data.ts';
+import { mailto } from '@/lib/site.ts';
+
+const CONTENT = new Set(['reference', 'concept', 'guide', 'recipe', 'cheatsheet', 'tutorial']);
+const published = visiblePages().filter((page) => CONTENT.has(page.data.type));
+const verified = published.filter((page) => indexable(page.data)).length;
+const awaiting = published.length - verified;
+const pct = published.length ? Math.round((verified / published.length) * 100) : 0;
+
+const byDomain = [...corpus().vocab.domains.values()]
+  .map((domain) => ({
+    id: domain.id,
+    name: domain.name,
+    awaiting: published.filter((page) => page.data.domain === domain.id && !indexable(page.data)).length,
+  }))
+  .filter((domain) => domain.awaiting > 0)
+  .sort((a, b) => b.awaiting - a.awaiting);
+---
+
+<BaseLayout
+  title="Verify a page"
+  description="Every machine-extracted page waits for a person to check it before a search engine sees it. Here is what waits, and how to help."
+  url="/verify/"
+>
+  <main id="content" class="narrow verify" tabindex="-1">
+    <h1>Verify a page</h1>
+    <p>
+      Most pages here were extracted by machine: a signature read from the primary source, an example run
+      against a real runtime. Every fact on them was imported or executed, never guessed — but no <em>person</em>
+      has checked them yet, so each carries a plain banner saying so and asks a search engine not to index it.
+      A person verifying one page is what turns it from machine-extracted into trusted, and lets it be found.
+    </p>
+
+    <p class="verify-hero">
+      <b>{verified}</b> of <b>{published.length}</b> published pages verified<span class="verify-pct"> · {pct}%</span>.
+      <b>{awaiting}</b> wait for a first human check.
+    </p>
+
+    <h2>How a page is verified</h2>
+    <ol>
+      <li>Read the page against the primary source it cites — the one linked in its verification banner.</li>
+      <li>Confirm every fact: the signature, the defaults, the versions, the behaviour an example shows.</li>
+      <li>
+        A maintainer records your sign-off. The page's confidence becomes <code>verified</code>, your name is
+        kept against it, and it becomes indexable from the next build.
+      </li>
+    </ol>
+    <p>
+      You never need the codebase to help. Pick a domain below, open a page that shows the "not verified"
+      banner, and <a href={mailto('Verify a page')}>email us what you checked</a>: the page, the source you read
+      it against, and anything you found wrong. Finding a mistake is as useful as confirming a fact.
+    </p>
+
+    <h2>What is waiting</h2>
+    {
+      awaiting > 0 ? (
+        <ul class="verify-domains">
+          {byDomain.map((domain) => (
+            <li>
+              <a href={`/${domain.id}/`}>{domain.name}</a> <span class="meta">{domain.awaiting} awaiting</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Nothing is waiting: every published page has been verified by a person. Thank you.</p>
+      )
+    }
+  </main>
+</BaseLayout>
+
+<style>
+  .verify-hero {
+    margin-block: var(--space-6);
+    font-size: var(--text-md);
+    line-height: var(--leading-snug);
+    color: var(--color-text-muted);
+  }
+
+  .verify-hero b {
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .verify-pct {
+    color: var(--color-text);
+  }
+
+  .verify-domains {
+    margin-block: var(--space-4) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .verify-domains li {
+    display: flex;
+    gap: var(--space-4);
+    justify-content: space-between;
+    max-inline-size: 28rem;
+    padding-block: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+</style>

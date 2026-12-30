@@ -64,6 +64,23 @@ Content-only changes need no local build — the preview deployment renders your
 
 `wefik grade --explain` answers most of these mechanically.
 
+## Verifying a page
+
+Verification is the scarcest work here (rung 5), and the most direct. Every machine-extracted page ships as
+`confidence: unverified`: it is live and searchable on the site, but carries a `noindex` tag and stays out of
+the sitemap, so a search engine never sees it until a person has checked it ([ADR-0022](adr/0022-unverified-publish-tier.md)).
+
+Read the page against the primary source it cites, confirm every fact, then — if you are not its sole author
+— record your sign-off:
+
+```bash
+pnpm wefik verify reference/languages/go/stdlib/bytes/clone --by your-handle
+```
+
+That flips `confidence` to `verified`, writes you into `verified_by` and today into `last_verified`, and makes
+the page indexable on the next build. Commit the one-line frontmatter change in a PR. Verify only facts you
+actually checked: a signed-off page is one a reader — and now a search engine — is told to trust.
+
 ## What you can expect
 
 | | |

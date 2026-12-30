@@ -6,7 +6,7 @@
  */
 import Cell from '@/components/page/Cell.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { corpus, coverage, coverageEntities, trail } from '@/lib/data.ts';
+import { corpus, coverage, coverageEntities, indexable, trail, visiblePages } from '@/lib/data.ts';
 
 const c = corpus();
 const universeKeys = [...c.vocab.universes.keys()];
@@ -29,6 +29,13 @@ const done = domains.reduce((sum, d) => sum + d.done, 0);
 const total = domains.reduce((sum, d) => sum + d.total, 0);
 const declaredDomains = domains.filter((d) => d.declared).length;
 const pct = total ? Math.round((done / total) * 100) : 0;
+
+// Verification coverage: of the published content pages, how many a person has verified (indexable, ADR-0022).
+const CONTENT_TYPES = new Set(['reference', 'concept', 'guide', 'recipe', 'cheatsheet', 'tutorial']);
+const publishedContent = visiblePages().filter((page) => CONTENT_TYPES.has(page.data.type));
+const verifiedPages = publishedContent.filter((page) => indexable(page.data)).length;
+const unverifiedPages = publishedContent.length - verifiedPages;
+const vpct = publishedContent.length ? Math.round((verifiedPages / publishedContent.length) * 100) : 0;
 ---
 
 <BaseLayout title="Coverage" description="What WEFIK Dev Docs has documented, against what exists — real denominators and honest gaps." url="/coverage/">
@@ -39,6 +46,11 @@ const pct = total ? Math.round((done / total) * 100) : 0;
     <p class="cov-hero">
       <b>{done}</b> of <b>{total}</b> declared entities documented<span class="cov-pct"> · {pct}%</span>, across {declaredDomains} of {domains.length} domains.
       The rest is not hidden: it is either not yet declared, or declared and not yet written.
+    </p>
+
+    <p class="cov-hero">
+      <b>{verifiedPages}</b> of <b>{publishedContent.length}</b> published pages verified by a person<span class="cov-pct"> · {vpct}%</span> and indexable.
+      The other <b>{unverifiedPages}</b> are machine-extracted and wait for a volunteer — <a href="/verify/">how to verify a page</a>.
     </p>
 
     {
