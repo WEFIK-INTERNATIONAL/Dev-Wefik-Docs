@@ -15,6 +15,14 @@ let cached: Corpus | undefined;
 export const corpus = (): Corpus => (import.meta.env?.DEV ? loadCorpus() : (cached ??= loadCorpus()));
 
 export const isVisible = (page: Pick<Page, 'data'>) => PREVIEW || isPublic(page.data.status);
+/**
+ * Whether a content page may be indexed by search engines. Only a human-verified page qualifies: machine-
+ * extracted pages publish as `confidence: unverified` and stay noindex until a volunteer verifies them, so that
+ * a wrong extracted page cannot drag the whole domain's ranking down before anyone has checked it. Flipping a
+ * page to `confidence: verified` (via `wefik verify`) makes it indexable. Archived pages are never indexed.
+ */
+export const indexable = (data: Pick<Page['data'], 'status' | 'confidence'>) =>
+  isPublic(data.status) && data.status !== 'archived' && data.confidence === 'verified';
 export const visiblePages = () => corpus().pages.filter(isVisible);
 /** The visible pages this build renders. Fewer than all of them when it builds only part of the site. */
 export const builtPages = () => visiblePages().filter((page) => inBuild(page.data.domain));

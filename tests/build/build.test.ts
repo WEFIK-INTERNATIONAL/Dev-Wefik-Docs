@@ -102,7 +102,11 @@ test('builds', { concurrency: 4 }, async (t) => {
       assert.match(read(`${URL}.md`), /^last_verified: "2026-12-23"$/m);
       assert.match(read(`${URL}.md`), /^confidence: verified$/m);
       assert.match(read('sitemap.xml'), new RegExp(`${URL}/</loc><lastmod>2026-12-23`));
-      assert.equal(searchable(), PUBLISHED + 1); // reduce joins the already-published corpus
+      // A published-but-unverified sibling is the opposite: noindex in its own <head>, and kept out of the
+      // sitemap, so a search engine never sees a page no human has verified (the unverified publish tier).
+      assert.match(read('languages/go/stdlib/bytes/clone/index.html'), /<meta name="robots" content="noindex"/);
+      assert.doesNotMatch(read('sitemap.xml'), /go\/stdlib\/bytes\/clone/);
+      assert.equal(searchable(), PUBLISHED + 1); // reduce joins the already-published corpus (on-site search is not gated by verification)
       assert.equal(read('languages/javascript/builtins/array/sum-an-array/index.html'), '');
       assert.doesNotMatch(read('sitemap.xml') + read('_headers') + read('languages/javascript/builtins/array/index.html'), /sum-an-array/);
     }),
