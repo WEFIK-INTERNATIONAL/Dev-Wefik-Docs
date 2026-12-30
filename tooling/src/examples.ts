@@ -14,7 +14,7 @@ import { fileBeside, type Corpus, type Page } from './lib/corpus.ts';
 import type { Finding } from './validate/rules.ts';
 
 interface Language {
-  runtime: 'node' | 'python' | 'bash' | 'json';
+  runtime: 'node' | 'python' | 'bash' | 'json' | 'go';
   extension: string;
 }
 const LANGUAGES: Record<string, Language> = {
@@ -25,6 +25,7 @@ const LANGUAGES: Record<string, Language> = {
   bash: { runtime: 'bash', extension: 'sh' },
   sh: { runtime: 'bash', extension: 'sh' },
   json: { runtime: 'json', extension: 'json' },
+  go: { runtime: 'go', extension: 'go' },
 };
 const PARSE: Record<string, string[]> = {
   node: ['--check'],
@@ -45,6 +46,14 @@ const matches = (actual: string | undefined, wanted: string) =>
 function findRunner(runtime: string, version: string): Runner | undefined {
   const key = `${runtime}@${version}`;
   if (runners.has(key)) return runners.get(key);
+  if (runtime === 'go') {
+    // `go` reports its version through the `version` subcommand, not `--version`, and runs a lone file with
+    // `go run <file>` (no module needed). The toolchain is local; there is no Docker image fallback for Go.
+    const actual = /(\d+(?:\.\d+)+)/.exec(spawnSync('go', ['version'], { encoding: 'utf8', timeout: 5000 }).stdout ?? '')?.[1];
+    const runner: Runner | undefined = matches(actual, version) ? (_dir, args) => ({ command: 'go', args: ['run', ...args] }) : undefined;
+    runners.set(key, runner);
+    return runner;
+  }
   const candidates = {
     node: ['node', ...globSync(`${process.env.NVM_DIR ?? join(homedir(), '.nvm')}/versions/node/v${version || '*'}*/bin/node`)],
     python: [`python${version}`, 'python3'],
@@ -132,9 +141,17 @@ function verifyOne(corpus: Corpus, page: Page, code: Code, summary: ExampleSumma
       if (!path) return fail(`requires "${name}", which is not a file next to the page`);
       copyFileSync(path, join(dir, name));
     }
-    const { command, args } = runner(dir, mode === 'parse' ? [...PARSE[language.runtime]!, file] : [file]);
-    // Samples get no environment beyond PATH, so CI secrets never reach them.
-    const result = spawnSync(command, args, { cwd: dir, encoding: 'utf8', timeout: TIMEOUT, env: { PATH: process.env.PATH } });
+    const { command, args } = runner(dir, mode === 'parse' ? [...(PARSE[language.runtime] ?? []), file] : [file]);
+    // Samples get no environment beyond PATH, so CI secrets never reach them. Go is the one exception: the
+    // toolchain refuses to build without a cache, so it gets a GOCACHE/GOPATH inside the throwaway sample dir
+    // (still just paths — no host environment, so no secrets reach the sample either).
+    const env: Record<string, string> = { PATH: process.env.PATH ?? '' };
+    if (language.runtime === 'go') {
+      env.GOCACHE = join(dir, '.gocache');
+      env.GOPATH = join(dir, '.gopath');
+      env.GOFLAGS = '-mod=mod';
+    }
+    const result = spawnSync(command, args, { cwd: dir, encoding: 'utf8', timeout: TIMEOUT, env });
     const last = (result.stderr ?? '').trim().split('\n').filter((l) => /\w/.test(l));
     if (result.error || result.status !== 0) {
       return fail(`${mode === 'parse' ? 'does not parse' : `exited ${result.status ?? 'on timeout'}`}: ${last.find((l) => /Error/.test(l)) ?? last.at(-1) ?? result.error?.message ?? ''}`);

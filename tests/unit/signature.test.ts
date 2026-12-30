@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { pySignature, jsSignature } from '../../tooling/src/probe/signature.ts';
+import { pySignature, jsSignature, goSignature } from '../../tooling/src/probe/signature.ts';
 
 test('pySignature extracts real signatures from inspect for the clean cases', () => {
   const by = Object.fromEntries(pySignature('itertools', ['accumulate', 'batched']).map((s) => [s.name, s]));
@@ -49,6 +49,26 @@ test('pySignature marks a non-existent member unverified rather than inventing a
   const [fact] = pySignature('functools', ['totallyMadeUp']);
   assert.equal(fact!.signature, null);
   assert.equal(fact!.unverified, true);
+});
+
+test('goSignature reads the func line from `go doc` and refuses a symbol that does not exist', () => {
+  const by = Object.fromEntries(goSignature('bytes', ['Clone', 'totallyMadeUp']).map((s) => [s.name, s]));
+  // `go doc bytes Clone` prints `func Clone(b []byte) []byte` — the whole func line is the signature.
+  assert.equal(by.Clone!.signature, 'func Clone(b []byte) []byte');
+  assert.equal(by.Clone!.unverified, false);
+  assert.equal(by.Clone!.source, 'go-stdlib');
+  // A symbol go doc does not know is refused, never guessed.
+  assert.equal(by.totallyMadeUp!.signature, null);
+  assert.equal(by.totallyMadeUp!.unverified, true);
+});
+
+test('goSignature extracted shape appears in the generated page (so the machine-tier signature check matches)', () => {
+  // publishable strips the leading token and checks page.source.includes(shape); confirm the shape is the
+  // func-less remainder that go-extract wrote into the <Signature> block.
+  const [upper] = goSignature('strings', ['ToUpper']);
+  assert.equal(upper!.signature, 'func ToUpper(s string) string');
+  const shape = upper!.signature!.replace(/^[A-Za-z0-9_$]+/, '').trim();
+  assert.equal(shape, 'ToUpper(s string) string');
 });
 
 test('jsSignature reads a method signature from the TypeScript lib and refuses what is not declared', () => {

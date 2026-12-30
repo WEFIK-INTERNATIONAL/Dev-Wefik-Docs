@@ -195,17 +195,38 @@ export function jsSignatures(className: string, name: string): string[] {
   return interfacesFor(className, name).flatMap((iface) => libIndex!.get(iface)?.get(member) ?? []);
 }
 
+const GO_FUNC_RE = /^func\s+([A-Za-z0-9_]+)\s*\(/;
+
+/** Go signatures from `go doc <pkg> <name>`: the whole `func …` line, verbatim from the toolchain (Mode A,
+ * never recall); null (unverified) for a symbol go doc does not know. The 152 Go stdlib entities are all plain
+ * functions, so one `go doc` per name reads the full signature on one line. */
+export function goSignature(pkg: string, names: string[]): SignatureFact[] {
+  return names.map((name) => {
+    const result = spawnSync('go', ['doc', pkg, name], { encoding: 'utf8', timeout: 20_000 });
+    let signature: string | null = null;
+    if (result.status === 0 && result.stdout) {
+      for (const raw of result.stdout.split('\n')) {
+        const line = raw.trim();
+        const m = GO_FUNC_RE.exec(line);
+        if (m && m[1] === name) { signature = line; break; }
+      }
+    }
+    return { name, signature, signatures: signature ? [signature] : [], unverified: signature === null, source: signature ? 'go-stdlib' : null };
+  });
+}
+
 export interface SignatureUniverse {
   topic: string;
   entities: { name: string; kind?: string }[];
 }
 
 /** Extract every entity's signature from the right source for the universe's language. */
-export function signaturesForUniverse(universe: SignatureUniverse): { facts: SignatureFact[]; language: 'js' | 'python' | 'other' } {
+export function signaturesForUniverse(universe: SignatureUniverse): { facts: SignatureFact[]; language: 'js' | 'python' | 'go' | 'other' } {
   const names = universe.entities.map((e) => e.name);
   const parts = universe.topic.split('/');
   const last = parts[parts.length - 1]!;
   if (parts[0] === 'languages' && parts[1] === 'python') return { facts: pySignature(last, names), language: 'python' };
+  if (parts[0] === 'languages' && parts[1] === 'go') return { facts: goSignature(last, names), language: 'go' };
   if (parts[0] === 'languages' && parts[1] === 'javascript') {
     const className = universe.entities.find((e) => e.kind === 'class' || e.kind === 'namespace')?.name ?? jsClassName(last);
     return { facts: jsSignature(className, names), language: 'js' };

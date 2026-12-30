@@ -12,10 +12,12 @@ entities:
 tags: []
 difficulty: working
 lifecycle: current
-status: draft
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-29"
+verified_against:
+  - "go-stdlib@1.26.8"
+  - "go@1.26"
+verified_by: "wefik-machine-tier"
 confidence: unverified
 sources:
   - type: source-code
@@ -39,7 +41,7 @@ authoring:
   drafted: "2026-12-29"
 ---
 
-import { Signature, Params, Returns, Compat } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
 `bytes.IndexAny` — signature and since version are imported from the Go standard library source; description is pending verification by a person.
 
@@ -65,6 +67,27 @@ import { Signature, Params, Returns, Compat } from '@/components';
 <Returns type="int">
 Pending verification.
 </Returns>
+
+## Examples
+
+<Example verify="run" target="go@1.26" title="Run bytes.IndexAny">
+```go
+package main
+
+import (
+	"fmt"
+	"bytes"
+)
+
+func main() {
+	fmt.Println(bytes.IndexAny([]byte("Hello, World"), "o"))
+}
+```
+
+```
+4
+```
+</Example>
 
 ## Compatibility
 
