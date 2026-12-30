@@ -191,5 +191,4 @@ export const t = {
   footerLicence: 'Text under CC BY-SA 4.0. Code samples and compatibility data under CC0 1.0.',
   attribution: 'Attribution',
   accessibility: 'Accessibility',
-  sourceCode: 'Source',
 } as const;

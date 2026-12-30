@@ -2,7 +2,7 @@
 import { t } from '@/i18n/en.ts';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { corpus } from '@/lib/data.ts';
-import { REPO } from '@/lib/site.ts';
+import { mailto } from '@/lib/site.ts';
 ---
 
 <BaseLayout title={t.notFoundTitle} description={t.notFoundBody} url="/404.html" noindex>
@@ -16,7 +16,7 @@ import { REPO } from '@/lib/site.ts';
     </form>
     <h2>{t.domains}</h2>
     <ul>{[...corpus().vocab.domains.values()].map((domain) => <li><a href={`/${domain.id}/`}>{domain.name}</a></li>)}</ul>
-    <p><a href={`${REPO}/issues/new?template=correction.yml`}>{t.reportBroken}</a></p>
+    <p><a href={mailto('Broken link on dev.wefik.in')}>{t.reportBroken}</a></p>
   </main>
 </BaseLayout>
 <script>

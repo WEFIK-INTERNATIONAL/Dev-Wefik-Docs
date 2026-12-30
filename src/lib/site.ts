@@ -1,7 +1,9 @@
 export const SITE = 'https://dev.wefik.in';
 /** The organisation that publishes the site. */
 export const WEFIK = 'https://www.wefik.in/';
-export const REPO = 'https://github.com/WEFIK-INTERNATIONAL/Dev-Wefik-Docs';
+/** Opens an email to the team: how readers report errors and ask for pages. */
+export const mailto = (subject: string, body = '') =>
+  `mailto:info@wefik.in?subject=${encodeURIComponent(subject)}${body && `&body=${encodeURIComponent(body)}`}`;
 
 /**
  * Preview builds include drafts and pages in review, and ask not to be indexed. Production is the
