@@ -167,3 +167,18 @@ export function unpublishText(text: string): string {
     .replace(/^verified_against:(?:\n {2}- "[^"]*")+\s*$/m, 'verified_against: []')
     .replace(/^verified_by:\s*"[^"]*"\s*$/m, 'verified_by: null');
 }
+
+/**
+ * A person signs off a published, machine-extracted page: `confidence: unverified` -> `verified`, the machine
+ * attestation (verified_by, last_verified) replaced by the person's own handle and the day they checked it.
+ * This, and only this, makes a page indexable (ADR-0022; `indexable()` in src/lib/data.ts). Facts are never
+ * rewritten — verification is a person vouching for prose that already re-derives, not a re-extraction.
+ * Returns the text unchanged unless it is a published page whose confidence is `unverified`.
+ */
+export function verifyText(text: string, by: string, on: string): string {
+  if (!/^status:\s*published\s*$/m.test(text) || !/^confidence:\s*unverified\s*$/m.test(text)) return text;
+  return text
+    .replace(/^confidence:\s*unverified\s*$/m, 'confidence: verified')
+    .replace(/^last_verified:\s*(?:"[^"]*"|null)\s*$/m, `last_verified: "${on}"`)
+    .replace(/^verified_by:\s*(?:"[^"]*"|null)\s*$/m, `verified_by: "${by}"`);
+}

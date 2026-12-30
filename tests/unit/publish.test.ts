@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { emptySiteGate, planPublish, publishText, unpublishText, exampleTargets, sourceVersions, coverRequiredTargets } from '../../tooling/src/publish.ts';
+import { emptySiteGate, planPublish, publishText, unpublishText, verifyText, exampleTargets, sourceVersions, coverRequiredTargets } from '../../tooling/src/publish.ts';
 import type { Source } from '../../tooling/src/lib/vocab.ts';
 
 const page = (type: string, status: string) => ({ data: { type, status } });
@@ -99,6 +99,25 @@ test('publishText flips to published and records the attestation, leaving confid
 
 test('unpublishText reverses publishText exactly (reversible)', () => {
   assert.equal(unpublishText(publishText(draftPage, at)), draftPage);
+});
+
+const published = publishText(draftPage, at); // published, but confidence is still unverified (machine tier)
+
+test('verifyText flips a published page to verified, stamping the person and the day they checked it', () => {
+  const out = verifyText(published, 'alice', '2026-12-30');
+  assert.match(out, /^confidence: verified$/m); // the one change that makes a page indexable (ADR-0022)
+  assert.match(out, /^verified_by: "alice"$/m); // the machine attestation is replaced by the person's handle
+  assert.match(out, /^last_verified: "2026-12-30"$/m);
+  assert.match(out, /^status: published$/m); // still published
+});
+
+test('verifyText does nothing to a draft — only a published page can be verified', () => {
+  assert.equal(verifyText(draftPage, 'alice', '2026-12-30'), draftPage);
+});
+
+test('verifyText does nothing to an already-verified page (no silent re-stamp by a second person)', () => {
+  const once = verifyText(published, 'alice', '2026-12-30');
+  assert.equal(verifyText(once, 'bob', '2027-01-01'), once);
 });
 
 test('publishText never re-stamps a page that is already published', () => {

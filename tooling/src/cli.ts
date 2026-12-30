@@ -32,6 +32,7 @@ const HELP = `Usage: wefik <command>
   publishable                      dry run: pages whose facts re-derive (ADR-0016 machine tier)
   published                        gate: a production build must have >=1 published content page
   publish [--write] [--undo]       move machine-ready, licence-cleared pages draft -> published
+  verify <page-id> --by <handle>   a person signs off a page: confidence -> verified, indexable (ADR-0022)
   budget                           payload budgets and file count on dist/
   assemble <directory>...          join builds of parts of the site into dist/
   grade [--explain] [page-id]      quality grade, and what each page still needs
@@ -50,6 +51,7 @@ const { values: flags, positionals } = parseArgs({
     mode: { type: 'string' },
     domain: { type: 'string' },
     handle: { type: 'string' },
+    by: { type: 'string' },
     port: { type: 'string' },
     check: { type: 'boolean' },
     data: { type: 'string' },
@@ -149,6 +151,28 @@ async function main(): Promise<number> {
       const { ran, parsed, excused, unchecked, found } = verifyExamples(loadCorpus(root), { path, mode: flags.mode });
       const other = Object.entries(unchecked).map(([lang, n]) => `${n} ${lang}`).join(', ');
       return report(found, `${ran} ran, ${parsed} parsed, ${excused} marked not verifiable with a reason${other ? `. No parser for: ${other}` : ''}`);
+    }
+    case 'verify': {
+      // A person signs off one published page: confidence unverified -> verified, which is the one thing
+      // that makes it indexable (ADR-0022). This never touches licence_verified (the owner's gate) or facts.
+      const corpus = loadCorpus(root);
+      const abs = (f: string) => (existsSync(f) ? f : join(root, f));
+      const id = rest[0];
+      const by = flags.by ?? flags.handle;
+      if (!id) throw new ConfigError('Usage: wefik verify <page-id> --by <handle>');
+      if (!by) throw new ConfigError('wefik verify needs --by <handle>: the handle of the person vouching for this page');
+      const page = corpus.pages.find((p) => p.data.id === id);
+      if (!page) throw new ConfigError(`No page has id ${id}`);
+      if (!isPublic(page.data.status)) throw new ConfigError(`${id} is not published, so there is nothing to verify (only a published page can be).`);
+      if (page.data.confidence === 'verified') { console.log(`${id} is already verified.`); return 0; }
+      const { verifyText } = await import('./publish.ts');
+      const on = new Date().toISOString().slice(0, 10);
+      const text = readFileSync(abs(page.file), 'utf8');
+      const out = verifyText(text, by, on);
+      if (out === text) throw new ConfigError(`${id}: expected a published, unverified page to verify.`);
+      writeFileSync(abs(page.file), out);
+      console.log(`Verified ${id} as ${by} on ${on}. It is now indexable (ADR-0022); rebuild to publish the change.`);
+      return 0;
     }
     case 'compat': {
       const { runImport } = await import('./compat/import-pages.ts');
