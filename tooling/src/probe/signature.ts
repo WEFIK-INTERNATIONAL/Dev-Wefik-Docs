@@ -16,12 +16,88 @@ export interface SignatureFact {
   name: string;
   /** The parameter list (Python) or the declared member text (JS), verbatim from the source; null when unread. */
   signature: string | null;
+  /** Every form: one entry normally, more for a builtin documented in several call shapes (itertools.islice).
+   * `signature` is the first; empty when the source declares none. */
+  signatures: string[];
   unverified: boolean;
   source: string | null;
 }
 
+// inspect.signature is the primary source. Many C builtins (reduce, islice, deque, …) have no Argument
+// Clinic metadata inspect will accept, yet CPython still carries the real signature in __text_signature__
+// or in the first __doc__ line(s). Both are read from the running interpreter — imported facts, not recall.
+// A non-callable (a sentinel, a constant) and a callable with neither source return no form, never a guess.
 const PY_SIG = `
-import os, json, inspect, importlib
+import os, json, inspect, importlib, re
+
+def _normalize(sig):
+    # A raw "(...)" param list — clinic ($self/$module), bracket-optional, or with <unrepresentable> — to the
+    # grammar parsePyParams reads: drop the clinic self param and the / and * markers, turn an optional
+    # (bracketed, or no explicit default) into name=..., keep an explicit default verbatim.
+    s = sig.strip()
+    if s.startswith('(') and s.endswith(')'):
+        s = s[1:-1]
+    s = s.replace('<unrepresentable>', '...')
+    params = []
+    buf = {'t': ''}
+    state = {'depth': 0, 'bracket': 0}
+    def flush(opt):
+        t = buf['t'].strip()
+        buf['t'] = ''
+        if not t or t in ('/', '*', '...', '[...]') or t.startswith('$'):
+            return
+        params.append((t, opt))
+    for ch in s:
+        if ch == '[':
+            flush(state['bracket'] > 0)
+            state['bracket'] += 1
+        elif ch == ']':
+            flush(True)
+            state['bracket'] = max(0, state['bracket'] - 1)
+        elif ch in '(<':
+            state['depth'] += 1
+            buf['t'] += ch
+        elif ch in ')>':
+            state['depth'] -= 1
+            buf['t'] += ch
+        elif ch == ',' and state['depth'] == 0:
+            flush(state['bracket'] > 0)
+        else:
+            buf['t'] += ch
+    flush(state['bracket'] > 0)
+    out = []
+    for text, opt in params:
+        out.append(text if '=' in text else (text + '=...' if opt else text))
+    return '(' + ', '.join(out) + ')'
+
+def _paren(line):
+    i = line.find('(')
+    if i < 0:
+        return ''
+    depth = 0
+    for j in range(i, len(line)):
+        if line[j] == '(':
+            depth += 1
+        elif line[j] == ')':
+            depth -= 1
+            if depth == 0:
+                return line[i:j + 1]
+    return line[i:]
+
+def _forms(obj, lastname):
+    ts = getattr(obj, '__text_signature__', None)
+    if ts:
+        return [_normalize(ts)]
+    if callable(obj):
+        forms = []
+        for line in (getattr(obj, '__doc__', '') or '').splitlines():
+            if re.match(r'^\\s*' + re.escape(lastname) + r'\\s*\\(', line):
+                forms.append(_normalize(_paren(line)))
+            else:
+                break
+        return forms
+    return []
+
 mod = importlib.import_module(os.environ['WEFIK_SIG_MODULE'])
 names = json.loads(os.environ['WEFIK_SIG_NAMES'])
 out = []
@@ -34,13 +110,13 @@ for name in names:
         else:
             ok = False
             break
-    sig = None
+    sigs = []
     if ok:
         try:
-            sig = str(inspect.signature(obj))
+            sigs = [str(inspect.signature(obj))]
         except (ValueError, TypeError):
-            sig = None
-    out.append({'name': name, 'signature': sig})
+            sigs = _forms(obj, name.split('.')[-1])
+    out.append({'name': name, 'signatures': sigs})
 print(json.dumps(out))
 `;
 
@@ -50,8 +126,12 @@ export function pySignature(module: string, names: string[]): SignatureFact[] {
   for (const command of ['python3.14', 'python3']) {
     const result = spawnSync(command, ['-I', '-c', PY_SIG], { encoding: 'utf8', timeout: 20_000, env });
     if (result.status === 0 && result.stdout) {
-      const raw = JSON.parse(result.stdout) as { name: string; signature: string | null }[];
-      return raw.map((r) => ({ name: r.name, signature: r.signature, unverified: r.signature === null, source: r.signature === null ? null : 'cpython' }));
+      const raw = JSON.parse(result.stdout) as { name: string; signatures: string[] }[];
+      return raw.map((r) => {
+        const signatures = r.signatures ?? [];
+        const signature = signatures[0] ?? null;
+        return { name: r.name, signature, signatures, unverified: signatures.length === 0, source: signatures.length ? 'cpython' : null };
+      });
     }
   }
   throw new Error(`no CPython runtime could read signatures for ${module}`);
@@ -103,7 +183,7 @@ export function jsSignature(className: string, names: string[]): SignatureFact[]
   return names.map((name) => {
     const member = memberNameOf(name);
     const decl = member ? interfacesFor(className, name).flatMap((iface) => libIndex!.get(iface)?.get(member) ?? [])[0] : undefined;
-    return { name, signature: decl ?? null, unverified: !decl, source: decl ? 'typescript-lib' : null };
+    return { name, signature: decl ?? null, signatures: decl ? [decl] : [], unverified: !decl, source: decl ? 'typescript-lib' : null };
   });
 }
 

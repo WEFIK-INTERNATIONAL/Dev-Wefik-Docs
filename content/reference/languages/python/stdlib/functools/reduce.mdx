@@ -1,44 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║                                                                     ║
-# ║  Written from knowledge of the library, not from a verification     ║
-# ║  pass against it. Every claim and every compat row is provisional   ║
-# ║  until a human checks it.                                           ║
-# ║                                                                     ║
-# ║  Before this page may be published, a human verifier who is not the ║
-# ║  author must open CPython Doc/library/functools.rst (reduce), check ║
-# ║  every claim below, confirm each compat row, and set last_verified, ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ║  See docs/06-governance/02-quality-bar.                             ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/functools/reduce"
 type: reference
 title: "functools.reduce"
-summary: >
-  Applies a two-argument function across an iterable from left to right,
-  carrying the result forward, and returns the single final value.
+summary: "`functools.reduce` — signature and compatibility are imported from source; a verified description is pending."
 slug: "reduce"
-
 domain: languages
 topic: "python/stdlib/functools"
 entities:
   - "languages/python/stdlib/functools#reduce"
-tags:
-  - "paradigm:functional"
-  - "task:aggregation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.12"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -50,74 +30,56 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/functools.rst"
     pinned_ref: "v3.14.0, Doc/library/functools.rst, functools.reduce"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/functools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/functools#partial"
-  - relation: equivalent_in
-    target: "languages/javascript/builtins/array#prototype.reduce"
-    note: "JavaScript's Array.prototype.reduce is a method; Python's is a function you import."
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`functools.reduce` applies a function of two arguments to the items of an iterable, from left to right,
-so as to reduce the iterable to a single value. Each call takes the result so far and the next item, and
-its return value is carried into the next call.
+It takes 3 parameters: `function`, `iterable`, `initial` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`reduce(function, iterable)
-reduce(function, iterable, initializer)`}
+{`functools.reduce(function, iterable, initial=...)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: function
-    type: "callable(accumulator, item)"
+    type: "unverified"
     required: true
-    description: Called with the running result and the next item; its return value becomes the next running result.
+    description: Pending verification.
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The values to fold over, taken in order.
-  - name: initializer
-    type: any
+    description: Pending verification.
+  - name: initial
+    type: "unverified"
     required: false
-    description: >
-      The starting value. When given, it is placed before the items and is the result for an empty
-      iterable. When omitted, the first item is the starting value and reduction begins with the second.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="any">
-The single accumulated value after the last item. With an initializer and an empty iterable, the
-initializer is returned.
+<Returns type="unverified">
+Pending verification.
 </Returns>
-
-## Errors
-
-<Errors>
-  - condition: The iterable is empty and no initializer is given
-    throws: TypeError
-</Errors>
 
 ## Examples
 
@@ -144,25 +106,6 @@ print(reduce(lambda a, b: a * b, [], 1))
 1
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Prefer a named builtin when one exists">
-A specific builtin is clearer and often faster than `reduce`: use `sum()` to add, `math.prod()` to
-multiply, `any()` / `all()` for booleans, and `"".join()` for strings. Reach for `reduce` when the
-combining step is genuinely custom.
-</Caveat>
-
-<Caveat title="Guard the empty case">
-Calling `reduce` on a possibly-empty iterable without an `initializer` raises `TypeError`. Pass an
-`initializer` — which also fixes the starting value — whenever the iterable can be empty.
-</Caveat>
-
-<Performance>
-`reduce` makes one pass and calls `function` once per item, so it is O(n) in the number of items. Building
-a new object inside `function` each step — for example `acc + [x]` on a list — makes it O(n²) in
-allocation; mutate an accumulator or use a comprehension instead.
-</Performance>
 
 ## Compatibility
 

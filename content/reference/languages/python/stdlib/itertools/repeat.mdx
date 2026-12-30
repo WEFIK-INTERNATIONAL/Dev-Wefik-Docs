@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (repeat), check every claim and compat row, and set last_verified, ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/repeat"
 type: reference
 title: "itertools.repeat"
-summary: >
-  Returns an iterator that yields the same value over and over — endlessly, or a fixed number of times
-  when given a count.
+summary: "`itertools.repeat` — signature and compatibility are imported from source; a verified description is pending."
 slug: "repeat"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#repeat"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,58 +30,51 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.repeat"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/itertools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#count"
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#cycle"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.repeat` returns an iterator that yields the same object again and again. With a `times`
-argument it stops after that many values; without one it is infinite. Its common use is to supply a
-constant argument to `map` or `zip`.
+It takes 2 parameters: `object`, `times` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`repeat(object)
-repeat(object, times)`}
+{`itertools.repeat(object, times=...)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: object
-    type: any
+    type: "unverified"
     required: true
-    description: The value yielded each time. The same object is returned, not a copy.
+    description: Pending verification.
   - name: times
-    type: int
+    type: "unverified"
     required: false
-    description: How many times to yield it. Omitted, the iterator is infinite.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator yielding `object`, either `times` times or endlessly.
+<Returns type="unverified">
+Pending verification.
 </Returns>
 
 ## Examples
@@ -122,21 +102,6 @@ print(list(map(pow, range(4), repeat(2))))
 [0, 1, 4, 9]
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Without times it is infinite">
-`repeat(x)` never stops. Give a `times` count, or bound it, when the result is collected into a list.
-</Caveat>
-
-<Caveat title="It yields the same object">
-Every value is the identical object, not a copy. Repeating a mutable object (`repeat([], 3)`) yields three
-references to one list.
-</Caveat>
-
-<Performance>
-`repeat` is O(1) per value and constant memory; it holds one reference to the object.
-</Performance>
 
 ## Compatibility
 

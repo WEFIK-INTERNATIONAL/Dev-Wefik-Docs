@@ -7,14 +7,42 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pySignature, jsSignature } from '../../tooling/src/probe/signature.ts';
 
-test('pySignature extracts real signatures and refuses C builtins instead of guessing', () => {
-  const by = Object.fromEntries(pySignature('itertools', ['accumulate', 'batched', 'islice']).map((s) => [s.name, s]));
+test('pySignature extracts real signatures from inspect for the clean cases', () => {
+  const by = Object.fromEntries(pySignature('itertools', ['accumulate', 'batched']).map((s) => [s.name, s]));
   assert.equal(by.accumulate!.signature, '(iterable, func=None, *, initial=None)');
   assert.equal(by.accumulate!.unverified, false);
   assert.equal(by.batched!.signature, '(iterable, n, *, strict=False)');
-  // islice is a C builtin with no inspect metadata: refused, not invented.
-  assert.equal(by.islice!.signature, null);
-  assert.equal(by.islice!.unverified, true);
+});
+
+test('pySignature falls back to __text_signature__ and __doc__ for C builtins inspect cannot read', () => {
+  const fn = Object.fromEntries(pySignature('functools', ['reduce']).map((s) => [s.name, s]));
+  // reduce has an Argument Clinic text signature inspect rejects (unrepresentable default); the $module self
+  // param is dropped, the unrepresentable default is elided to `...`.
+  assert.equal(fn.reduce!.signature, '(function, iterable, initial=...)');
+  assert.equal(fn.reduce!.unverified, false);
+  assert.equal(fn.reduce!.source, 'cpython');
+
+  const it = Object.fromEntries(pySignature('itertools', ['repeat', 'islice']).map((s) => [s.name, s]));
+  // repeat's signature lives in the first __doc__ line, bracket-optional; `[,times]` becomes an optional param.
+  assert.equal(it.repeat!.signature, '(object, times=...)');
+  // islice documents TWO forms in __doc__; both are kept as overload forms (rendered + unioned downstream).
+  assert.deepEqual(it.islice!.signatures, ['(iterable, stop)', '(iterable, start, stop, step=...)']);
+  assert.equal(it.islice!.unverified, false);
+
+  const co = Object.fromEntries(pySignature('collections', ['deque', 'defaultdict', 'OrderedDict']).map((s) => [s.name, s]));
+  assert.equal(co.deque!.signature, '(iterable=..., maxlen=...)'); // bracket-optional text signature
+  assert.equal(co.defaultdict!.signature, '(default_factory=None)'); // the `/` marker and `[...]` extras are dropped
+  // OrderedDict is callable but carries no introspectable signature anywhere: refused, never invented.
+  assert.equal(co.OrderedDict!.signature, null);
+  assert.equal(co.OrderedDict!.unverified, true);
+});
+
+test('pySignature refuses non-callable constants rather than inventing a signature', () => {
+  const by = Object.fromEntries(pySignature('functools', ['Placeholder', 'WRAPPER_ASSIGNMENTS']).map((s) => [s.name, s]));
+  // A sentinel and a tuple constant are not signature entities — null, not a fabricated call shape.
+  assert.equal(by.Placeholder!.signature, null);
+  assert.equal(by.Placeholder!.unverified, true);
+  assert.equal(by.WRAPPER_ASSIGNMENTS!.signature, null);
 });
 
 test('pySignature marks a non-existent member unverified rather than inventing a signature', () => {

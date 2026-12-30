@@ -1,37 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║  A human verifier must open CPython Doc/library/itertools.rst       ║
-# ║  (islice), check every claim and compat row, and set last_verified, ║
-# ║  verified_against, verified_by and confidence.                      ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/itertools/islice"
 type: reference
 title: "itertools.islice"
-summary: >
-  Returns an iterator over a slice of another iterable — like sequence slicing, but for any iterable and
-  without building a list. Indices cannot be negative.
+summary: "`itertools.islice` — signature and compatibility are imported from source; a verified description is pending."
 slug: "islice"
-
 domain: languages
 topic: "python/stdlib/itertools"
 entities:
   - "languages/python/stdlib/itertools#islice"
-tags:
-  - "paradigm:functional"
-  - "task:transformation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -43,77 +30,61 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/itertools.rst"
     pinned_ref: "v3.14.0, Doc/library/itertools.rst, itertools.islice"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/itertools.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#chain"
-  - relation: see_also
-    target: "languages/python/stdlib/itertools#count"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`itertools.islice` returns an iterator over a portion of another iterable, chosen by start, stop, and
-step — the iterator equivalent of `seq[start:stop:step]`. It works on any iterable, including infinite
-ones, and produces its output lazily rather than building a list. The indices must be non-negative.
+It takes 4 parameters: `iterable`, `start` (optional), `stop`, `step` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`islice(iterable, stop)
-islice(iterable, start, stop)
-islice(iterable, start, stop, step)`}
+{`itertools.islice(iterable, stop)
+itertools.islice(iterable, start, stop, step=...)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: iterable
-    type: iterable
+    type: "unverified"
     required: true
-    description: The source to slice.
+    description: Pending verification.
   - name: start
-    type: int
+    type: "unverified"
     required: false
-    description: Index of the first element to yield. Defaults to 0.
+    description: Pending verification.
   - name: stop
-    type: int | None
+    type: "unverified"
     required: true
-    description: Index to stop before. `None` means run to the end of the iterable.
+    description: Pending verification.
   - name: step
-    type: int
+    type: "unverified"
     required: false
-    description: Take every `step`-th element. Defaults to 1.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="iterator">
-An iterator over the selected elements, produced lazily.
+<Returns type="unverified">
+Pending verification.
 </Returns>
-
-## Errors
-
-<Errors>
-  - condition: start or stop is negative
-    throws: ValueError
-  - condition: step is zero or negative (it must be a positive integer or None)
-    throws: ValueError
-</Errors>
 
 ## Examples
 
@@ -140,24 +111,6 @@ print(list(islice("ABCDEFG", 3)))
 ['A', 'B', 'C']
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="No negative indices">
-Unlike list slicing, `islice` rejects negative `start`, `stop`, or `step` with `ValueError`, because it
-cannot count from the end of an arbitrary iterable. To take the last n items, use
-`collections.deque(iterable, maxlen=n)`.
-</Caveat>
-
-<Caveat title="It consumes the source">
-`islice` advances the underlying iterator as it goes — up to `stop`. Elements it skips are consumed and
-gone; the source is partially drained after use.
-</Caveat>
-
-<Performance>
-`islice` advances the source up to `stop`, so it is O(stop) in elements consumed, with lazy output and
-constant overhead.
-</Performance>
 
 ## Compatibility
 

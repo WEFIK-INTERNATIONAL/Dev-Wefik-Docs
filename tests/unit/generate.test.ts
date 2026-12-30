@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseJsSignature, unionOverloads, parsePyParams, assembleReference, type GenSpec } from '../../tooling/src/generate.ts';
+import { parseJsSignature, unionOverloads, unionPyParams, parsePyParams, assembleReference, type GenSpec } from '../../tooling/src/generate.ts';
 import { loadCorpus, parsePage, type Corpus } from '../../tooling/src/lib/corpus.ts';
 import { checkPage } from '../../tooling/src/validate/rules.ts';
 
@@ -53,6 +53,17 @@ test('unionOverloads merges params across overloads: present-in-all stays requir
     { name: 'initialValue', optional: true }, // absent from the first overload → optional
   ]);
   assert.equal(returns, 'T'); // the first overload's return
+});
+
+test('unionPyParams unions a Python builtin documented in two forms (islice), taking order from the fuller form', () => {
+  // itertools.islice documents islice(iterable, stop) AND islice(iterable, start, stop[, step]).
+  const params = unionPyParams([parsePyParams('(iterable, stop)'), parsePyParams('(iterable, start, stop, step=...)')]);
+  assert.deepEqual(params.map((p) => ({ name: p.name, optional: p.optional })), [
+    { name: 'iterable', optional: false }, // in both forms, never optional
+    { name: 'start', optional: true }, // absent from the (iterable, stop) form → optional
+    { name: 'stop', optional: false }, // in both forms
+    { name: 'step', optional: true }, // present only in the fuller form, and optional there
+  ]);
 });
 
 test('assembleReference renders every overload signature and uses pre-computed params', () => {

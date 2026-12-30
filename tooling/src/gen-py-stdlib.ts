@@ -20,7 +20,7 @@
  */
 import { join } from 'node:path';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
-import { assembleReference, parsePyParams, type GenSpec } from './generate.ts';
+import { assembleReference, parsePyParams, unionPyParams, type GenSpec } from './generate.ts';
 import { pySignature } from './probe/signature.ts';
 import { loadCorpus } from './lib/corpus.ts';
 import type { CompatRow } from './compat/bcd.ts';
@@ -46,8 +46,12 @@ function run(): void {
   let wrote = 0, keptHand = 0, skipped = 0;
   for (const entity of universe.entities) {
     const name = entity.name;
-    const { signature } = pySignature(module, [name])[0]!;
-    if (!signature) { console.log(`  skip (no inspect signature): ${name}`); skipped++; continue; }
+    // inspect.signature for the clean cases; the __text_signature__/__doc__ fallback for C builtins it cannot
+    // read (reduce, islice, deque, repeat, defaultdict). A builtin documented in several forms (islice) carries
+    // more than one; a non-callable or a type with no introspectable signature (OrderedDict) carries none — skip.
+    const forms = pySignature(module, [name])[0]!.signatures;
+    if (!forms.length) { console.log(`  skip (no signature): ${name}`); skipped++; continue; }
+    const signature = forms[0]!;
     const existing = corpus.pages.find((p) => p.data.entities?.[0] === `languages/${topic}#${name}`);
     if (!existing) { console.log(`  skip (no existing page): ${name}`); skipped++; continue; }
     const text = readFileSync(join(repoRoot, existing.file), 'utf8');
@@ -61,8 +65,8 @@ function run(): void {
       entity: `languages/${topic}#${name}`,
       qualified: `${module}.${name}`,
       signature,
-      signatures: [signature],
-      params: parsePyParams(signature),
+      signatures: forms,
+      params: forms.length > 1 ? unionPyParams(forms.map(parsePyParams)) : parsePyParams(signature),
       returns: null, // CPython inspect carries no return annotation for these; leave it unverified
       compatTargets: (existing.data.compat?.targets ?? []) as CompatRow[],
       sources: ((existing.data.sources ?? []) as Src[]).map((s) => ({ type: s.type, id: s.id, url: s.url, pinned_ref: s.pinned_ref, accessed: s.accessed })),

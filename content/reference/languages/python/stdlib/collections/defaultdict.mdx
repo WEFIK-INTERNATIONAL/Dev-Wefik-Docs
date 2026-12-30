@@ -1,44 +1,24 @@
 ---
-# ╔════════════════════════════════════════════════════════════════════╗
-# ║  DRAFT — AI-AUTHORED, NOT YET VERIFIED, NOT PUBLISHABLE AS-IS       ║
-# ║                                                                     ║
-# ║  Written from knowledge of the library, not from a verification     ║
-# ║  pass against it. Every claim and every compat row is provisional   ║
-# ║  until a human checks it.                                           ║
-# ║                                                                     ║
-# ║  Before this page may be published, a human verifier who is not the ║
-# ║  author must open CPython Doc/library/collections.rst (defaultdict),║
-# ║  check every claim below, confirm each compat row, and set          ║
-# ║  last_verified, verified_against, verified_by and confidence.       ║
-# ║  See docs/06-governance/02-quality-bar.                             ║
-# ╚════════════════════════════════════════════════════════════════════╝
-
 schema_version: "1.0.0"
 id: "reference/languages/python/stdlib/collections/defaultdict"
 type: reference
 title: "collections.defaultdict"
-summary: >
-  A dict subclass that calls a factory function to supply a value for a missing
-  key instead of raising KeyError.
+summary: "`collections.defaultdict` — signature and compatibility are imported from source; a verified description is pending."
 slug: "defaultdict"
-
 domain: languages
 topic: "python/stdlib/collections"
 entities:
   - "languages/python/stdlib/collections#defaultdict"
-tags:
-  - "paradigm:oop"
-  - "task:aggregation"
+tags: []
 difficulty: working
-
 lifecycle: current
-status: draft
-
-last_verified: null
-verified_against: []
-verified_by: null
+status: published
+last_verified: "2026-12-30"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.12"
+verified_by: "wefik-machine-tier"
 confidence: unverified
-
 sources:
   - type: source-code
     id: "cpython"
@@ -50,71 +30,48 @@ sources:
     url: "https://github.com/python/cpython/blob/v3.14.0/Doc/library/collections.rst"
     pinned_ref: "v3.14.0, Doc/library/collections.rst, collections.defaultdict"
     accessed: "2026-12-28"
-
 compat:
   targets:
     - target: python
       since: "3.0"
-      source: "cpython"
       notes: "No versionadded directive in cpython v3.14.4 Doc/library/collections.rst; entity predates the Python 3 annotation convention."
-
-related:
-  - relation: see_also
-    target: "languages/python/stdlib/collections#Counter"
-    note: "Counter is a defaultdict-like count that starts missing keys at 0."
-  - relation: see_also
-    target: "languages/python/stdlib/collections#OrderedDict"
-
+      source: "cpython"
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
 contributors:
-  - handle: "wefik-planning"
+  - handle: "wefik-generator"
     role: author
-created: "2026-12-28"
-updated: "2026-12-28"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-28"
+  drafted: "2026-12-30"
 ---
 
-import { Signature, Params, Returns, Errors, Compat, Example, Caveat, Performance } from '@/components';
+import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-`collections.defaultdict` is a subclass of `dict` that supplies a value for a missing key automatically.
-When you read a key that is not present, it calls the factory function you gave it, stores the result
-under that key, and returns it — instead of raising `KeyError`. Everything else behaves like a normal
-dictionary.
+It takes 1 parameter: `default_factory` (optional). This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="python">
-{`defaultdict(default_factory=None)
-defaultdict(default_factory, mapping_or_iterable)`}
+{`collections.defaultdict(default_factory=None)`}
 </Signature>
 
 ## Parameters
 
 <Params>
   - name: default_factory
-    type: callable | None
+    type: "unverified"
     required: false
-    default: None
-    description: >
-      Called with no arguments to produce the value for a missing key. Common choices are `int` (for
-      counts, starting at 0), `list` and `set` (for grouping), and `dict` (for nesting). When it is
-      `None`, a missing key raises `KeyError` as in a normal dict.
+    description: Pending verification.
 </Params>
 
 ## Return value
 
-<Returns type="defaultdict">
-A `defaultdict` instance. It is a real `dict`, so it works with everything that accepts a dict; the only
-difference is what happens on a missing key.
+<Returns type="unverified">
+Pending verification.
 </Returns>
-
-## Errors
-
-<Errors>
-  - condition: A missing key is read while default_factory is None
-    throws: KeyError
-  - condition: default_factory is not callable and a missing key is read
-    throws: TypeError
-</Errors>
 
 ## Examples
 
@@ -149,24 +106,6 @@ print(dict(groups))
 {'x': ['Ada', 'Kay'], 'y': ['Grace']}
 ```
 </Example>
-
-## Caveats
-
-<Caveat title="Reading a missing key creates it">
-Any access of a missing key — including an incidental one like `d[k]` in a condition — calls the factory
-and *inserts* the key. If you want to check for a key without creating it, use `key in d` or `d.get(key)`,
-which never trigger the factory.
-</Caveat>
-
-<Caveat title="default_factory takes no arguments">
-The factory is called with no arguments, so it cannot see the key it is producing a value for. When the
-default needs the key, override `__missing__`, or use `dict.setdefault`, instead.
-</Caveat>
-
-<Performance>
-`defaultdict` has the same O(1) average lookup and insertion as `dict`. For counting specifically,
-`Counter` is as fast and reads more clearly; `defaultdict(int)` is the manual equivalent.
-</Performance>
 
 ## Compatibility
 

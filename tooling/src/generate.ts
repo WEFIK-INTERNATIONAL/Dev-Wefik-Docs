@@ -97,6 +97,31 @@ export function unionOverloads(signatures: string[]): { params: JsParam[]; retur
 }
 
 /**
+ * Union already-parsed Python overload forms (a C builtin documented in more than one call shape, e.g.
+ * itertools.islice). Same rule as unionOverloads — present in every form and never optional stays required,
+ * otherwise optional — but it takes pre-parsed params (Python forms are parsed by parsePyParams, not the JS
+ * grammar) and orders by the fullest form so the table reads in natural positional order.
+ */
+export function unionPyParams(forms: JsParam[][]): JsParam[] {
+  const order: string[] = [];
+  const longest = forms.reduce((a, b) => (b.length > a.length ? b : a), forms[0] ?? []);
+  for (const p of longest) if (!order.includes(p.name)) order.push(p.name);
+  for (const form of forms) for (const p of form) if (!order.includes(p.name)) order.push(p.name);
+  const byName = new Map<string, JsParam>();
+  const seen = new Map<string, number>();
+  for (const form of forms)
+    for (const p of form) {
+      if (!byName.has(p.name)) byName.set(p.name, { ...p });
+      seen.set(p.name, (seen.get(p.name) ?? 0) + 1);
+      if (p.optional) byName.get(p.name)!.optional = true;
+    }
+  return order.map((name) => {
+    const p = byName.get(name)!;
+    return { ...p, optional: p.optional || (seen.get(name) ?? 0) < forms.length };
+  });
+}
+
+/**
  * Parse a CPython `inspect.signature` string — "(a, b=1, /, *args, c, **kw)" — into documented params.
  * A default, or a `*`/`**` varargs prefix, makes a param optional; the `/` and bare `*` markers are dropped.
  * A type is taken from an annotation when present, else "unverified": CPython stdlib rarely annotates, and a
