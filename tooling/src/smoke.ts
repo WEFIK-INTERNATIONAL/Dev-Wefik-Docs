@@ -10,7 +10,10 @@ export async function smoke(corpus: Corpus, origin: string): Promise<{ checked: 
     checked++;
     let problem: string | undefined;
     try {
-      const response = await fetch(origin + path, { redirect: 'manual', headers: { 'user-agent': 'docs-smoke-test' }, signal: AbortSignal.timeout(15_000) });
+      // Follow redirects so a draft whose dotted slug trips the host's trailing-slash normalisation
+      // (e.g. /array/symbol.iterator/ -> /array/symbol.iterator -> 404) is judged by where it lands, not by
+      // the 308 on the way: a draft is a leak only if it actually SERVES content, not if it redirects to 404.
+      const response = await fetch(origin + path, { redirect: 'follow', headers: { 'user-agent': 'docs-smoke-test' }, signal: AbortSignal.timeout(15_000) });
       problem = test(response, await response.text());
     } catch (error) {
       problem = error instanceof Error ? error.message : String(error);
@@ -30,7 +33,9 @@ export async function smoke(corpus: Corpus, origin: string): Promise<{ checked: 
       continue;
     }
     await check(url, (r, body) => ok(r) ?? (body.includes('class="verification') ? undefined : 'shows no verification state'));
-    await check(`${url.slice(0, -1)}.md`, (r) => ok(r) ?? (r.headers.get('x-wefik-confidence') === data.confidence ? undefined : 'has no verification headers'));
+    // ADR-0018 moved the verification state out of a per-page HTTP header and into the .md's own frontmatter,
+    // so the header count no longer grows with the corpus. Check the served .md carries its confidence there.
+    await check(`${url.slice(0, -1)}.md`, (r, body) => ok(r) ?? (new RegExp(`^confidence: ${data.confidence}$`, 'm').test(body) ? undefined : 'the .md does not carry its confidence in frontmatter (ADR-0018)'));
   }
   return { checked, found };
 }
