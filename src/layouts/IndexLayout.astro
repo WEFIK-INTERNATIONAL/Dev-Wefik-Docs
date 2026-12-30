@@ -3,7 +3,7 @@
 import Breadcrumb from '@/components/page/Breadcrumb.astro';
 import TopicTree from '@/components/site/TopicTree.astro';
 import { t } from '@/i18n/en.ts';
-import { corpus, coverage, isBuiltCategory, pagesUnder, topicKey, trail, type Page } from '@/lib/data.ts';
+import { corpus, coverage, isBuiltCategory, navTree, pagesUnder, topicKey, trail, type Page } from '@/lib/data.ts';
 import { PREVIEW, mailto } from '@/lib/site.ts';
 import BaseLayout from './BaseLayout.astro';
 interface Props {
@@ -34,7 +34,7 @@ const byType = (pages: Page[]) => Object.keys(t.types).flatMap((type) => pages.f
     <div id="site-menu" class="menu" popover>
       <nav aria-label={t.topics}>
         <p class="menu-title"><a href={`/${id}/`} aria-current={path ? undefined : 'page'}>{domain.name}</a></p>
-        <TopicTree keys={domain.topics.map((child) => `${id}/${child}`)} url={url} />
+        <TopicTree entries={navTree(id, url)} />
       </nav>
     </div>
     <main id="content" tabindex="-1">

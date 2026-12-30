@@ -18,11 +18,15 @@ const linked = new Set(edges.map((edge) => edge.url));
 
 // Other pages about the same entities, whichever way they refer to them.
 const mine = new Set([...(page.data.entities ?? []), ...(page.data.covers ?? [])]);
-const also = visiblePages().filter(
-  (other) =>
-    other !== page && !linked.has(other.url) &&
-    [...(other.data.entities ?? []), ...(other.data.covers ?? []), ...(other.data.related ?? []).map((e) => e.target)].some((id) => mine.has(id)),
-);
+// Bounded: a widely-shared entity must not make this supplementary list grow with the corpus (the same
+// per-page scaling class as the topic nav). 24 is far more cross-references than a page meaningfully shows.
+const also = visiblePages()
+  .filter(
+    (other) =>
+      other !== page && !linked.has(other.url) &&
+      [...(other.data.entities ?? []), ...(other.data.covers ?? []), ...(other.data.related ?? []).map((e) => e.target)].some((id) => mine.has(id)),
+  )
+  .slice(0, 24);
 ---
 
 {(groups.size > 0 || also.length > 0) && (

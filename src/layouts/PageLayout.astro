@@ -12,7 +12,7 @@ import Toc from '@/components/page/Toc.astro';
 import VerificationBadge from '@/components/page/VerificationBadge.astro';
 import TopicTree from '@/components/site/TopicTree.astro';
 import { t } from '@/i18n/en.ts';
-import { corpus, trail, type Page } from '@/lib/data.ts';
+import { corpus, navTree, trail, type Page } from '@/lib/data.ts';
 import { PREVIEW, SITE } from '@/lib/site.ts';
 import { splitEntity } from '../../tooling/src/lib/vocab.ts';
 import BaseLayout from './BaseLayout.astro';
@@ -57,7 +57,7 @@ const jsonLd = {
       )}
       <nav aria-label={t.topics}>
         <p class="menu-title"><a href={`/${domain.id}/`}>{domain.name}</a></p>
-        <TopicTree keys={domain.topics.map((path) => `${domain.id}/${path}`)} url={url} />
+        <TopicTree entries={navTree(domain.id, url)} />
       </nav>
     </div>
     <main id="content" tabindex="-1">

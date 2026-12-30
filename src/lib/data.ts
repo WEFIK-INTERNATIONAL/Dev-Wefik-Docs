@@ -3,8 +3,10 @@ import { gradePage } from '../../tooling/src/grade/grade.ts';
 import { isPublic, loadCorpus, type Corpus, type Page } from '../../tooling/src/lib/corpus.ts';
 import { splitEntity, type Domain, type Topic } from '../../tooling/src/lib/vocab.ts';
 import { inBuild, PREVIEW } from './site.ts';
+import { pruneNav, type NavEntry } from './nav.ts';
 
 export type { Page };
+export type { NavEntry };
 export { pageUrl } from '../../tooling/src/lib/corpus.ts';
 export { isStale } from '../../tooling/src/grade/grade.ts';
 
@@ -30,6 +32,20 @@ export const pagesUnder = (key: string) =>
  * once a page under it is published. In a preview build drafts count, so nothing is hidden there.
  */
 export const isBuiltCategory = (key: string) => pagesUnder(key).length > 0;
+
+/** The topic nav for a page at `url`: its own branch and ancestors, off-path siblings collapsed to a link
+ * (see nav.ts). Bounded by the page's path and its own topic, so nav bytes do not grow with the corpus. */
+export function navTree(domainId: string, url: string): NavEntry[] {
+  const { domains, topics } = corpus().vocab;
+  const domain = domains.get(domainId);
+  if (!domain) return [];
+  return pruneNav(
+    domain.topics.map((path) => `${domainId}/${path}`),
+    url,
+    topics,
+    visiblePages(),
+  );
+}
 
 export interface Crumb {
   name: string;
