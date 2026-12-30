@@ -22,7 +22,7 @@ sources:
     id: "ecma262"
     url: "https://tc39.es/ecma262/"
     pinned_ref: "ECMA-262, Array.prototype.splice — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
-    accessed: "2026-12-29"
+    accessed: "2026-12-30"
 compat:
   targets:
     - target: node
@@ -53,19 +53,20 @@ related: []
 contributors:
   - handle: "wefik-generator"
     role: author
-created: "2026-12-29"
-updated: "2026-12-29"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-29"
+  drafted: "2026-12-30"
 ---
 
 import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-It takes 2 parameters: `start`, `deleteCount` (optional). It returns a `T[]`. This description is derived from the signature, and is not yet verified by a person.
+It takes 3 parameters: `start`, `deleteCount` (optional), `...items` (optional). It returns a `T[]`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Array.prototype.splice(start: number, deleteCount?: number): T[]`}
+{`Array.prototype.splice(start: number, deleteCount?: number): T[]
+Array.prototype.splice(start: number, deleteCount: number, ...items: T[]): T[]`}
 </Signature>
 
 ## Parameters
@@ -77,6 +78,10 @@ It takes 2 parameters: `start`, `deleteCount` (optional). It returns a `T[]`. Th
     description: Pending verification.
   - name: deleteCount
     type: "number"
+    required: false
+    description: Pending verification.
+  - name: ...items
+    type: "T[]"
     required: false
     description: Pending verification.
 </Params>

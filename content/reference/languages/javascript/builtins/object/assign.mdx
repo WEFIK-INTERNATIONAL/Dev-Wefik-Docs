@@ -22,7 +22,7 @@ sources:
     id: "ecma262"
     url: "https://tc39.es/ecma262/"
     pinned_ref: "ECMA-262, Object.assign — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
-    accessed: "2026-12-29"
+    accessed: "2026-12-30"
 compat:
   targets:
     - target: node
@@ -53,19 +53,22 @@ related: []
 contributors:
   - handle: "wefik-generator"
     role: author
-created: "2026-12-29"
-updated: "2026-12-29"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-29"
+  drafted: "2026-12-30"
 ---
 
 import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-It takes 2 parameters: `target`, `source`. It returns a `T & U`. This description is derived from the signature, and is not yet verified by a person.
+It takes 6 parameters: `target`, `source` (optional), `source1` (optional), `source2` (optional), `source3` (optional), `...sources` (optional). It returns a `T & U`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.assign<T extends {}, U>(target: T, source: U): T & U`}
+{`Object.assign<T extends {}, U>(target: T, source: U): T & U
+Object.assign<T extends {}, U, V>(target: T, source1: U, source2: V): T & U & V
+Object.assign<T extends {}, U, V, W>(target: T, source1: U, source2: V, source3: W): T & U & V & W
+Object.assign(target: object, ...sources: any[]): any`}
 </Signature>
 
 ## Parameters
@@ -77,7 +80,23 @@ It takes 2 parameters: `target`, `source`. It returns a `T & U`. This descriptio
     description: Pending verification.
   - name: source
     type: "U"
-    required: true
+    required: false
+    description: Pending verification.
+  - name: source1
+    type: "U"
+    required: false
+    description: Pending verification.
+  - name: source2
+    type: "V"
+    required: false
+    description: Pending verification.
+  - name: source3
+    type: "W"
+    required: false
+    description: Pending verification.
+  - name: ...sources
+    type: "any[]"
+    required: false
     description: Pending verification.
 </Params>
 

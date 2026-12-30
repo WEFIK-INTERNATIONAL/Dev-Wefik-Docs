@@ -22,7 +22,7 @@ sources:
     id: "ecma262"
     url: "https://tc39.es/ecma262/"
     pinned_ref: "ECMA-262, Array.prototype.reduceRight — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
-    accessed: "2026-12-29"
+    accessed: "2026-12-30"
 compat:
   targets:
     - target: node
@@ -53,19 +53,21 @@ related: []
 contributors:
   - handle: "wefik-generator"
     role: author
-created: "2026-12-29"
-updated: "2026-12-29"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-29"
+  drafted: "2026-12-30"
 ---
 
 import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-It takes 1 parameter: `callbackfn`. It returns a `T`. This description is derived from the signature, and is not yet verified by a person.
+It takes 2 parameters: `callbackfn`, `initialValue` (optional). It returns a `T`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Array.prototype.reduceRight(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: T[]) => T): T`}
+{`Array.prototype.reduceRight(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: T[]) => T): T
+Array.prototype.reduceRight(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, array: T[]) => T, initialValue: T): T
+Array.prototype.reduceRight<U>(callbackfn: (previousValue: U, currentValue: T, currentIndex: number, array: T[]) => U, initialValue: U): U`}
 </Signature>
 
 ## Parameters
@@ -74,6 +76,10 @@ It takes 1 parameter: `callbackfn`. It returns a `T`. This description is derive
   - name: callbackfn
     type: "(previousValue: T, currentValue: T, currentIndex: number, array: T[]) => T"
     required: true
+    description: Pending verification.
+  - name: initialValue
+    type: "T"
+    required: false
     description: Pending verification.
 </Params>
 

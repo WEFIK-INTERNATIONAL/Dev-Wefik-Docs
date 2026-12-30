@@ -22,7 +22,7 @@ sources:
     id: "ecma262"
     url: "https://tc39.es/ecma262/"
     pinned_ref: "ECMA-262, Array.prototype.toLocaleString — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
-    accessed: "2026-12-29"
+    accessed: "2026-12-30"
 compat:
   targets:
     - target: node
@@ -53,19 +53,20 @@ related: []
 contributors:
   - handle: "wefik-generator"
     role: author
-created: "2026-12-29"
-updated: "2026-12-29"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-29"
+  drafted: "2026-12-30"
 ---
 
 import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-It takes 2 parameters: `locales`, `options` (optional). It returns a `string`. This description is derived from the signature, and is not yet verified by a person.
+It takes 2 parameters: `locales` (optional), `options` (optional). It returns a `string`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Array.prototype.toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string`}
+{`Array.prototype.toLocaleString(locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string
+Array.prototype.toLocaleString(): string`}
 </Signature>
 
 ## Parameters
@@ -73,7 +74,7 @@ It takes 2 parameters: `locales`, `options` (optional). It returns a `string`. T
 <Params>
   - name: locales
     type: "string | string[]"
-    required: true
+    required: false
     description: Pending verification.
   - name: options
     type: "Intl.NumberFormatOptions & Intl.DateTimeFormatOptions"

@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseJsSignature, assembleReference, type GenSpec } from '../../tooling/src/generate.ts';
+import { parseJsSignature, unionOverloads, assembleReference, type GenSpec } from '../../tooling/src/generate.ts';
 import { loadCorpus, parsePage, type Corpus } from '../../tooling/src/lib/corpus.ts';
 import { checkPage } from '../../tooling/src/validate/rules.ts';
 
@@ -27,6 +27,30 @@ test('parseJsSignature splits a callback signature correctly (the => arrow is no
     { name: 'callbackfn', optional: false },
     { name: 'thisArg', optional: true },
   ]);
+});
+
+test('unionOverloads merges params across overloads: present-in-all stays required, present-in-some is optional', () => {
+  const { params, returns } = unionOverloads([
+    'reduce(callbackfn: (p: T, c: T, i: number, a: T[]) => T): T;',
+    'reduce(callbackfn: (p: T, c: T, i: number, a: T[]) => T, initialValue: T): T;',
+    'reduce<U>(callbackfn: (p: U, c: T, i: number, a: T[]) => U, initialValue: U): U;',
+  ]);
+  assert.deepEqual(params.map((p) => ({ name: p.name, optional: p.optional })), [
+    { name: 'callbackfn', optional: false }, // in every overload, always required
+    { name: 'initialValue', optional: true }, // absent from the first overload → optional
+  ]);
+  assert.equal(returns, 'T'); // the first overload's return
+});
+
+test('assembleReference renders every overload signature and uses pre-computed params', () => {
+  const page = assembleReference(spec({
+    signatures: ['reduce(callbackfn: C): T;', 'reduce(callbackfn: C, initialValue: T): T;'],
+    params: [{ name: 'callbackfn', type: 'C', optional: false }, { name: 'initialValue', type: 'T', optional: true }],
+    returns: 'T',
+  }))!;
+  assert.match(page, /Number\.isInteger\(callbackfn: C\): T/); // first overload rendered
+  assert.match(page, /Number\.isInteger\(callbackfn: C, initialValue: T\): T/); // second overload rendered
+  assert.match(page, /- name: initialValue\n {4}type: "T"\n {4}required: false/); // the optional param
 });
 
 const spec = (over: Partial<GenSpec> = {}): GenSpec => ({

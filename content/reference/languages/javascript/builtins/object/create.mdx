@@ -22,7 +22,7 @@ sources:
     id: "ecma262"
     url: "https://tc39.es/ecma262/"
     pinned_ref: "ECMA-262, Object.create — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
-    accessed: "2026-12-29"
+    accessed: "2026-12-30"
 compat:
   targets:
     - target: node
@@ -53,19 +53,20 @@ related: []
 contributors:
   - handle: "wefik-generator"
     role: author
-created: "2026-12-29"
-updated: "2026-12-29"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-29"
+  drafted: "2026-12-30"
 ---
 
 import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-It takes 1 parameter: `o`. It returns a `any`. This description is derived from the signature, and is not yet verified by a person.
+It takes 2 parameters: `o`, `properties` (optional). It returns a `any`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.create(o: object | null): any`}
+{`Object.create(o: object | null): any
+Object.create(o: object | null, properties: PropertyDescriptorMap & ThisType<any>): any`}
 </Signature>
 
 ## Parameters
@@ -74,6 +75,10 @@ It takes 1 parameter: `o`. It returns a `any`. This description is derived from 
   - name: o
     type: "object | null"
     required: true
+    description: Pending verification.
+  - name: properties
+    type: "PropertyDescriptorMap & ThisType<any>"
+    required: false
     description: Pending verification.
 </Params>
 

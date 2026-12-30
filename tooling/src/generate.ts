@@ -55,6 +55,13 @@ export interface GenSpec {
   entity: string;
   qualified: string;
   signature: string | null;
+  /** Every overload declaration to render in <Signature> (default: just [signature]). */
+  signatures?: string[];
+  /** Pre-computed params — overload-unioned, or parsed by the caller for a non-JS language. When set, the
+   * signature is not parsed here (so a Python or multi-overload member is documented correctly). */
+  params?: JsParam[];
+  /** Pre-computed return type, used with `params`. */
+  returns?: string | null;
   compatTargets: CompatRow[];
   sources: { type: string; id: string; url: string; pinned_ref: string; accessed: string }[];
   example?: { expression: string; output: string; target: string } | null;
@@ -65,15 +72,47 @@ export interface GenSpec {
 
 const q = (s: string): string => JSON.stringify(s);
 
+/**
+ * Merge the params across a member's overloads: one present in every overload and never optional stays
+ * required; one absent from an overload, or optional in any, becomes optional. The return type is the
+ * first overload's — enough for a pending-verification draft, and it keeps the signature-match check honest.
+ */
+export function unionOverloads(signatures: string[]): { params: JsParam[]; returns: string | null } {
+  const parsed = signatures.map(parseJsSignature).filter((p): p is { params: JsParam[]; returns: string } => p !== null);
+  const order: string[] = [];
+  const byName = new Map<string, JsParam>();
+  const seen = new Map<string, number>();
+  for (const p of parsed) {
+    for (const param of p.params) {
+      if (!byName.has(param.name)) { byName.set(param.name, { ...param }); order.push(param.name); }
+      seen.set(param.name, (seen.get(param.name) ?? 0) + 1);
+      if (param.optional) byName.get(param.name)!.optional = true;
+    }
+  }
+  const params = order.map((name) => {
+    const p = byName.get(name)!;
+    return { ...p, optional: p.optional || (seen.get(name) ?? 0) < parsed.length };
+  });
+  return { params, returns: parsed[0]?.returns ?? null };
+}
+
 /** A valid draft reference page, or null when there is no signature to show (signature is required). */
 export function assembleReference(spec: GenSpec): string | null {
   if (!spec.signature) return null;
   const lang = spec.lang ?? 'js';
-  const parsed = parseJsSignature(spec.signature);
-  // A JS member whose declaration is not a callable signature (a value property) is skipped, not garbled.
-  if (lang === 'js' && !parsed) return null;
-  const sigText = `${spec.qualified}${spec.signature.replace(/^[A-Za-z0-9_$]+/, '').replace(/;\s*$/, '')}`;
-  const params = parsed?.params ?? [];
+  // Params/returns are either pre-computed by the caller (overload-unioned, or parsed for another language)
+  // or parsed here from the single JS declaration.
+  let params = spec.params;
+  let returns = spec.returns ?? null;
+  if (params === undefined) {
+    const parsed = parseJsSignature(spec.signature);
+    // A JS member whose declaration is not a callable signature (a value property) is skipped, not garbled.
+    if (lang === 'js' && !parsed) return null;
+    params = parsed?.params ?? [];
+    returns = parsed?.returns ?? null;
+  }
+  const strip = (s: string) => `${spec.qualified}${s.replace(/^[A-Za-z0-9_$]+/, '').replace(/;\s*$/, '')}`;
+  const sigText = (spec.signatures ?? [spec.signature]).map(strip).join('\n');
   const paramYaml = params.length
     ? params.map((p) => `  - name: ${p.name}\n    type: ${q(p.type)}\n    required: ${!p.optional}\n    description: Pending verification.`).join('\n')
     : '  - name: (none)\n    type: "—"\n    required: false\n    description: This method takes no arguments.';
@@ -121,8 +160,8 @@ export function assembleReference(spec: GenSpec): string | null {
   ].join('\n');
 
   const observed = renderProse(proseFrom({
-    params: parsed?.params.map((p) => ({ name: p.name, optional: p.optional })),
-    returns: parsed?.returns ?? null,
+    params: params.map((p) => ({ name: p.name, optional: p.optional })),
+    returns,
     examples: spec.example ? [{ expression: spec.example.expression, output: spec.example.output }] : [],
   }));
   const lead = `${observed} This description is derived from the signature${spec.example ? ' and an executed example' : ''}, and is not yet verified by a person.`;
@@ -145,7 +184,7 @@ export function assembleReference(spec: GenSpec): string | null {
     '',
     '## Return value',
     '',
-    `<Returns type="${parsed?.returns ?? 'unverified'}">`,
+    `<Returns type="${returns ?? 'unverified'}">`,
     'Pending verification.',
     '</Returns>',
     example,

@@ -22,7 +22,7 @@ sources:
     id: "ecma262"
     url: "https://tc39.es/ecma262/"
     pinned_ref: "ECMA-262, Object.freeze — signature extracted from the TypeScript lib.*.d.ts; spec section to be confirmed at verification"
-    accessed: "2026-12-29"
+    accessed: "2026-12-30"
 compat:
   targets:
     - target: node
@@ -53,19 +53,21 @@ related: []
 contributors:
   - handle: "wefik-generator"
     role: author
-created: "2026-12-29"
-updated: "2026-12-29"
+created: "2026-12-30"
+updated: "2026-12-30"
 authoring:
   ai_assisted: true
-  drafted: "2026-12-29"
+  drafted: "2026-12-30"
 ---
 
 import { Signature, Params, Returns, Compat, Example } from '@/components';
 
-It takes 1 parameter: `f`. It returns a `T`. This description is derived from the signature, and is not yet verified by a person.
+It takes 2 parameters: `f` (optional), `o` (optional). It returns a `T`. This description is derived from the signature, and is not yet verified by a person.
 
 <Signature lang="js">
-{`Object.freeze<T extends Function>(f: T): T`}
+{`Object.freeze<T extends Function>(f: T): T
+Object.freeze<T extends { [idx: string]: U | null | undefined | object; }, U extends string | bigint | number | boolean | symbol>(o: T): Readonly<T>
+Object.freeze<T>(o: T): Readonly<T>`}
 </Signature>
 
 ## Parameters
@@ -73,7 +75,11 @@ It takes 1 parameter: `f`. It returns a `T`. This description is derived from th
 <Params>
   - name: f
     type: "T"
-    required: true
+    required: false
+    description: Pending verification.
+  - name: o
+    type: "T"
+    required: false
     description: Pending verification.
 </Params>
 

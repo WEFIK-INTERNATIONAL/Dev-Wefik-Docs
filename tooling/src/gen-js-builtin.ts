@@ -20,10 +20,10 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { assembleReference, parseJsSignature, type GenSpec } from './generate.ts';
+import { assembleReference, parseJsSignature, unionOverloads, type GenSpec } from './generate.ts';
 import { bcdPath, supportToTargets, type CompatRow } from './compat/bcd.ts';
 import { isValidVersion } from './compat/versions.ts';
-import { jsSignature } from './probe/signature.ts';
+import { jsSignatures } from './probe/signature.ts';
 import { jsExample } from './probe/example.ts';
 import { jsClassName } from './probe/probe.ts';
 import { loadCorpus } from './lib/corpus.ts';
@@ -70,8 +70,12 @@ function displayQualified(className: string, name: string): string {
 
 /** Build a GenSpec for one JS-builtin entity, or null when it has no extractable callable signature. */
 function buildSpec(domain: string, topic: string, className: string, name: string, date: string): GenSpec | null {
-  const { signature } = jsSignature(className, [name])[0]!;
-  if (!signature || !parseJsSignature(signature)) return null; // property / non-callable — skip, do not garble
+  const raw = jsSignatures(className, name); // every overload, across the mutable and readonly interfaces
+  if (raw.length === 0 || !parseJsSignature(raw[0]!)) return null; // property / non-callable — skip
+  // The lib repeats each overload for Array and ReadonlyArray (T[] vs readonly T[]); collapse those duplicates.
+  const norm = (s: string) => s.replace(/\breadonly /g, '');
+  const signatures = raw.filter((s, i) => raw.findIndex((o) => norm(o) === norm(s)) === i);
+  const { params, returns } = unionOverloads(signatures);
   const example = jsExample(className, name);
   return {
     domain, topic,
@@ -79,7 +83,10 @@ function buildSpec(domain: string, topic: string, className: string, name: strin
     title: `${displayQualified(className, name)}()`,
     entity: `${domain}/${topic}#${name}`,
     qualified: displayQualified(className, name),
-    signature,
+    signature: signatures[0]!,
+    signatures,
+    params,
+    returns,
     compatTargets: bcdCompat(className, name),
     // ecma262 is the registered authority the signature conforms to (Mode A, licence-exempt); the signature
     // itself is extracted from the TypeScript lib .d.ts, recorded in the pinned_ref. BCD is cited inline on
