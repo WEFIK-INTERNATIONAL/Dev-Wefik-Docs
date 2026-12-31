@@ -14,7 +14,7 @@ import '@/styles/tokens.css';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <title>Playground — WEFIK Dev Docs</title>
-    <meta name="description" content="Run JavaScript, HTML and CSS in your browser. Free, no account, works offline." />
+    <meta name="description" content="Run JavaScript, Python, SQL, HTML and CSS in your browser. Free, no account, works offline." />
   </head>
   <body>
     <header class="bar" role="banner">
@@ -24,6 +24,7 @@ import '@/styles/tokens.css';
         <select id="lang" aria-label="Language">
           <option value="javascript">JavaScript</option>
           <option value="python">Python</option>
+          <option value="sql">SQL</option>
           <option value="html">HTML</option>
           <option value="css">CSS</option>
         </select>
@@ -126,6 +127,11 @@ import '@/styles/tokens.css';
       .out-line { padding-block: 1px; }
       .out-error { color: var(--color-unverified, #f0736a); font-weight: 600; }
       .out-status { color: var(--color-text-muted); font-style: italic; padding-block: 2px; }
+      .out-table { border-collapse: collapse; margin: 0.25rem 0 0.75rem; }
+      .out-table th, .out-table td { border: var(--border-width, 1px) solid var(--color-border); padding: 4px 10px; text-align: start; white-space: nowrap; }
+      .out-table th { background: var(--color-bg-subtle); font-weight: 600; position: sticky; top: 0; }
+      .out-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-text) 5%, transparent); }
+      .cell-null { color: var(--color-text-muted); font-style: italic; }
       #preview { flex: 1; width: 100%; border: 0; background: #fff; }
 
       .sr-only, .visually-hidden {
