@@ -89,6 +89,7 @@ export const t = {
   copy: 'Copy',
   copyName: 'Copy code to clipboard',
   copied: 'Copied',
+  openInPlay: 'Open in playground',
   caveat: 'Caveat',
   security: 'Security',
   performance: 'Performance',

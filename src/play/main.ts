@@ -1,8 +1,9 @@
 /**
- * The playground shell (Phase 1). Wires a CodeMirror 6 editor to a language picker, a theme toggle, and a
- * Run/Stop pair. JavaScript runs in a Web Worker (killable); HTML and CSS render in a sandboxed iframe. No
- * server, no storage, no network — everything here is the reader's own machine. Loaded only on /play, never
- * by a docs page (ADR-0023).
+ * The playground shell (/play). Wires a CodeMirror 6 editor to a language picker, a theme toggle, and a
+ * Run/Stop/Share set. JavaScript, Python and SQL run in killable Web Workers; HTML and CSS render in a
+ * sandboxed iframe. No server and no account: code autosaves to this browser alone and shares through the
+ * URL, and the language runtimes load from a CDN on first use. Loaded only on /play, never by a docs page
+ * (ADR-0023).
  */
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
@@ -15,6 +16,7 @@ import { bracketMatching, defaultHighlightStyle, indentOnInput, syntaxHighlighti
 import { Compartment, EditorState } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars, keymap, lineNumbers } from '@codemirror/view';
+import { readShareHash, shareHash } from '../../tooling/src/lib/share.ts';
 import type { PyMessage } from './python.worker.ts';
 import type { RunnerMessage } from './runner.worker.ts';
 import type { SqlMessage } from './sql.worker.ts';
@@ -41,16 +43,50 @@ const LANG_EXT: Record<Lang, () => ReturnType<typeof javascript>> = {
 
 const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
+const SAVE_KEY = 'wefik-play';
+
+/** Autosave and share stay on the reader's machine: localStorage only, never a server. */
+function save(lang: Lang, code: string): void {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ lang, code }));
+  } catch {
+    /* storage blocked or full — the editor still works without it */
+  }
+}
+
+/** What to open with: a shared link wins, then the reader's last autosave, then the JavaScript starter. */
+function opening(): { lang: Lang; code: string } {
+  const shared = readShareHash(location.hash);
+  if (shared && shared.lang in STARTERS) {
+    // Consume the link so a later reload shows the reader's own saved work again, not this shared snapshot.
+    // Deliberately NOT autosaved: opening someone's link must never overwrite the reader's stored code — it
+    // is saved only if they go on to edit it. (`window.` is required: `history` is CodeMirror's extension.)
+    window.history.replaceState(null, '', location.pathname);
+    return { lang: shared.lang as Lang, code: shared.code };
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null') as { lang?: string; code?: string } | null;
+    if (saved && typeof saved.code === 'string' && saved.lang && saved.lang in STARTERS) {
+      return { lang: saved.lang as Lang, code: saved.code };
+    }
+  } catch {
+    /* no storage, or corrupt — fall through to the starter */
+  }
+  return { lang: 'javascript', code: STARTERS.javascript };
+}
+
 function setup(): void {
   const languageComp = new Compartment();
   const themeComp = new Compartment();
-  let lang: Lang = 'javascript';
+  const start = opening();
+  let lang: Lang = start.lang;
   let dark = true;
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
   const editor = new EditorView({
     parent: el('cm'),
     state: EditorState.create({
-      doc: STARTERS.javascript,
+      doc: start.code,
       extensions: [
         lineNumbers(),
         highlightActiveLineGutter(),
@@ -63,9 +99,15 @@ function setup(): void {
         autocompletion(),
         highlightActiveLine(),
         EditorView.lineWrapping,
+        EditorView.updateListener.of((update) => {
+          if (!update.docChanged) return;
+          const code = update.state.doc.toString();
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(() => save(lang, code), 400);
+        }),
         syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
         keymap.of([indentWithTab, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...completionKeymap]),
-        languageComp.of(LANG_EXT.javascript()),
+        languageComp.of(LANG_EXT[start.lang]()),
         themeComp.of(oneDark),
       ],
     }),
@@ -74,6 +116,7 @@ function setup(): void {
   const output = el('output');
   const preview = el<HTMLIFrameElement>('preview');
   const runBtn = el<HTMLButtonElement>('run');
+  const status = el('play-status');
   let worker: Worker | null = null;
 
   const append = (type: 'log' | 'error', text: string): void => {
@@ -161,7 +204,11 @@ function setup(): void {
       worker.postMessage({ code });
     } else {
       showPane('preview');
-      preview.srcdoc = lang === 'html' ? code : CSS_HOST.replace('__CSS__', code);
+      // CSS mode styles a fixed template. Break any "</style" so a crafted snippet cannot close the <style>
+      // element and inject markup — the iframe is sandboxed, but CSS should only style. "</style" is never
+      // valid CSS, so this neutralises nothing legitimate. HTML mode runs the reader's markup as written.
+      const styled = CSS_HOST.replace('__CSS__', code.replace(/<\/(style)/gi, '<\\/$1'));
+      preview.srcdoc = lang === 'html' ? code : styled;
     }
   };
 
@@ -171,7 +218,10 @@ function setup(): void {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); run(); }
   });
 
-  el<HTMLSelectElement>('lang').addEventListener('change', (event) => {
+  const langSel = el<HTMLSelectElement>('lang');
+  langSel.value = lang;
+  showPane(lang === 'html' || lang === 'css' ? 'preview' : 'output');
+  langSel.addEventListener('change', (event) => {
     stop();
     lang = (event.target as HTMLSelectElement).value as Lang;
     editor.dispatch({
@@ -180,6 +230,27 @@ function setup(): void {
     });
     preview.srcdoc = '';
     showPane(lang === 'html' || lang === 'css' ? 'preview' : 'output');
+  });
+
+  const shareBtn = el<HTMLButtonElement>('share');
+  shareBtn.addEventListener('click', async () => {
+    const hash = shareHash(lang, editor.state.doc.toString());
+    if (!hash) return;
+    // Copy only. Deliberately no fallback that writes the hash into the URL: a stale `#…` left in the address
+    // bar would, on a later reload, resurface this snapshot over the reader's newer autosaved edits.
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(`${location.origin}${location.pathname}#${hash}`);
+      copied = true;
+    } catch {
+      copied = false; // a non-secure context, or a browser that blocks the clipboard
+    }
+    status.textContent = copied ? 'Share link copied to the clipboard' : 'Could not copy — your browser blocked the clipboard';
+    shareBtn.textContent = copied ? 'Copied' : 'Share';
+    setTimeout(() => {
+      shareBtn.textContent = 'Share';
+      status.textContent = '';
+    }, 1600);
   });
 
   const themeBtn = el('theme');

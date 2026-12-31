@@ -7,6 +7,7 @@
  * disagree about what a page contains.
  */
 import { isMap, isSeq, LineCounter, parseDocument } from 'yaml';
+import { shareHash } from './share.ts';
 
 export interface Problem {
   line: number;
@@ -158,7 +159,14 @@ export function toStandardMdx(source: string, dir = ''): StandardMdx {
       const extra = reason
         ? ` reason={${JSON.stringify(content(reason).slice('reason:'.length).trim())}}`
         : '';
-      emit(`<Example${attrs}${extra}>`, i);
+      // A runnable example in a language the playground runs gets a build-time "Open in playground" link —
+      // a plain same-origin anchor, no client JS. The reader opens exactly the code CI executed.
+      const codeFence = own[0];
+      const hash = codeFence && /verify=(["'])run\1/.test(attrs)
+        ? shareHash(codeFence.info.split(/\s+/)[0] ?? '', content(codeFence))
+        : null;
+      const play = hash ? ` play="/play/#${hash}"` : '';
+      emit(`<Example${attrs}${extra}${play}>`, i);
       for (let k = i + 1; k < close; k++) {
         if (reason && k >= reason.start && k <= reason.end) continue;
         const opensOutput = bare.some((f) => f !== reason && f.start === k);

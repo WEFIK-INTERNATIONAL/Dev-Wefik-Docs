@@ -79,7 +79,8 @@ export function checkBuiltLinks(dist: string): { checked: number; pages: number;
       const target = absolute === '' || absolute.endsWith('/') ? `${absolute}index.html` : absolute;
       const broken = !existsSync(join(dist, target))
         ? `${value} leads to nothing`
-        : fragment && target.endsWith('.html') && !idsOf(target).has(decodeURIComponent(fragment))
+        : // The playground reads its `#…` as a share payload (language + base64url code), not an anchor.
+          fragment && target.endsWith('.html') && target !== 'play/index.html' && !idsOf(target).has(decodeURIComponent(fragment))
           ? `${value} has no matching id`
           : undefined;
       if (broken) found.push({ code: 'LN001', level: 'error', file: `dist/${page}`, message: broken });

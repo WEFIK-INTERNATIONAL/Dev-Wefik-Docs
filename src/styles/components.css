@@ -392,6 +392,13 @@ pre {
   color: var(--color-text-muted);
 }
 
+.open-play {
+  margin-inline-start: var(--space-2);
+  color: var(--color-link);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
 /* ── Callouts, steps, cards ─────────────────────────────────────────── */
 
 .callout {

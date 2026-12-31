@@ -9,8 +9,9 @@ interface Props {
   reason?: string;
   requires?: string;
   confidence?: string;
+  play?: string;
 }
-const { verify, target = '', title, reason, confidence } = Astro.props;
+const { verify, target = '', title, reason, confidence, play } = Astro.props;
 const [id = '', version = ''] = target.split('@');
 const runtime = `${corpus().vocab.targets.get(id)?.name ?? id} ${version}`.trim();
 const checked = verify === 'run' ? t.verify.run(runtime) : verify === 'parse' ? t.verify.parse(runtime) : undefined;
@@ -23,5 +24,6 @@ const checked = verify === 'run' ? t.verify.run(runtime) : verify === 'parse' ? 
     <span aria-hidden="true">{checked ? '✓' : '○'}</span>
     {checked ?? `${t.verify.none}${reason ? `: ${reason}` : ''}`}
     <ConfidenceBadge level={confidence} />
+    {play && <a class="open-play" href={play} aria-label={title ? `${t.openInPlay}: ${title}` : undefined}>{t.openInPlay}<span aria-hidden="true"> ↗</span></a>}
   </p>
 </figure>
