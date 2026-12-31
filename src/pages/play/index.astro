@@ -23,6 +23,7 @@ import '@/styles/tokens.css';
         <label class="sr-only" for="lang">Language</label>
         <select id="lang" aria-label="Language">
           <option value="javascript">JavaScript</option>
+          <option value="python">Python</option>
           <option value="html">HTML</option>
           <option value="css">CSS</option>
         </select>
@@ -124,6 +125,7 @@ import '@/styles/tokens.css';
       }
       .out-line { padding-block: 1px; }
       .out-error { color: var(--color-unverified, #f0736a); font-weight: 600; }
+      .out-status { color: var(--color-text-muted); font-style: italic; padding-block: 2px; }
       #preview { flex: 1; width: 100%; border: 0; background: #fff; }
 
       .sr-only, .visually-hidden {

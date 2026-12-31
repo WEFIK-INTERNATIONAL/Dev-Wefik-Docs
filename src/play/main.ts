@@ -9,16 +9,19 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { css } from '@codemirror/lang-css';
 import { html } from '@codemirror/lang-html';
 import { javascript } from '@codemirror/lang-javascript';
+import { python } from '@codemirror/lang-python';
 import { bracketMatching, defaultHighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars, keymap, lineNumbers } from '@codemirror/view';
+import type { PyMessage } from './python.worker.ts';
 import type { RunnerMessage } from './runner.worker.ts';
 
-type Lang = 'javascript' | 'html' | 'css';
+type Lang = 'javascript' | 'python' | 'html' | 'css';
 
 const STARTERS: Record<Lang, string> = {
   javascript: `// JavaScript runs in a Web Worker. Try an infinite loop, then press Stop.\nconst squares = [1, 2, 3, 4].map((n) => n * n);\nconsole.log('squares:', squares);\n`,
+  python: `# Python runs in your browser via Pyodide. The first run downloads it (~10 MB, once).\nsquares = [n * n for n in range(1, 5)]\nprint('squares:', squares)\n`,
   html: `<!doctype html>\n<html>\n  <head>\n    <style>\n      body { font: 16px/1.6 system-ui; padding: 2rem; }\n      h1 { color: #0b63ce; }\n    </style>\n  </head>\n  <body>\n    <h1>Hello from the playground</h1>\n    <p>Edit the HTML and press Run.</p>\n  </body>\n</html>\n`,
   css: `/* Styles the sample markup in the preview. Press Run. */\nh1 { color: #5fa8ff; font-family: system-ui; }\np  { line-height: 1.7; }\nbutton { padding: 0.5rem 1rem; border-radius: 8px; }\n`,
 };
@@ -27,6 +30,7 @@ const CSS_HOST = '<!doctype html><html><head><style>__CSS__</style></head><body>
 
 const LANG_EXT: Record<Lang, () => ReturnType<typeof javascript>> = {
   javascript: () => javascript(),
+  python: () => python() as ReturnType<typeof javascript>,
   html: () => html() as ReturnType<typeof javascript>,
   css: () => css() as ReturnType<typeof javascript>,
 };
@@ -94,16 +98,30 @@ function setup(): void {
     setRunning(false);
   };
 
+  let statusLine: HTMLElement | null = null;
+  const setStatus = (text: string): void => {
+    if (!text) { statusLine?.remove(); statusLine = null; return; }
+    if (!statusLine) { statusLine = document.createElement('div'); statusLine.className = 'out-status'; output.appendChild(statusLine); }
+    statusLine.textContent = text;
+    output.scrollTop = output.scrollHeight;
+  };
+
   const run = (): void => {
     const code = editor.state.doc.toString();
-    if (lang === 'javascript') {
+    if (lang === 'javascript' || lang === 'python') {
       stop();
       output.textContent = '';
+      statusLine = null;
       showPane('output');
-      worker = new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = (event: MessageEvent<RunnerMessage>) => {
-        if (event.data.type === 'done') setRunning(false);
-        else append(event.data.type, event.data.text);
+      const url = lang === 'python'
+        ? new URL('./python.worker.ts', import.meta.url)
+        : new URL('./runner.worker.ts', import.meta.url);
+      worker = new Worker(url, { type: 'module' });
+      worker.onmessage = (event: MessageEvent<RunnerMessage | PyMessage>) => {
+        const message = event.data;
+        if (message.type === 'done') setRunning(false);
+        else if (message.type === 'status') setStatus(message.text);
+        else append(message.type, message.text);
       };
       worker.onerror = (event) => { append('error', event.message); setRunning(false); };
       setRunning(true);
@@ -128,7 +146,7 @@ function setup(): void {
       changes: { from: 0, to: editor.state.doc.length, insert: STARTERS[lang] },
     });
     preview.srcdoc = '';
-    showPane(lang === 'javascript' ? 'output' : 'preview');
+    showPane(lang === 'html' || lang === 'css' ? 'preview' : 'output');
   });
 
   const themeBtn = el('theme');
