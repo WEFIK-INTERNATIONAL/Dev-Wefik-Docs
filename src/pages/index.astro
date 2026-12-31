@@ -17,6 +17,11 @@ const cov = [...corpus().vocab.universes.keys()].reduce(
     <h1>{t.siteName}</h1>
     <p class="summary">{t.homeDescription}</p>
     <p>{t.homeTrust}</p>
+    <a class="home-play" href="/play/">
+      <span class="home-play-head">{t.playHome}</span>
+      <span class="home-play-desc">{t.playTagline}</span>
+      <span class="home-play-cta">{t.playOpen} <span aria-hidden="true">→</span></span>
+    </a>
     <p class="home-coverage">
       <a href="/coverage/">{t.coveragePage}</a>: {cov.done} of {cov.total} declared entities documented, with every gap shown.
     </p>
@@ -45,5 +50,43 @@ const cov = [...corpus().vocab.universes.keys()].reduce(
     background: var(--color-bg-subtle);
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
+  }
+
+  .home-play {
+    display: block;
+    margin-block: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    border: var(--border-width) solid var(--color-border);
+    border-inline-start: var(--border-width-strong) solid var(--color-brand);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .home-play:hover,
+  .home-play:focus-visible {
+    border-color: var(--color-brand);
+    background: color-mix(in srgb, var(--color-brand) 6%, var(--color-bg-subtle));
+  }
+
+  .home-play-head {
+    display: block;
+    color: var(--color-brand);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+  }
+
+  .home-play-desc {
+    display: block;
+    margin-block-start: var(--space-1);
+    color: var(--color-text-muted);
+  }
+
+  .home-play-cta {
+    display: inline-block;
+    margin-block-start: var(--space-3);
+    color: var(--color-link);
+    font-weight: var(--weight-semibold);
   }
 </style>
