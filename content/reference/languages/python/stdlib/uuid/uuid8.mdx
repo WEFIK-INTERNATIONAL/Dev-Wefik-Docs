@@ -1,0 +1,93 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/uuid/uuid8"
+type: reference
+title: "uuid.uuid8"
+summary: "`uuid.uuid8` — signature and compatibility are imported from source; a verified description is pending."
+slug: "uuid8"
+domain: languages
+topic: "python/stdlib/uuid"
+entities:
+  - "languages/python/stdlib/uuid#uuid8"
+tags: []
+difficulty: working
+lifecycle: current
+status: published
+last_verified: "2026-12-31"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
+confidence: unverified
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/uuid.py"
+    pinned_ref: "v3.14.0, Lib/uuid.py"
+    accessed: "2026-12-31"
+compat:
+  targets:
+    - target: python
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
+contributors:
+  - handle: "wefik-scaffold"
+    role: author
+created: "2026-12-31"
+updated: "2026-12-31"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-31"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+It takes 3 parameters: `a` (optional), `b` (optional), `c` (optional). `uuid.uuid8()` evaluates to `UUID('3b994489-f04a-868a-9815-36100d477b09')`. This description is derived from the signature and an executed example, and is not yet verified by a person.
+
+<Signature lang="python">
+{`uuid.uuid8(a=None, b=None, c=None)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: a
+    type: "unverified"
+    required: false
+    description: Pending verification.
+  - name: b
+    type: "unverified"
+    required: false
+    description: Pending verification.
+  - name: c
+    type: "unverified"
+    required: false
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="unverified">
+Pending verification.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Verified by execution">
+```python
+import uuid
+print(repr(uuid.uuid8()))
+```
+
+```
+UUID('3b994489-f04a-868a-9815-36100d477b09')
+```
+</Example>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/uuid#uuid8" />

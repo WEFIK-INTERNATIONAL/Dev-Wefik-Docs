@@ -1,0 +1,27 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/copy"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/copy.py"
+  pinned_ref: "v3.14.0, Lib/copy.py"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 4
+
+entities:
+  - { name: "Error", kind: class, tranche: 2 }
+  - { name: "copy", kind: function, tranche: 2 }
+  - { name: "deepcopy", kind: function, tranche: 2 }
+  - { name: "replace", kind: function, tranche: 2 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.

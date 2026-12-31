@@ -1,0 +1,58 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/decimal"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/decimal.py"
+  pinned_ref: "v3.14.0, Lib/decimal.py"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 35
+
+entities:
+  - { name: "BasicContext", kind: constant, tranche: 3 }
+  - { name: "Clamped", kind: class, tranche: 2 }
+  - { name: "Context", kind: class, tranche: 2 }
+  - { name: "ConversionSyntax", kind: class, tranche: 2 }
+  - { name: "Decimal", kind: class, tranche: 2 }
+  - { name: "DecimalException", kind: class, tranche: 2 }
+  - { name: "DecimalTuple", kind: class, tranche: 2 }
+  - { name: "DefaultContext", kind: constant, tranche: 3 }
+  - { name: "DivisionByZero", kind: class, tranche: 2 }
+  - { name: "DivisionImpossible", kind: class, tranche: 2 }
+  - { name: "DivisionUndefined", kind: class, tranche: 2 }
+  - { name: "ExtendedContext", kind: constant, tranche: 3 }
+  - { name: "FloatOperation", kind: class, tranche: 2 }
+  - { name: "HAVE_CONTEXTVAR", kind: constant, tranche: 3 }
+  - { name: "HAVE_THREADS", kind: constant, tranche: 3 }
+  - { name: "IEEE_CONTEXT_MAX_BITS", kind: constant, tranche: 3 }
+  - { name: "Inexact", kind: class, tranche: 2 }
+  - { name: "InvalidContext", kind: class, tranche: 2 }
+  - { name: "InvalidOperation", kind: class, tranche: 2 }
+  - { name: "MAX_EMAX", kind: constant, tranche: 3 }
+  - { name: "MAX_PREC", kind: constant, tranche: 3 }
+  - { name: "MIN_EMIN", kind: constant, tranche: 3 }
+  - { name: "MIN_ETINY", kind: constant, tranche: 3 }
+  - { name: "Overflow", kind: class, tranche: 2 }
+  - { name: "ROUND_05UP", kind: constant, tranche: 3 }
+  - { name: "ROUND_CEILING", kind: constant, tranche: 3 }
+  - { name: "ROUND_DOWN", kind: constant, tranche: 3 }
+  - { name: "ROUND_FLOOR", kind: constant, tranche: 3 }
+  - { name: "ROUND_HALF_DOWN", kind: constant, tranche: 3 }
+  - { name: "ROUND_HALF_EVEN", kind: constant, tranche: 3 }
+  - { name: "ROUND_HALF_UP", kind: constant, tranche: 3 }
+  - { name: "ROUND_UP", kind: constant, tranche: 3 }
+  - { name: "Rounded", kind: class, tranche: 2 }
+  - { name: "Subnormal", kind: class, tranche: 2 }
+  - { name: "Underflow", kind: class, tranche: 2 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.

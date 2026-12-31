@@ -1,0 +1,27 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/glob"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/glob.py"
+  pinned_ref: "v3.14.0, Lib/glob.py"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 4
+
+entities:
+  - { name: "glob", kind: function, tranche: 2 }
+  - { name: "iglob", kind: function, tranche: 2 }
+  - { name: "escape", kind: function, tranche: 2 }
+  - { name: "translate", kind: function, tranche: 2 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.

@@ -1,0 +1,47 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/uuid"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/uuid.py"
+  pinned_ref: "v3.14.0, Lib/uuid.py"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 24
+
+entities:
+  - { name: "MAX", kind: constant, tranche: 3 }
+  - { name: "NAMESPACE_DNS", kind: constant, tranche: 3 }
+  - { name: "NAMESPACE_OID", kind: constant, tranche: 3 }
+  - { name: "NAMESPACE_URL", kind: constant, tranche: 3 }
+  - { name: "NAMESPACE_X500", kind: constant, tranche: 3 }
+  - { name: "NIL", kind: constant, tranche: 3 }
+  - { name: "RESERVED_FUTURE", kind: constant, tranche: 3 }
+  - { name: "RESERVED_MICROSOFT", kind: constant, tranche: 3 }
+  - { name: "RESERVED_NCS", kind: constant, tranche: 3 }
+  - { name: "RFC_4122", kind: constant, tranche: 3 }
+  - { name: "SafeUUID", kind: class, tranche: 2 }
+  - { name: "UUID", kind: class, tranche: 2 }
+  - { name: "getnode", kind: function, tranche: 2 }
+  - { name: "main", kind: function, tranche: 2 }
+  - { name: "os", kind: constant, tranche: 3 }
+  - { name: "sys", kind: constant, tranche: 3 }
+  - { name: "time", kind: constant, tranche: 3 }
+  - { name: "uuid1", kind: function, tranche: 2 }
+  - { name: "uuid3", kind: function, tranche: 2 }
+  - { name: "uuid4", kind: function, tranche: 2 }
+  - { name: "uuid5", kind: function, tranche: 2 }
+  - { name: "uuid6", kind: function, tranche: 2 }
+  - { name: "uuid7", kind: function, tranche: 2 }
+  - { name: "uuid8", kind: function, tranche: 2 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.

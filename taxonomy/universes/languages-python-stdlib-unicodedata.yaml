@@ -1,0 +1,39 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/unicodedata"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: vendor-doc
+  id: cpython
+  url: "https://docs.python.org/3/library/unicodedata.html"
+  pinned_ref: "v3.14.0, unicodedata"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 16
+
+entities:
+  - { name: "UCD", kind: class, tranche: 2 }
+  - { name: "bidirectional", kind: function, tranche: 2 }
+  - { name: "category", kind: function, tranche: 2 }
+  - { name: "combining", kind: function, tranche: 2 }
+  - { name: "decimal", kind: function, tranche: 2 }
+  - { name: "decomposition", kind: function, tranche: 2 }
+  - { name: "digit", kind: function, tranche: 2 }
+  - { name: "east_asian_width", kind: function, tranche: 2 }
+  - { name: "is_normalized", kind: function, tranche: 2 }
+  - { name: "lookup", kind: function, tranche: 2 }
+  - { name: "mirrored", kind: function, tranche: 2 }
+  - { name: "name", kind: function, tranche: 2 }
+  - { name: "normalize", kind: function, tranche: 2 }
+  - { name: "numeric", kind: function, tranche: 2 }
+  - { name: "ucd_3_2_0", kind: constant, tranche: 3 }
+  - { name: "unidata_version", kind: constant, tranche: 3 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.

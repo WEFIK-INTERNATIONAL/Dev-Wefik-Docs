@@ -67,6 +67,18 @@ domains:
               base64: { name: "base64" }
               keyword: { name: "keyword" }
               graphlib: { name: "graphlib" }
+              difflib: { name: "difflib" }
+              getpass: { name: "getpass" }
+              glob: { name: "glob" }
+              calendar: { name: "calendar" }
+              copy: { name: "copy" }
+              uuid: { name: "uuid" }
+              decimal: { name: "decimal" }
+              cmath: { name: "cmath" }
+              colorsys: { name: "colorsys" }
+              unicodedata: { name: "unicodedata" }
+              gettext: { name: "gettext" }
+              csv: { name: "csv" }
           builtins:   { name: "Built-in functions and types" }
           syntax:     { name: "Syntax and semantics" }
           typing:     { name: "Type hints" }

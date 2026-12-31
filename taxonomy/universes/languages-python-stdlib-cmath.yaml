@@ -1,0 +1,53 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/cmath"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: vendor-doc
+  id: cpython
+  url: "https://docs.python.org/3/library/cmath.html"
+  pinned_ref: "v3.14.0, cmath"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 30
+
+entities:
+  - { name: "acos", kind: function, tranche: 2 }
+  - { name: "acosh", kind: function, tranche: 2 }
+  - { name: "asin", kind: function, tranche: 2 }
+  - { name: "asinh", kind: function, tranche: 2 }
+  - { name: "atan", kind: function, tranche: 2 }
+  - { name: "atanh", kind: function, tranche: 2 }
+  - { name: "cos", kind: function, tranche: 2 }
+  - { name: "cosh", kind: function, tranche: 2 }
+  - { name: "e", kind: constant, tranche: 3 }
+  - { name: "exp", kind: function, tranche: 2 }
+  - { name: "inf", kind: constant, tranche: 3 }
+  - { name: "infj", kind: constant, tranche: 3 }
+  - { name: "isclose", kind: function, tranche: 2 }
+  - { name: "isfinite", kind: function, tranche: 2 }
+  - { name: "isinf", kind: function, tranche: 2 }
+  - { name: "isnan", kind: function, tranche: 2 }
+  - { name: "log", kind: function, tranche: 2 }
+  - { name: "log10", kind: function, tranche: 2 }
+  - { name: "nan", kind: constant, tranche: 3 }
+  - { name: "nanj", kind: constant, tranche: 3 }
+  - { name: "phase", kind: function, tranche: 2 }
+  - { name: "pi", kind: constant, tranche: 3 }
+  - { name: "polar", kind: function, tranche: 2 }
+  - { name: "rect", kind: function, tranche: 2 }
+  - { name: "sin", kind: function, tranche: 2 }
+  - { name: "sinh", kind: function, tranche: 2 }
+  - { name: "sqrt", kind: function, tranche: 2 }
+  - { name: "tan", kind: function, tranche: 2 }
+  - { name: "tanh", kind: function, tranche: 2 }
+  - { name: "tau", kind: constant, tranche: 3 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.

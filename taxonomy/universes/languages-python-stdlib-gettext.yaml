@@ -1,0 +1,39 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/gettext"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/gettext.py"
+  pinned_ref: "v3.14.0, Lib/gettext.py"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 16
+
+entities:
+  - { name: "NullTranslations", kind: class, tranche: 2 }
+  - { name: "GNUTranslations", kind: class, tranche: 2 }
+  - { name: "Catalog", kind: function, tranche: 2 }
+  - { name: "bindtextdomain", kind: function, tranche: 2 }
+  - { name: "find", kind: function, tranche: 2 }
+  - { name: "translation", kind: function, tranche: 2 }
+  - { name: "install", kind: function, tranche: 2 }
+  - { name: "textdomain", kind: function, tranche: 2 }
+  - { name: "dgettext", kind: function, tranche: 2 }
+  - { name: "dngettext", kind: function, tranche: 2 }
+  - { name: "gettext", kind: function, tranche: 2 }
+  - { name: "ngettext", kind: function, tranche: 2 }
+  - { name: "pgettext", kind: function, tranche: 2 }
+  - { name: "dpgettext", kind: function, tranche: 2 }
+  - { name: "npgettext", kind: function, tranche: 2 }
+  - { name: "dnpgettext", kind: function, tranche: 2 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.

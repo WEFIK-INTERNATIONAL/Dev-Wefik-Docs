@@ -1,0 +1,68 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/calendar"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/calendar.py"
+  pinned_ref: "v3.14.0, Lib/calendar.py"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 45
+
+entities:
+  - { name: "IllegalMonthError", kind: class, tranche: 2 }
+  - { name: "IllegalWeekdayError", kind: class, tranche: 2 }
+  - { name: "setfirstweekday", kind: function, tranche: 2 }
+  - { name: "firstweekday", kind: function, tranche: 2 }
+  - { name: "isleap", kind: function, tranche: 2 }
+  - { name: "leapdays", kind: function, tranche: 2 }
+  - { name: "weekday", kind: function, tranche: 2 }
+  - { name: "monthrange", kind: function, tranche: 2 }
+  - { name: "monthcalendar", kind: function, tranche: 2 }
+  - { name: "prmonth", kind: function, tranche: 2 }
+  - { name: "month", kind: function, tranche: 2 }
+  - { name: "prcal", kind: function, tranche: 2 }
+  - { name: "calendar", kind: function, tranche: 2 }
+  - { name: "timegm", kind: function, tranche: 2 }
+  - { name: "month_name", kind: constant, tranche: 3 }
+  - { name: "month_abbr", kind: constant, tranche: 3 }
+  - { name: "day_name", kind: constant, tranche: 3 }
+  - { name: "day_abbr", kind: constant, tranche: 3 }
+  - { name: "Calendar", kind: class, tranche: 2 }
+  - { name: "TextCalendar", kind: class, tranche: 2 }
+  - { name: "HTMLCalendar", kind: class, tranche: 2 }
+  - { name: "LocaleTextCalendar", kind: class, tranche: 2 }
+  - { name: "LocaleHTMLCalendar", kind: class, tranche: 2 }
+  - { name: "weekheader", kind: function, tranche: 2 }
+  - { name: "Day", kind: class, tranche: 2 }
+  - { name: "Month", kind: class, tranche: 2 }
+  - { name: "JANUARY", kind: constant, tranche: 3 }
+  - { name: "FEBRUARY", kind: constant, tranche: 3 }
+  - { name: "MARCH", kind: constant, tranche: 3 }
+  - { name: "APRIL", kind: constant, tranche: 3 }
+  - { name: "MAY", kind: constant, tranche: 3 }
+  - { name: "JUNE", kind: constant, tranche: 3 }
+  - { name: "JULY", kind: constant, tranche: 3 }
+  - { name: "AUGUST", kind: constant, tranche: 3 }
+  - { name: "SEPTEMBER", kind: constant, tranche: 3 }
+  - { name: "OCTOBER", kind: constant, tranche: 3 }
+  - { name: "NOVEMBER", kind: constant, tranche: 3 }
+  - { name: "DECEMBER", kind: constant, tranche: 3 }
+  - { name: "MONDAY", kind: constant, tranche: 3 }
+  - { name: "TUESDAY", kind: constant, tranche: 3 }
+  - { name: "WEDNESDAY", kind: constant, tranche: 3 }
+  - { name: "THURSDAY", kind: constant, tranche: 3 }
+  - { name: "FRIDAY", kind: constant, tranche: 3 }
+  - { name: "SATURDAY", kind: constant, tranche: 3 }
+  - { name: "SUNDAY", kind: constant, tranche: 3 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.
