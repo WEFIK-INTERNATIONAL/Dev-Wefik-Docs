@@ -1,0 +1,45 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/base64"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/base64.py"
+  pinned_ref: "v3.14.0, Lib/base64.py"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 22
+
+entities:
+  - { name: "encode", kind: function, tranche: 2 }
+  - { name: "decode", kind: function, tranche: 2 }
+  - { name: "encodebytes", kind: function, tranche: 2 }
+  - { name: "decodebytes", kind: function, tranche: 2 }
+  - { name: "b64encode", kind: function, tranche: 2 }
+  - { name: "b64decode", kind: function, tranche: 2 }
+  - { name: "b32encode", kind: function, tranche: 2 }
+  - { name: "b32decode", kind: function, tranche: 2 }
+  - { name: "b32hexencode", kind: function, tranche: 2 }
+  - { name: "b32hexdecode", kind: function, tranche: 2 }
+  - { name: "b16encode", kind: function, tranche: 2 }
+  - { name: "b16decode", kind: function, tranche: 2 }
+  - { name: "b85encode", kind: function, tranche: 2 }
+  - { name: "b85decode", kind: function, tranche: 2 }
+  - { name: "a85encode", kind: function, tranche: 2 }
+  - { name: "a85decode", kind: function, tranche: 2 }
+  - { name: "z85encode", kind: function, tranche: 2 }
+  - { name: "z85decode", kind: function, tranche: 2 }
+  - { name: "standard_b64encode", kind: function, tranche: 2 }
+  - { name: "standard_b64decode", kind: function, tranche: 2 }
+  - { name: "urlsafe_b64encode", kind: function, tranche: 2 }
+  - { name: "urlsafe_b64decode", kind: function, tranche: 2 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.

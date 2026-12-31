@@ -56,6 +56,17 @@ domains:
               textwrap: { name: "textwrap" }
               statistics: { name: "statistics" }
               string: { name: "string" }
+              shlex: { name: "shlex" }
+              fractions: { name: "fractions" }
+              pprint: { name: "pprint" }
+              reprlib: { name: "reprlib" }
+              heapq: { name: "heapq" }
+              secrets: { name: "secrets" }
+              html: { name: "html" }
+              fnmatch: { name: "fnmatch" }
+              base64: { name: "base64" }
+              keyword: { name: "keyword" }
+              graphlib: { name: "graphlib" }
           builtins:   { name: "Built-in functions and types" }
           syntax:     { name: "Syntax and semantics" }
           typing:     { name: "Type hints" }

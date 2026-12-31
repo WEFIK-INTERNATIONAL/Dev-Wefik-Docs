@@ -1,0 +1,93 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/shlex/split"
+type: reference
+title: "shlex.split"
+summary: "`shlex.split` — signature and compatibility are imported from source; a verified description is pending."
+slug: "split"
+domain: languages
+topic: "python/stdlib/shlex"
+entities:
+  - "languages/python/stdlib/shlex#split"
+tags: []
+difficulty: working
+lifecycle: current
+status: published
+last_verified: "2026-12-31"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
+confidence: unverified
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/shlex.py"
+    pinned_ref: "v3.14.0, Lib/shlex.py"
+    accessed: "2026-12-31"
+compat:
+  targets:
+    - target: python
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
+contributors:
+  - handle: "wefik-scaffold"
+    role: author
+created: "2026-12-31"
+updated: "2026-12-31"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-31"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+It takes 3 parameters: `s`, `comments` (optional), `posix` (optional). `shlex.split('ABCDEFG')` evaluates to `['ABCDEFG']`. This description is derived from the signature and an executed example, and is not yet verified by a person.
+
+<Signature lang="python">
+{`shlex.split(s, comments=False, posix=True)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: s
+    type: "unverified"
+    required: true
+    description: Pending verification.
+  - name: comments
+    type: "unverified"
+    required: false
+    description: Pending verification.
+  - name: posix
+    type: "unverified"
+    required: false
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="unverified">
+Pending verification.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Verified by execution">
+```python
+import shlex
+print(repr(shlex.split('ABCDEFG')))
+```
+
+```
+['ABCDEFG']
+```
+</Example>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/shlex#split" />

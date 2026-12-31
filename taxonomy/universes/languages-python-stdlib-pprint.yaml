@@ -1,0 +1,30 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/pprint"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/pprint.py"
+  pinned_ref: "v3.14.0, Lib/pprint.py"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 7
+
+entities:
+  - { name: "pprint", kind: function, tranche: 2 }
+  - { name: "pformat", kind: function, tranche: 2 }
+  - { name: "isreadable", kind: function, tranche: 2 }
+  - { name: "isrecursive", kind: function, tranche: 2 }
+  - { name: "saferepr", kind: function, tranche: 2 }
+  - { name: "PrettyPrinter", kind: class, tranche: 2 }
+  - { name: "pp", kind: function, tranche: 2 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.
