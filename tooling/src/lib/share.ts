@@ -13,6 +13,8 @@ export const PLAY_LANG: Record<string, string> = {
   jsx: 'javascript',
   python: 'python',
   py: 'python',
+  ruby: 'ruby',
+  rb: 'ruby',
   sql: 'sql',
   html: 'html',
   css: 'css',

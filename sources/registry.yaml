@@ -422,6 +422,28 @@ sources:
       The package's LICENSE.md also mentions third-party notices in the
       generated bindings. Confirm which apply.
 
+  ruby-wasm:
+    name: "ruby.wasm (CRuby, WebAssembly build)"
+    publisher: "Ruby developers and ruby.wasm contributors"
+    url: "https://github.com/ruby/ruby.wasm"
+    licence_url: "https://github.com/ruby/ruby.wasm/blob/main/LICENSE"
+    type: software
+    licence_claimed: "Ruby License or BSD-2-Clause (CRuby); BSD-2-Clause (ruby.wasm)"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [redistribute, adapt]
+    attribution_required: null
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: tag, current: "ruby 3.4 (@ruby/3.4-wasm-wasi 2.11.1)" }
+    notes: >
+      CRuby compiled to WebAssembly (WASI). RFC-0004 would serve it changed, with
+      a counter added to every loop. REVIEWER: CRuby is dual-licensed (Ruby
+      License or BSD-2-Clause); confirm which applies, and the third-party
+      notices the build bundles (the WASI libc and the embedded standard library).
+
   codemirror:
     name: "CodeMirror"
     publisher: "Marijn Haverbeke and others"
