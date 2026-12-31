@@ -17,6 +17,12 @@ export const BY_TYPE: Record<string, { html: number; js: number }> = {
   site: { html: 60 * KB, js: 35 * KB },
 };
 /**
+ * The playground (/play) is its own bundle with its own budget — an editor is hundreds of KB and must not be
+ * held to the docs' 0 KB / 35 KB limits (ADR-0023). It still has a number: the shell's JS, gzipped. Language
+ * runtimes load on demand and are not part of the shell.
+ */
+export const PLAY = { html: 60 * KB, js: 220 * KB, allJs: 220 * KB, total: 260 * KB };
+/**
  * ADR-0012: a content page runs one inline script, which opens search and switches on offline support, and
  * tutorials run a second one for copy buttons. No script file loads until the reader opens search.
  */
@@ -129,7 +135,8 @@ export function checkBudget(dist: string): { weights: PageWeight[]; found: Findi
     .map((page) => weigh(dist, page));
   const found: Finding[] = [];
   for (const weight of weights) {
-    const limits = { ...COMMON, ...(BY_TYPE[weight.type] ?? BY_TYPE.site!) };
+    const isPlay = weight.page === 'play/index.html' || weight.page.startsWith('play/');
+    const limits = { ...COMMON, ...(isPlay ? PLAY : (BY_TYPE[weight.type] ?? BY_TYPE.site!)) };
     for (const [name, limit] of Object.entries(limits)) {
       const value = weight[name as keyof typeof limits];
       if (value <= limit) continue;

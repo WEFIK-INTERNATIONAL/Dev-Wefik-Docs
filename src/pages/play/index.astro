@@ -1,0 +1,135 @@
+---
+/**
+ * The code playground (/play) — its own Astro entry and bundle (ADR-0023). A docs page may LINK here (0 KB);
+ * it must never import this. Browser-only: the editor and runtimes are the reader's own machine. Dark by
+ * default — this audience codes in dark. Extends the shared design tokens; it does not fork them.
+ */
+import '@/styles/tokens.css';
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Playground — WEFIK Dev Docs</title>
+    <meta name="description" content="Run JavaScript, HTML and CSS in your browser. Free, no account, works offline." />
+  </head>
+  <body>
+    <header class="bar" role="banner">
+      <a class="brand" href="/">WEFIK <span>play</span></a>
+      <div class="controls">
+        <label class="sr-only" for="lang">Language</label>
+        <select id="lang" aria-label="Language">
+          <option value="javascript">JavaScript</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+        </select>
+        <button id="run" class="btn btn-run" type="button">▶ Run <kbd>⌘↵</kbd></button>
+        <button id="stop" class="btn btn-stop" type="button">■ Stop</button>
+        <button id="theme" class="btn btn-ghost" type="button" aria-pressed="true" aria-label="Toggle colour theme">Dark</button>
+      </div>
+    </header>
+
+    <main class="work" id="content">
+      <section class="pane editor" aria-label="Code editor">
+        <div id="cm"></div>
+      </section>
+      <section class="pane result" aria-label="Output">
+        <div id="output" aria-live="polite" aria-label="Program output"></div>
+        <iframe id="preview" title="Preview" sandbox="allow-scripts" hidden></iframe>
+      </section>
+    </main>
+
+    <script>
+      import '@/play/main.ts';
+    </script>
+
+    <style is:global>
+      :root { color-scheme: dark; }
+      :root[data-theme='light'] { color-scheme: light; }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-height: 100dvh;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-sans, system-ui, sans-serif);
+        -webkit-text-size-adjust: 100%;
+      }
+
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2, 0.5rem);
+        align-items: center;
+        padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+        background: var(--color-bg-subtle);
+        border-block-end: var(--border-width, 1px) solid var(--color-border);
+      }
+      .brand { font-weight: 700; color: var(--color-text); text-decoration: none; margin-inline-end: auto; }
+      .brand span { color: var(--domain-accent, #5fa8ff); }
+      .controls { display: flex; flex-wrap: wrap; gap: var(--space-2, 0.5rem); align-items: center; }
+
+      .btn, select {
+        font: inherit;
+        min-height: 40px; /* a comfortable touch target on a phone */
+        padding: 0 0.8rem;
+        border-radius: 8px;
+        border: var(--border-width, 1px) solid var(--color-border-strong);
+        background: var(--color-bg);
+        color: var(--color-text);
+        cursor: pointer;
+      }
+      kbd { font: inherit; font-size: 0.75em; opacity: 0.7; }
+      .btn-run { background: var(--color-link, #0b63ce); color: #fff; border-color: transparent; font-weight: 600; }
+      .btn-stop { color: var(--color-unverified, #f0736a); }
+      body[data-running='false'] .btn-stop { opacity: 0.5; }
+      .btn-run[aria-busy='true'] { opacity: 0.8; }
+      :focus-visible { outline: 3px solid var(--domain-accent, #5fa8ff); outline-offset: 2px; }
+
+      .work {
+        display: grid;
+        grid-template-rows: 1.4fr 1fr;
+        min-height: 0;
+      }
+      @media (min-width: 768px) {
+        .work { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+      }
+      .pane { min-height: 0; min-width: 0; overflow: hidden; display: flex; }
+      .editor { border-block-end: var(--border-width, 1px) solid var(--color-border); }
+      @media (min-width: 768px) { .editor { border-block-end: 0; border-inline-end: var(--border-width, 1px) solid var(--color-border); } }
+
+      #cm { flex: 1; min-height: 0; overflow: auto; }
+      .cm-editor { height: 100%; font-size: 14px; }
+      .cm-scroller { font-family: var(--font-mono, ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace); }
+
+      .result { background: var(--color-bg); }
+      #output {
+        flex: 1;
+        margin: 0;
+        padding: var(--space-3, 0.75rem);
+        overflow: auto;
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 13px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .out-line { padding-block: 1px; }
+      .out-error { color: var(--color-unverified, #f0736a); font-weight: 600; }
+      #preview { flex: 1; width: 100%; border: 0; background: #fff; }
+
+      .sr-only, .visually-hidden {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+    </style>
+  </body>
+</html>

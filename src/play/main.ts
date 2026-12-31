@@ -1,0 +1,144 @@
+/**
+ * The playground shell (Phase 1). Wires a CodeMirror 6 editor to a language picker, a theme toggle, and a
+ * Run/Stop pair. JavaScript runs in a Web Worker (killable); HTML and CSS render in a sandboxed iframe. No
+ * server, no storage, no network — everything here is the reader's own machine. Loaded only on /play, never
+ * by a docs page (ADR-0023).
+ */
+import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { css } from '@codemirror/lang-css';
+import { html } from '@codemirror/lang-html';
+import { javascript } from '@codemirror/lang-javascript';
+import { bracketMatching, defaultHighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
+import { Compartment, EditorState } from '@codemirror/state';
+import { oneDark } from '@codemirror/theme-one-dark';
+import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars, keymap, lineNumbers } from '@codemirror/view';
+import type { RunnerMessage } from './runner.worker.ts';
+
+type Lang = 'javascript' | 'html' | 'css';
+
+const STARTERS: Record<Lang, string> = {
+  javascript: `// JavaScript runs in a Web Worker. Try an infinite loop, then press Stop.\nconst squares = [1, 2, 3, 4].map((n) => n * n);\nconsole.log('squares:', squares);\n`,
+  html: `<!doctype html>\n<html>\n  <head>\n    <style>\n      body { font: 16px/1.6 system-ui; padding: 2rem; }\n      h1 { color: #0b63ce; }\n    </style>\n  </head>\n  <body>\n    <h1>Hello from the playground</h1>\n    <p>Edit the HTML and press Run.</p>\n  </body>\n</html>\n`,
+  css: `/* Styles the sample markup in the preview. Press Run. */\nh1 { color: #5fa8ff; font-family: system-ui; }\np  { line-height: 1.7; }\nbutton { padding: 0.5rem 1rem; border-radius: 8px; }\n`,
+};
+
+const CSS_HOST = '<!doctype html><html><head><style>__CSS__</style></head><body>\n<h1>Heading</h1><p>A paragraph of sample text, styled by your CSS.</p>\n<button>A button</button>\n</body></html>';
+
+const LANG_EXT: Record<Lang, () => ReturnType<typeof javascript>> = {
+  javascript: () => javascript(),
+  html: () => html() as ReturnType<typeof javascript>,
+  css: () => css() as ReturnType<typeof javascript>,
+};
+
+const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+
+function setup(): void {
+  const languageComp = new Compartment();
+  const themeComp = new Compartment();
+  let lang: Lang = 'javascript';
+  let dark = true;
+
+  const editor = new EditorView({
+    parent: el('cm'),
+    state: EditorState.create({
+      doc: STARTERS.javascript,
+      extensions: [
+        lineNumbers(),
+        highlightActiveLineGutter(),
+        highlightSpecialChars(),
+        history(),
+        drawSelection(),
+        indentOnInput(),
+        bracketMatching(),
+        closeBrackets(),
+        autocompletion(),
+        highlightActiveLine(),
+        EditorView.lineWrapping,
+        syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+        keymap.of([indentWithTab, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...completionKeymap]),
+        languageComp.of(LANG_EXT.javascript()),
+        themeComp.of(oneDark),
+      ],
+    }),
+  });
+
+  const output = el('output');
+  const preview = el<HTMLIFrameElement>('preview');
+  const runBtn = el<HTMLButtonElement>('run');
+  let worker: Worker | null = null;
+
+  const append = (type: 'log' | 'error', text: string): void => {
+    const line = document.createElement('div');
+    line.className = `out-line out-${type}`;
+    line.textContent = (type === 'error' ? '\u2716 ' : '') + text;
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+  };
+
+  const setRunning = (on: boolean): void => {
+    document.body.dataset.running = String(on);
+    runBtn.setAttribute('aria-busy', String(on));
+  };
+
+  const showPane = (which: 'output' | 'preview'): void => {
+    output.hidden = which !== 'output';
+    preview.hidden = which !== 'preview';
+  };
+
+  const stop = (): void => {
+    if (worker) {
+      worker.terminate(); // the kill switch that always works: the browser ends the worker, infinite loop and all
+      worker = null;
+    }
+    setRunning(false);
+  };
+
+  const run = (): void => {
+    const code = editor.state.doc.toString();
+    if (lang === 'javascript') {
+      stop();
+      output.textContent = '';
+      showPane('output');
+      worker = new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module' });
+      worker.onmessage = (event: MessageEvent<RunnerMessage>) => {
+        if (event.data.type === 'done') setRunning(false);
+        else append(event.data.type, event.data.text);
+      };
+      worker.onerror = (event) => { append('error', event.message); setRunning(false); };
+      setRunning(true);
+      worker.postMessage({ code });
+    } else {
+      showPane('preview');
+      preview.srcdoc = lang === 'html' ? code : CSS_HOST.replace('__CSS__', code);
+    }
+  };
+
+  runBtn.addEventListener('click', run);
+  el('stop').addEventListener('click', stop);
+  window.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); run(); }
+  });
+
+  el<HTMLSelectElement>('lang').addEventListener('change', (event) => {
+    stop();
+    lang = (event.target as HTMLSelectElement).value as Lang;
+    editor.dispatch({
+      effects: languageComp.reconfigure(LANG_EXT[lang]()),
+      changes: { from: 0, to: editor.state.doc.length, insert: STARTERS[lang] },
+    });
+    preview.srcdoc = '';
+    showPane(lang === 'javascript' ? 'output' : 'preview');
+  });
+
+  const themeBtn = el('theme');
+  themeBtn.addEventListener('click', () => {
+    dark = !dark;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    editor.dispatch({ effects: themeComp.reconfigure(dark ? oneDark : []) });
+    themeBtn.textContent = dark ? 'Dark' : 'Light';
+    themeBtn.setAttribute('aria-pressed', String(dark));
+  });
+}
+
+setup();
