@@ -1,0 +1,85 @@
+---
+schema_version: "1.0.0"
+id: "reference/languages/python/stdlib/statistics/multimode"
+type: reference
+title: "statistics.multimode"
+summary: "`statistics.multimode` — signature and compatibility are imported from source; a verified description is pending."
+slug: "multimode"
+domain: languages
+topic: "python/stdlib/statistics"
+entities:
+  - "languages/python/stdlib/statistics#multimode"
+tags: []
+difficulty: working
+lifecycle: current
+status: published
+last_verified: "2026-12-31"
+verified_against:
+  - "cpython@3.14.0"
+  - "python@3.14"
+verified_by: "wefik-machine-tier"
+confidence: unverified
+sources:
+  - type: source-code
+    id: "cpython"
+    url: "https://github.com/python/cpython/blob/v3.14.0/Lib/statistics.py"
+    pinned_ref: "v3.14.0, Lib/statistics.py"
+    accessed: "2026-12-31"
+compat:
+  targets:
+    - target: python
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+    - target: pypy
+      since: null
+      notes: "Support not verified by the machine tier; deferred until a machine source covers this target (ADR-0021)."
+related: []
+contributors:
+  - handle: "wefik-scaffold"
+    role: author
+created: "2026-12-31"
+updated: "2026-12-31"
+authoring:
+  ai_assisted: true
+  drafted: "2026-12-31"
+---
+
+import { Signature, Params, Returns, Compat, Example } from '@/components';
+
+It takes 1 parameter: `data`. `statistics.multimode('ABCDEFG')` evaluates to `['A', 'B', 'C', 'D', 'E', 'F', 'G']`. This description is derived from the signature and an executed example, and is not yet verified by a person.
+
+<Signature lang="python">
+{`statistics.multimode(data)`}
+</Signature>
+
+## Parameters
+
+<Params>
+  - name: data
+    type: "unverified"
+    required: true
+    description: Pending verification.
+</Params>
+
+## Return value
+
+<Returns type="unverified">
+Pending verification.
+</Returns>
+
+## Examples
+
+<Example verify="run" target="python@3.14" title="Verified by execution">
+```python
+import statistics
+print(repr(statistics.multimode('ABCDEFG')))
+```
+
+```
+['A', 'B', 'C', 'D', 'E', 'F', 'G']
+```
+</Example>
+
+## Compatibility
+
+<Compat entity="languages/python/stdlib/statistics#multimode" />

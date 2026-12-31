@@ -166,8 +166,14 @@ export function assembleReference(spec: GenSpec): string | null {
     .map((s) => `  - type: ${s.type}\n    id: ${q(s.id)}\n    url: ${q(s.url)}\n    pinned_ref: ${q(s.pinned_ref)}\n    accessed: "${s.accessed}"`)
     .join('\n');
   const compat = spec.compatTargets.length ? renderCompatBlock(spec.compatTargets).replace(/\n$/, '') : 'compat:\n  targets: []';
+  // Python records repr(expr), so re-print the repr to match; JS records console.log output. The code block
+  // must run standalone in verify:examples, so a Python example imports its module first.
+  const exampleCode =
+    lang === 'python'
+      ? `import ${spec.qualified.split('.')[0]}\nprint(repr(${spec.example?.expression}))`
+      : `console.log(${spec.example?.expression});`;
   const example = spec.example
-    ? `\n## Examples\n\n<Example verify="run" target="${spec.example.target}" title="Verified by execution">\n\`\`\`${lang}\nconsole.log(${spec.example.expression});\n\`\`\`\n\n\`\`\`\n${spec.example.output}\n\`\`\`\n</Example>\n`
+    ? `\n## Examples\n\n<Example verify="run" target="${spec.example.target}" title="Verified by execution">\n\`\`\`${lang}\n${exampleCode}\n\`\`\`\n\n\`\`\`\n${spec.example.output}\n\`\`\`\n</Example>\n`
     : '';
 
   const front = [

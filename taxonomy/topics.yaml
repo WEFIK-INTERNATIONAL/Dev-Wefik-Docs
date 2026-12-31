@@ -53,6 +53,9 @@ domains:
               functools:   { name: "functools" }
               pathlib:     { name: "pathlib" }
               asyncio:     { name: "asyncio" }
+              textwrap: { name: "textwrap" }
+              statistics: { name: "statistics" }
+              string: { name: "string" }
           builtins:   { name: "Built-in functions and types" }
           syntax:     { name: "Syntax and semantics" }
           typing:     { name: "Type hints" }

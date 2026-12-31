@@ -1,0 +1,45 @@
+# Entity universe declaration. See docs/02-content/08-coverage-map.md
+# Scaffolded from the runtime by `wefik scaffold`; tranches proposed by an agent, the owner decides.
+
+schema_version: "1.0.0"
+topic: "languages/python/stdlib/statistics"
+declared_by: "wefik-scaffold"
+declared_on: "2026-12-31"
+
+source:
+  type: source-code
+  id: cpython
+  url: "https://github.com/python/cpython/blob/v3.14.0/Lib/statistics.py"
+  pinned_ref: "v3.14.0, Lib/statistics.py"
+  accessed: "2026-12-31"
+  note: >
+    Every public name in the module's __all__ (or dir() with private and re-exported names removed), read
+    from the running interpreter by wefik scaffold.
+
+universe_size: 22
+
+entities:
+  - { name: "NormalDist", kind: class, tranche: 2 }
+  - { name: "StatisticsError", kind: class, tranche: 2 }
+  - { name: "correlation", kind: function, tranche: 2 }
+  - { name: "covariance", kind: function, tranche: 2 }
+  - { name: "fmean", kind: function, tranche: 2 }
+  - { name: "geometric_mean", kind: function, tranche: 2 }
+  - { name: "harmonic_mean", kind: function, tranche: 2 }
+  - { name: "kde", kind: function, tranche: 2 }
+  - { name: "kde_random", kind: function, tranche: 2 }
+  - { name: "linear_regression", kind: function, tranche: 2 }
+  - { name: "mean", kind: function, tranche: 2 }
+  - { name: "median", kind: function, tranche: 2 }
+  - { name: "median_grouped", kind: function, tranche: 2 }
+  - { name: "median_high", kind: function, tranche: 2 }
+  - { name: "median_low", kind: function, tranche: 2 }
+  - { name: "mode", kind: function, tranche: 2 }
+  - { name: "multimode", kind: function, tranche: 2 }
+  - { name: "pstdev", kind: function, tranche: 2 }
+  - { name: "pvariance", kind: function, tranche: 2 }
+  - { name: "quantiles", kind: function, tranche: 2 }
+  - { name: "stdev", kind: function, tranche: 2 }
+  - { name: "variance", kind: function, tranche: 2 }
+
+# DRAFT TRANCHES (agent-proposed; owner decides): 2 — a function or class; 3 — a constant or value.

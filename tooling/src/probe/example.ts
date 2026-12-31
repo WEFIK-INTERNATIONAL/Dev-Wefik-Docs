@@ -39,6 +39,7 @@ export function parseParams(signature: string): Param[] {
 // Required-parameter name -> a safe literal to pass. A required param not matched here means no candidate.
 const PY_SAMPLES: [RegExp, string][] = [
   [/^(iterable|iterator|seq|sequence|it|data|obj|arg|x|s|p)$/, "'ABCDEFG'"],
+  [/^(text|string|str|line|word|content|chars|doc)$/, "'The quick brown fox'"],
   [/^(n|count|num|r|k|times|maxlen|size|stop|start|width|index|i|repeat|step)$/, '3'],
   [/^(func|function|fn|key|callable|predicate|pred)$/, '(lambda a: a)'],
   [/^(initial|initializer|default|fillvalue|value)$/, '0'],

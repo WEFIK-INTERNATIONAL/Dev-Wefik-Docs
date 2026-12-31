@@ -153,6 +153,9 @@ export function coverRequiredTargets(text: string, existing: CompatRow[], requir
     lines.splice(fmEnd, 0, ...block);
     return lines.join('\n');
   }
+  // An empty inline `targets: []` cannot carry appended block rows — make it a block mapping first, or the
+  // result (`targets: []` followed by `- target:` items) is invalid YAML (a scaffolded page starts this way).
+  if (lines[start + 1]?.trim() === 'targets: []') lines[start + 1] = lines[start + 1]!.replace('targets: []', 'targets:');
   let end = start + 1;
   while (end < lines.length && /^\s/.test(lines[end]!)) end++; // the indented targets block, up to a blank/top-level line
   lines.splice(end, 0, ...block.slice(2)); // drop the 'compat:' + '  targets:' header; append just the new rows

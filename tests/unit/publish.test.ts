@@ -152,6 +152,15 @@ test('coverRequiredTargets adds a deferred since:null row for a required target 
   assert.match(out, /\nrelated: \[\]/); // the rest of the frontmatter is preserved
 });
 
+test('coverRequiredTargets turns an empty targets: [] into a block and adds the deferred rows (a scaffolded page)', () => {
+  const text = ['---', 'compat:', '  targets: []', 'related: []', '---', '', 'body'].join('\n');
+  const out = coverRequiredTargets(text, [], ['python', 'pypy']);
+  assert.doesNotMatch(out, /targets: \[\]\n\s*- target/); // never the invalid "[] then block items" form
+  assert.match(out, /compat:\n {2}targets:\n {4}- target: python\n {6}since: null/);
+  assert.match(out, /- target: pypy\n {6}since: null/);
+  assert.match(out, /\nrelated: \[\]/); // the rest of the frontmatter is preserved
+});
+
 test('coverRequiredTargets leaves a page that already covers its targets untouched', () => {
   const text = '---\ncompat:\n  targets:\n    - target: python\n      since: "3.0"\nrelated: []\n---';
   assert.equal(coverRequiredTargets(text, [{ target: 'python', since: '3.0' }], ['python']), text);

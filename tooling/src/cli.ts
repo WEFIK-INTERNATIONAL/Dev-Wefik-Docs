@@ -33,6 +33,7 @@ const HELP = `Usage: wefik <command>
   published                        gate: a production build must have >=1 published content page
   publish [--write] [--undo]       move machine-ready, licence-cleared pages draft -> published
   verify <page-id> --by <handle>   a person signs off a page: confidence -> verified, indexable (ADR-0022)
+  scaffold <language> <module>     create a whole module's pages from the runtime (python)
   budget                           payload budgets and file count on dist/
   assemble <directory>...          join builds of parts of the site into dist/
   grade [--explain] [page-id]      quality grade, and what each page still needs
@@ -172,6 +173,19 @@ async function main(): Promise<number> {
       if (out === text) throw new ConfigError(`${id}: expected a published, unverified page to verify.`);
       writeFileSync(abs(page.file), out);
       console.log(`Verified ${id} as ${by} on ${on}. It is now indexable (ADR-0022); rebuild to publish the change.`);
+      return 0;
+    }
+    case 'scaffold': {
+      const language = rest[0];
+      const module = rest[1];
+      if (!language || !module) throw new ConfigError('Usage: wefik scaffold <language> <module>  (language: python)');
+      if (language !== 'python') throw new ConfigError(`wefik scaffold does not support "${language}" yet (python only)`);
+      const { scaffoldPython } = await import('./scaffold.ts');
+      const date = new Date().toISOString().slice(0, 10);
+      const result = scaffoldPython(root, module, date);
+      if (result.skipped) { console.log(`skip ${module}: ${result.skipped}`); return 0; }
+      console.log(`${module}: wrote ${result.wrote} page(s) (${result.withExample} with an executed example)${result.gaps.length ? `; ${result.gaps.length} entity(ies) left undocumented (no machine signature): ${result.gaps.join(', ')}` : ''}`);
+      console.log(`Next: pnpm wefik validate content/reference/languages/python/stdlib/${module} && pnpm wefik publish --write`);
       return 0;
     }
     case 'compat': {
