@@ -444,6 +444,32 @@ sources:
       License or BSD-2-Clause); confirm which applies, and the third-party
       notices the build bundles (the WASI libc and the embedded standard library).
 
+  clang-wasm:
+    name: "YoWASP Clang (LLVM/Clang, WebAssembly build)"
+    publisher: "The LLVM Project; YoWASP (packaging)"
+    url: "https://yowasp.org/"
+    licence_url: "https://github.com/llvm/llvm-project/blob/main/LICENSE.TXT"
+    type: software
+    licence_claimed: "Apache-2.0 WITH LLVM-exception (LLVM/Clang); the WASI SDK sysroot carries its own notices"
+    licence_verified: false
+    verified_by: null
+    verified_on: null
+    mode: A
+    permitted_use: [redistribute, adapt]
+    attribution_required: null
+    attribution_text: null
+    share_alike: null
+    pinning: { strategy: tag, current: "clang 22 (@yowasp/clang 22.0.0-git20695-13)" }
+    notes: >
+      Clang and LLD compiled to WebAssembly: the playground compiles C/C++ to a
+      wasm32-wasi program in the browser and runs it under a WASI shim. RFC-0004's
+      loop-iteration counter, if adopted, would apply to the program Clang compiles
+      (running under the WASI shim), not to the toolchain itself. REVIEWER: LLVM's
+      Apache-2.0-with-LLVM-exception, plus the WASI SDK sysroot it bundles
+      (wasi-libc, libc++, compiler-rt), each carry their own notices; confirm which
+      apply. @bjorn3/browser_wasi_shim (the runner) is an MIT/Apache-2.0 npm dep,
+      checked by `wefik licence check`, not a source here.
+
   codemirror:
     name: "CodeMirror"
     publisher: "Marijn Haverbeke and others"
